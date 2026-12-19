@@ -81,7 +81,9 @@
 
 // Pico-SDK HAL & Krypto (erforderlich fuer BLE Pairing / Secure Connections)
 #define HAVE_EMBEDDED_TIME_MS
+#ifndef NDEBUG
 #define HAVE_ASSERT
+#endif
 #define HCI_RESET_RESEND_TIMEOUT_MS 1000
 #define ENABLE_SOFTWARE_AES128
 #define ENABLE_MICRO_ECC_FOR_LE_SECURE_CONNECTIONS
