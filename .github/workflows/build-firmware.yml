@@ -90,6 +90,7 @@ jobs:
     steps:
       - name: Board-Konfigurationen fuer _build-core.yml aufloesen
         id: build-matrix
+        shell: bash
         env:
           TARGET_BOARD: ${{ inputs.target_board }}
           MACRO_TIER: ${{ inputs.macro_tier }}
@@ -205,7 +206,8 @@ jobs:
               enable_8_macros = macros == 8
               max_macro_inputs = "30" if macros >= 16 else "20"
               eeprom_limit = "65536" if macros >= 16 else "32768"
-              min_webconfig_buffer = "65536" if macros >= 16 else "32768"
+              # 65535 statt 65536 (bleibt innerhalb der uint16_t-Grenze)
+              min_webconfig_buffer = "65535" if macros >= 16 else "32768"
 
               patch_cmds = []
               if macros >= 16:
@@ -216,11 +218,13 @@ jobs:
               # Architektur-, SDK- & Bluetooth-Parameter (ohne WLAN)
               if is_rp2350:
                   pico_sdk_tag = "2.3.1"
-                  arm_toolchain_version = "15.3.Rel1"
+                  # Direkt 14.3.rel1 nutzen (vermeidet den 404-Fallback von 15.3.Rel1)
+                  arm_toolchain_version = "14.3.rel1"
                   cmake_parts = ["-DPICO_BOARD=pico2_w", "-DPICO_PLATFORM=rp2350-arm-s"]
                   if wireless == "ble-only":
                       cmake_parts.append("-DENABLE_BLUETOOTH=ON")
-                      patch_cmds.append("python3 scripts/patch_ble_wifi.py --flash-offset 0x3EE000")
+                      # 0x3EC000 statt 0x3EE000 -> 8 KB Sicherheitsabstand vor dem 64-KB-EEPROM ab 0x3F0000
+                      patch_cmds.append("python3 scripts/patch_ble_wifi.py --flash-offset 0x3EC000")
                   extra_cmake_args = " ".join(cmake_parts)
                   release_prefix = f"{cfg['slug']}-{macros}macros-{wireless}"
               else:
@@ -251,6 +255,7 @@ jobs:
                   "min_webconfig_buffer": min_webconfig_buffer,
                   "enable_hardcoded_banks": combo_banks and not is_rp2350,
                   "enable_oled_bank_status": combo_banks and not is_rp2350,
+                  # Optional nach dem ersten stabilen Test auf True gegenpruefen (Patch 05 + 16 Makros)
                   "enable_patch_05": not is_rp2350,
                   "prune_splash_image": False,
                   "enable_patch_07_ddi_gusb": usb_host_ddi,
