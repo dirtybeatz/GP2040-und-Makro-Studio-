@@ -1,0 +1,43 @@
+GP2040-CE MK11 Master-Archiv - Timing-Patch (16666 us = 1 Frame @ 60 FPS)
+=========================================================================
+
+Ausgangsarchiv : GP2040_CE_MK11_15Kaempfer_Master_16666us.zip
+Neues Archiv   : GP2040_CE_MK11_15Kaempfer_Master_16666us_FIXED.zip
+Umfang         : 15 Kaempfer | 512 P1-Einzelmakros | 60 P2-Super-Combos | 48 MacroBlocks (350 Slots) | 16 READMEs
+Schritte gesamt: 10498 -> 10838 (Max. 25/30 Schritte pro Makro)
+
+Angewendete Fixes:
+------------------
+1. 34 handgetunte P1-Makros uebernommen:
+   - Liu Kang   : 14 Dateien (01-10, 20-23)
+   - Cassie Cage: 10 Dateien (18e, 18f, 19a-19d, 20-23)
+   - Johnny Cage: 10 Dateien (01, 19f, 20a-20d, 21-24)
+   (inkl. konsistenter Uebertragung auf Liu Kang 11-14 und Cassie Cage 13)
+
+2. Ausreisser normalisiert:
+   - 01_MK11_Scorpion_P1/einzel_advanced/15_AntiAir_F42_Hellport_F32_Spear_212_P1.json
+     (2f-Angriffe -> 3f, 1f-Neutralpausen -> 2f, fehlender 2. R1-Tap wiederhergestellt)
+
+3. AMP-Fenster (R1 = 32) verbreitert & kalibriert:
+   - Enger R1-Doppel-Tap: 2f -> 4f (66664 us) [353x]
+   - Abschluss-AMPs: 3. R1-Sicherheits-Tap angehaengt [109x]
+   - Doppel-AMP-Abstand (z. B. Liu Kang Bicycle Kick 2AMP): 28f -> 32f (533312 us) [3x]
+   - Raw/Instant-Specials (Vorlauf >= 16f): -2f frueher (deckt mit 3x R1 insgesamt 17f ab) [45x]
+   - Combo-Specials (nach String-Cancel): 16-20f -> +4f (>=2 Hits) / +2f (1 Hit); 12-15f & 21-23f -> +2f [258x]
+   - Sehr kurze (<=10f, z. B. Deep Freeze/Fujin) und lange (>=26f, z. B. Hellport/Spear) Vorlaeufe sowie
+     Brutality-Holds (30f/36f) wurden bewusst unveraendert belassen.
+
+4. Fatal Blow (L2+R2 = 192):
+   - Vorlauf 5f -> 6f (99996 us) [4x]
+   - Lücke 2f -> 4f (66664 us) [42x]
+   - Abschluss-FB: 3. Sicherheits-Tap angehaengt [42x]
+
+5. Dash-Nachlauf (F,F / B,B):
+   - 5f -> 6f (99996 us) [70x]
+
+6. P2-Super-Combos & MacroBlocks synchronisiert:
+   - 59/60 P2-Dateien exakt aus den gepatchten P1-Vorlagen neu gespiegelt (B <-> F)
+   - 324/350 MacroBlock-Slots in 48/48 Dateien aktualisiert
+
+Unveraendert blieben 176 saubere P1-Dateien (v. a. Fatalities, Friendships, Stage Fatalities,
+0-Bar-Instant-Specials und Throw-Brutalities).
