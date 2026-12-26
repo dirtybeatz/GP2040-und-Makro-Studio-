@@ -1,0 +1,554 @@
+{
+  "macro": {
+    "macroList": [
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 4,
+        "macroLabel": "XL Scorp 214 0B",
+        "macroInputs": [
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262145,
+            "duration": 49998,
+            "waitDuration": 566644
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 833300
+          },
+          {
+            "buttonMask": 327680,
+            "duration": 49998,
+            "waitDuration": 266656
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 262146,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524289,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 8,
+        "macroLabel": "XL Scorp 9f 114",
+        "macroInputs": [
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262145,
+            "duration": 49998,
+            "waitDuration": 566644
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 833300
+          },
+          {
+            "buttonMask": 327680,
+            "duration": 49998,
+            "waitDuration": 266656
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 262146,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524289,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 32,
+        "macroLabel": "XL Scorp Ninj 0B",
+        "macroInputs": [
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262145,
+            "duration": 49998,
+            "waitDuration": 566644
+          },
+          {
+            "buttonMask": 524296,
+            "duration": 49998,
+            "waitDuration": 366652
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 833300
+          },
+          {
+            "buttonMask": 327680,
+            "duration": 49998,
+            "waitDuration": 266656
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 1,
+        "macroLabel": "XL Scorp HF Aura",
+        "macroInputs": [
+          {
+            "buttonMask": 524290,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262146,
+            "duration": 49998,
+            "waitDuration": 399984
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262145,
+            "duration": 49998,
+            "waitDuration": 566644
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 833300
+          },
+          {
+            "buttonMask": 327680,
+            "duration": 49998,
+            "waitDuration": 266656
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 262146,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524289,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 2,
+        "macroLabel": "XL Scorp Inf 0B",
+        "macroInputs": [
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262145,
+            "duration": 49998,
+            "waitDuration": 566644
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524290,
+            "duration": 49998,
+            "waitDuration": 499980
+          },
+          {
+            "buttonMask": 327680,
+            "duration": 49998,
+            "waitDuration": 266656
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 833300
+          },
+          {
+            "buttonMask": 327680,
+            "duration": 49998,
+            "waitDuration": 266656
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524289,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 128,
+        "macroLabel": "XL Scorp UniXR",
+        "macroInputs": [
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262145,
+            "duration": 49998,
+            "waitDuration": 566644
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 833300
+          },
+          {
+            "buttonMask": 327680,
+            "duration": 49998,
+            "waitDuration": 266656
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 99996
+          },
+          {
+            "buttonMask": 192,
+            "duration": 49998,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 192,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      }
+    ]
+  }
+}
