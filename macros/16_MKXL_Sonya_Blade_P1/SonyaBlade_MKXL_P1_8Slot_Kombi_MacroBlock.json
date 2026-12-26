@@ -1,0 +1,615 @@
+{
+  "macro": {
+    "macroList": [
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 4,
+        "macroLabel": "XL SB CO B14 0B",
+        "macroInputs": [
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 262144,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524289,
+            "duration": 49998,
+            "waitDuration": 166660
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 366652
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524416,
+            "duration": 133328,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 262144,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524289,
+            "duration": 49998,
+            "waitDuration": 166660
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 8,
+        "macroLabel": "XL SB Demo 0B",
+        "macroInputs": [
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 166660
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 333320
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524416,
+            "duration": 133328,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 262144,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524290,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 32,
+        "macroLabel": "XL SB SF 0B",
+        "macroInputs": [
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 131076,
+            "duration": 49998,
+            "waitDuration": 199992
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 366652
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524416,
+            "duration": 133328,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 262144,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524290,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 16,
+        "macroLabel": "XL KombiA CO1B",
+        "macroInputs": [
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 262144,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524289,
+            "duration": 49998,
+            "waitDuration": 166660
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 333320
+          },
+          {
+            "buttonMask": 65536,
+            "duration": 49998,
+            "waitDuration": 199992
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524416,
+            "duration": 133328,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 262144,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524289,
+            "duration": 49998,
+            "waitDuration": 166660
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 133328
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 199992
+          },
+          {
+            "buttonMask": 262144,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524418,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 1,
+        "macroLabel": "XL KombiB Dem1B",
+        "macroInputs": [
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262152,
+            "duration": 49998,
+            "waitDuration": 166660
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262152,
+            "duration": 49998,
+            "waitDuration": 333320
+          },
+          {
+            "buttonMask": 524288,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524416,
+            "duration": 99996,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 166660
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 262144,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524418,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 2,
+        "macroLabel": "XL KombiC SF2B",
+        "macroInputs": [
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 131076,
+            "duration": 49998,
+            "waitDuration": 199992
+          },
+          {
+            "buttonMask": 129,
+            "duration": 49998,
+            "waitDuration": 399984
+          },
+          {
+            "buttonMask": 65536,
+            "duration": 49998,
+            "waitDuration": 199992
+          },
+          {
+            "buttonMask": 8,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 131076,
+            "duration": 49998,
+            "waitDuration": 199992
+          },
+          {
+            "buttonMask": 129,
+            "duration": 49998,
+            "waitDuration": 333320
+          },
+          {
+            "buttonMask": 262144,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524290,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 128,
+        "macroLabel": "XL KombiD COCrn",
+        "macroInputs": [
+          {
+            "buttonMask": 262152,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 262144,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 524289,
+            "duration": 49998,
+            "waitDuration": 166660
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 333320
+          },
+          {
+            "buttonMask": 589824,
+            "duration": 49998,
+            "waitDuration": 199992
+          },
+          {
+            "buttonMask": 1,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262146,
+            "duration": 49998,
+            "waitDuration": 299988
+          },
+          {
+            "buttonMask": 262148,
+            "duration": 49998,
+            "waitDuration": 66664
+          },
+          {
+            "buttonMask": 2,
+            "duration": 49998,
+            "waitDuration": 83330
+          },
+          {
+            "buttonMask": 131072,
+            "duration": 33332,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 262276,
+            "duration": 49998,
+            "waitDuration": 266656
+          },
+          {
+            "buttonMask": 4,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      },
+      {
+        "enabled": 1,
+        "exclusive": 1,
+        "interruptible": 1,
+        "showFrames": 1,
+        "macroType": 3,
+        "useMacroTriggerButton": 1,
+        "macroTriggerPin": -1,
+        "macroTriggerButton": 64,
+        "macroLabel": "XL SB CntrXR",
+        "macroInputs": [
+          {
+            "buttonMask": 192,
+            "duration": 49998,
+            "waitDuration": 33332
+          },
+          {
+            "buttonMask": 192,
+            "duration": 49998,
+            "waitDuration": 0
+          }
+        ]
+      }
+    ]
+  }
+}
