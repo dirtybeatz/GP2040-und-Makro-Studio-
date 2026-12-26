@@ -14,6 +14,8 @@
 #include "addons/reactiveleds.h"
 #include "addons/drv8833_rumble.h"
 
+#include "hardware/sync.h"
+
 #include <iterator>
 
 GP2040Aux::GP2040Aux() : inputDriver(nullptr), isReady(false) {
@@ -52,6 +54,12 @@ void GP2040Aux::setup() {
 
 void GP2040Aux::run() {
 	while (1) {
+		if (addons.empty() && (inputDriver == nullptr || !inputDriver->hasAuxWork())) {
+			// WFE still permits interrupts, including the multicore flash lockout.
+			__wfe();
+			continue;
+		}
+
 		// Pre, Process, and Post
 		addons.PreprocessAddons();
 		addons.ProcessAddons();

@@ -29,6 +29,7 @@ public:
     virtual void initializeAux() = 0;
     virtual bool process(Gamepad * gamepad) = 0;
     virtual void processAux() = 0;
+    virtual bool hasAuxWork() const { return true; }
     virtual uint16_t get_report(uint8_t report_id, hid_report_type_t report_type, uint8_t *buffer, uint16_t reqlen) = 0;
     virtual void set_report(uint8_t report_id, hid_report_type_t report_type, uint8_t const *buffer, uint16_t bufsize) = 0;
     virtual void set_report_n(uint8_t itf, uint8_t report_id, hid_report_type_t report_type, uint8_t const *buffer, uint16_t bufsize) { set_report(report_id, report_type, buffer, bufsize); }
@@ -44,6 +45,14 @@ public:
     virtual USBListener * get_usb_auth_listener() = 0;
 protected:
     usbd_class_driver_t class_driver;
+};
+
+// Only drivers with no core-1 polling may inherit this class. To add polling,
+// inherit GPDriver instead so the core remains awake.
+class GPDriverNoAux : public GPDriver {
+public:
+    void processAux() final {}
+    bool hasAuxWork() const final { return false; }
 };
 
 #endif

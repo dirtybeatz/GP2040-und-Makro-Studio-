@@ -27,6 +27,7 @@ public:
     void PreprocessAddons();
     void ProcessAddons();
     void PostprocessAddons(bool);
+    bool empty() const { return addons.empty(); }
     GPAddon * GetAddon(std::string); // hack for NeoPicoLED
 private:
     std::vector<AddonBlock*> addons;    // addons currently loaded
