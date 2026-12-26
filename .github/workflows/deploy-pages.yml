@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "tools/**"
+      - "Makros/**"
+      - "macros/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -28,35 +30,60 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare static site from tools/
+      - name: Alle Web-Tools & Makro-Ordner in _site bündeln
         shell: bash
+        env:
+          GITHUB_PAGES: "true"
         run: |
-          if [ ! -d tools ]; then
+          if [ ! -d "tools" ]; then
             echo "::error::Ordner 'tools/' wurde im Repository nicht gefunden."
             exit 1
           fi
 
           rm -rf _site
-          cp -a tools _site
-
-          # Lokale Ordner und Skripte nicht ueber GitHub Pages ausliefern
-          rm -rf _site/backups _site/downloads _site/__pycache__
-          find _site -type f \( \
-            -name '*.py' -o -name '*.pyc' -o -name '*.cmd' -o -name '*.bat' \
-            -o -name '*.ps1' -o -name '*.sh' -o -name '*.uf2' -o -name '*.zip' \
-            -o -name '*.bundle' -o -name '*.log' -o -name '.DS_Store' \
-            -o -name '.gitignore' -o -name '.gitkeep' \
-          \) -delete
-          find _site -type d -empty -delete
-
-          if [ ! -f _site/gp2040-hub.html ]; then
-            echo "::error::tools/gp2040-hub.html fehlt."
-            exit 1
-          fi
-
+          mkdir -p _site
           touch _site/.nojekyll
 
-          if [ ! -f _site/index.html ]; then
+          # 1) Web-Dateien aus tools/ übernehmen, lokale Skripte & Duplikat ausschließen
+          rsync -a \
+            --exclude='backups/' \
+            --exclude='downloads/' \
+            --exclude='__pycache__/' \
+            --exclude='*.py' \
+            --exclude='*.pyc' \
+            --exclude='*.cmd' \
+            --exclude='*.bat' \
+            --exclude='*.ps1' \
+            --exclude='*.sh' \
+            --exclude='*.uf2' \
+            --exclude='*.zip' \
+            --exclude='*.bundle' \
+            --exclude='*.log' \
+            --exclude='.DS_Store' \
+            --exclude='.gitignore' \
+            --exclude='.gitkeep' \
+            --exclude='toolsgist-revisions-explorer.html' \
+            tools/ _site/
+
+          # Leere Ordner entfernen (z. B. ein verbliebener tools/tools/-Ordner)
+          find _site -mindepth 1 -type d -empty -delete
+
+          # 2) Makro-Bibliotheken für direkten Browser-Zugriff mitkopieren (falls vorhanden)
+          if [ -d "Makros" ]; then
+            rsync -a --exclude='.DS_Store' --exclude='.gitkeep' Makros/ _site/Makros/
+          fi
+          if [ -d "macros" ]; then
+            rsync -a --exclude='.DS_Store' --exclude='.gitkeep' macros/ _site/macros/
+          fi
+
+          # 3) Startseite prüfen bzw. Weiterleitung index.html automatisch anlegen
+          if [ ! -f "_site/index.html" ]; then
+            if [ ! -f "_site/gp2040-hub.html" ]; then
+              echo "::error::Weder tools/index.html noch tools/gp2040-hub.html gefunden! Bitte Dateien direkt (ohne Zwischenordner) in tools/ ablegen."
+              find tools -maxdepth 2 -not -path '*/.*' | sort
+              exit 1
+            fi
+            echo "::notice::tools/index.html fehlt – erzeuge automatische Weiterleitung auf ./gp2040-hub.html"
             cat <<'EOF' > _site/index.html
           <!DOCTYPE html>
           <html lang="de">
@@ -72,6 +99,9 @@ jobs:
           </html>
           EOF
           fi
+
+          echo "=== Gebündelte Dateien in _site (Tiefe 2) ==="
+          find _site -maxdepth 2 -not -path '*/.*' | sort
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
