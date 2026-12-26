@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE GPIO-Pinout-Planer</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --pink: #f472b6;
+      --pink-soft: rgba(244, 114, 182, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --pink: #db2777;
+      --pink-soft: rgba(219, 39, 119, 0.12);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .topbar-brand span { color: var(--accent); }
+
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-main { display: grid; grid-template-columns: minmax(320px, 1.05fr) minmax(360px, 1.2fr); gap: 14px; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 31px; padding: 0 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .input, .select {
+      height: 31px; padding: 0 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .select.sm, .input.sm { height: 26px; padding: 0 6px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus { outline: none; border-color: var(--accent); }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+
+    /* Alerts */
+    .alert-list { display: flex; flex-direction: column; gap: 6px; }
+    .alert {
+      padding: 8px 11px; border-radius: var(--radius-sm);
+      font-size: 12.5px; border: 1px solid;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .alert.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .alert.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .alert.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.35); color: var(--ok); }
+    .alert-tag { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; flex-shrink: 0; }
+    .alert.err .alert-tag { background: var(--err); color: #fff; }
+    .alert.warn .alert-tag { background: var(--warn); color: #111; }
+
+    /* GPIO Compact Grid (0..29) */
+    .gpio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 7px;
+    }
+    .gpio-cell {
+      display: flex; flex-direction: column; gap: 3px;
+      padding: 7px 8px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border);
+      text-align: left; width: 100%; min-height: 54px;
+      transition: border-color 0.12s, background 0.12s, transform 0.08s;
+    }
+    .gpio-cell:hover { border-color: var(--border-strong); background: var(--bg-elev-2); }
+    .gpio-cell.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .gpio-top { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; }
+    .gpio-num { font-weight: 700; color: var(--text); }
+    .gpio-hint { font-size: 9.5px; color: var(--text-dim); }
+    .gpio-fn { font-size: 11px; font-weight: 600; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .cat-dpad { background: var(--teal-soft); border-color: rgba(45,212,191,0.45); }
+    .cat-dpad .gpio-fn { color: var(--teal); }
+    .cat-btn { background: var(--accent-soft); border-color: rgba(79,140,255,0.45); }
+    .cat-btn .gpio-fn { color: var(--accent); }
+    .cat-sys { background: var(--purple-soft); border-color: rgba(167,139,250,0.45); }
+    .cat-sys .gpio-fn { color: var(--purple); }
+    .cat-i2c { background: var(--warn-soft); border-color: rgba(245,166,35,0.45); }
+    .cat-i2c .gpio-fn { color: var(--warn); }
+    .cat-led { background: var(--pink-soft); border-color: rgba(244,114,182,0.45); }
+    .cat-led .gpio-fn { color: var(--pink); }
+    .cat-usb { background: var(--cyan-soft); border-color: rgba(56,189,248,0.45); }
+    .cat-usb .gpio-fn { color: var(--cyan); }
+    .cat-extra { background: var(--ok-soft); border-color: rgba(46,204,113,0.45); }
+    .cat-extra .gpio-fn { color: var(--ok); }
+    .cat-reserved { opacity: 0.68; border-style: dashed; }
+    .cat-conflict { background: var(--err-soft) !important; border-color: var(--err) !important; animation: pulseErr 1.2s infinite; }
+    .cat-conflict .gpio-fn { color: var(--err) !important; }
+
+    @keyframes pulseErr {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,92,108,0.35); }
+      50% { box-shadow: 0 0 0 3px rgba(255,92,108,0.18); }
+    }
+
+    /* Pico 40-Pin DIP Layout */
+    .pico-board {
+      display: grid;
+      grid-template-columns: 1fr 48px 1fr;
+      gap: 4px 6px;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .pico-pcb {
+      grid-column: 2; grid-row: 1 / span 20;
+      background: linear-gradient(180deg, #104229, #0c3320);
+      border: 1px solid #1f6f46;
+      border-radius: 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 6px 2px;
+      font-family: var(--font-mono); font-size: 9px; color: #9ae6b4;
+      writing-mode: vertical-rl; text-orientation: mixed;
+    }
+    .pico-pin {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 3px 7px; border-radius: 4px;
+      font-family: var(--font-mono); font-size: 11px;
+      border: 1px solid var(--border); background: var(--bg-elev);
+      min-height: 24px;
+    }
+    .pico-pin.right { flex-direction: row-reverse; }
+    .pico-pin.pwr { background: rgba(255,92,108,0.08); border-color: rgba(255,92,108,0.25); color: var(--err); cursor: default; }
+    .pico-pin.gnd { background: var(--bg-elev-2); color: var(--text-dim); cursor: default; }
+    .pico-pin .pnum { font-size: 9.5px; color: var(--text-dim); width: 16px; text-align: center; flex-shrink: 0; }
+    .pico-pin .plbl { font-weight: 700; flex-shrink: 0; }
+    .pico-pin .pfn { font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Assignment Table */
+    .assign-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 7px;
+    }
+    .assign-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 8px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .assign-row.conflict { border-color: var(--err); background: var(--err-soft); }
+    .assign-row label { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+    .assign-row .dot-sm { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    .section-sep {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-dim); margin: 12px 0 6px;
+    }
+    .section-sep:first-child { margin-top: 0; }
+
+    /* Tabs inside card */
+    .subtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 10px; padding-bottom: 6px; flex-wrap: wrap; }
+    .subtab {
+      padding: 4px 10px; border-radius: var(--radius-sm);
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+    }
+    .subtab:hover { background: var(--bg-hover); color: var(--text); }
+    .subtab.active { background: var(--accent-soft); color: var(--accent); }
+
+    /* Legend */
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--text-muted); margin-top: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-sw { width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.2); }
+
+    /* Code Output */
+    pre.code-out {
+      margin: 0; padding: 12px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-size: 11.8px; line-height: 1.5;
+      max-height: 440px; overflow: auto; white-space: pre; color: var(--text);
+    }
+
+    /* Checkboxes */
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+
+    /* Modal */
+    dialog {
+      background: var(--bg-elev); color: var(--text);
+      border: 1px solid var(--border-strong); border-radius: var(--radius);
+      width: min(640px, 94vw); padding: 0;
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.65); }
+    .m-head { padding: 11px 14px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .m-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .m-foot { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+    textarea.code-in {
+      width: 100%; min-height: 220px; padding: 10px;
+      background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-size: 12px; resize: vertical;
+    }
+
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .grid-main, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>GPIO-Pinout-Planer</span></div>
+    <div class="row">
+      <select class="select" id="presetSelect" aria-label="Board-Preset">
+        <option value="FlatboxRev4">Flatbox Ultra (FlatboxRev4 · RP2040)</option>
+        <option value="Haute42COSMOX">Haute42 S16 (Haute42COSMOX · RP2040)</option>
+        <option value="Pico">Raspberry Pi Pico (RP2040)</option>
+        <option value="Pico2W">Raspberry Pi Pico 2 W (RP2350 · CYW43439)</option>
+      </select>
+      <button class="btn" id="btnResetPreset" title="Aktuelles Preset neu laden">Preset laden</button>
+      <button class="btn" id="btnLiveImport" title="Belegung über Hub-Bridge direkt vom Controller lesen">↓ Live lesen</button>
+      <button class="btn" id="btnOpenImport">BoardConfig.h importieren</button>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+    <div class="row">
+      <span class="badge ok" id="statusBadge">0 Konflikte</span>
+      <span class="badge" id="freeBadge">30 frei</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="alertList" class="alert-list"></div>
+
+    <div class="grid-main">
+      <!-- LINKS: VISUELLE PIN-KARTE -->
+      <section class="card">
+        <h2>
+          <span id="mapTitle">GPIO-Übersicht (0–29)</span>
+          <div class="row">
+            <button class="btn sm active" id="viewGridBtn">GPIO 0–29</button>
+            <button class="btn sm" id="viewPicoBtn">Pico 40-Pin</button>
+          </div>
+        </h2>
+        <p class="sub" id="boardNote">Referenz-Preset – Klick auf einen Pin wählt ihn aus. Mit „↓ Live lesen“ oder „BoardConfig.h importieren“ übernimmst du dein exaktes Board.</p>
+        <div id="pinMapHost"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-sw" style="background:var(--teal);"></span>D-Pad</span>
+          <span class="legend-item"><span class="legend-sw" style="background:var(--accent);"></span>Buttons</span>
+          <span class="legend-item"><span class="legend-sw" style="background:var(--purple);"></span>System</span>
+          <span class="legend-item"><span class="legend-sw" style="background:var(--warn);"></span>I2C</span>
+          <span class="legend-item"><span class="legend-sw" style="background:var(--pink);"></span>RGB LED</span>
+          <span class="legend-item"><span class="legend-sw" style="background:var(--cyan);"></span>USB Host</span>
+          <span class="legend-item"><span class="legend-sw" style="background:var(--ok);"></span>Extra/Swap</span>
+          <span class="legend-item"><span class="legend-sw" style="background:var(--err);"></span>Konflikt</span>
+        </div>
+      </section>
+
+      <!-- RECHTS: ZUWEISUNGEN -->
+      <section class="card">
+        <div class="subtabs" role="tablist">
+          <button class="subtab active" data-pane="buttons">Tasten &amp; D-Pad</button>
+          <button class="subtab" data-pane="periph">I2C, OLED, RGB &amp; USB-Host</button>
+          <button class="subtab" data-pane="pcf">PCF8575 (16 Pins)</button>
+        </div>
+
+        <!-- PANE: BUTTONS -->
+        <div id="pane-buttons">
+          <div class="section-sep">D-Pad</div>
+          <div class="assign-grid" id="grid-dpad"></div>
+          <div class="section-sep">Action-Buttons</div>
+          <div class="assign-grid" id="grid-btn"></div>
+          <div class="section-sep">System / Aux</div>
+          <div class="assign-grid" id="grid-sys"></div>
+          <div class="section-sep">Extra &amp; Custom</div>
+          <div class="assign-grid" id="grid-extra"></div>
+          <div class="row" style="margin-top:10px;">
+            <label class="field" style="min-width:160px;">
+              <span>Side-Swap-Typ</span>
+              <select class="select sm" id="sideSwapMode">
+                <option value="slider">Slider / Schalter (Hold)</option>
+                <option value="button">Button (Toggle)</option>
+              </select>
+            </label>
+            <label class="field" style="flex:1;min-width:180px;">
+              <span>BOARD_CONFIG_LABEL</span>
+              <input class="input sm" id="boardLabel" maxlength="32" placeholder="z. B. FlatboxRev4">
+            </label>
+          </div>
+        </div>
+
+        <!-- PANE: PERIPHERALS -->
+        <div id="pane-periph" style="display:none;">
+          <div class="section-sep">I2C-Bus (gemeinsam für OLED &amp; PCF8575)</div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="i2cSda">I2C SDA Pin</label>
+              <select class="select sm" id="i2cSda"></select>
+            </div>
+            <div class="field">
+              <label for="i2cScl">I2C SCL Pin</label>
+              <select class="select sm" id="i2cScl"></select>
+            </div>
+            <div class="field">
+              <label for="i2cSpeed">I2C-Takt (Hz)</label>
+              <select class="select sm" id="i2cSpeed">
+                <option value="100000">100 kHz</option>
+                <option value="400000">400 kHz (Standard)</option>
+                <option value="800000">800 kHz (Fast)</option>
+              </select>
+            </div>
+          </div>
+          <p class="sub" id="i2cBlockHint" style="margin-top:6px;"></p>
+
+          <div class="section-sep">I2C-OLED Display (128×64)</div>
+          <div class="row" style="margin-bottom:8px;">
+            <label class="chk"><input type="checkbox" id="oledEnabled"> I2C-OLED aktivieren</label>
+            <select class="select sm" id="oledAddr">
+              <option value="0x3C">Adresse 0x3C (Standard)</option>
+              <option value="0x3D">Adresse 0x3D</option>
+            </select>
+            <label class="chk"><input type="checkbox" id="oledFlip"> 180° drehen</label>
+            <label class="chk"><input type="checkbox" id="oledInvert"> Invertiert</label>
+          </div>
+
+          <div class="section-sep">PCF8575 (16-Bit I2C IO-Expander)</div>
+          <div class="row" style="margin-bottom:8px;">
+            <label class="chk"><input type="checkbox" id="pcfEnabled"> PCF8575 aktivieren</label>
+            <select class="select sm" id="pcfAddr">
+              <option value="0x20">0x20 (A0=0 A1=0 A2=0)</option>
+              <option value="0x21">0x21</option>
+              <option value="0x22">0x22</option>
+              <option value="0x23">0x23</option>
+              <option value="0x24">0x24</option>
+              <option value="0x25">0x25</option>
+              <option value="0x26">0x26</option>
+              <option value="0x27">0x27</option>
+            </select>
+            <span class="badge" id="pcfBusNote">Teilt sich I2C-Bus</span>
+          </div>
+
+          <div class="section-sep">RGB-LEDs (WS2812 / NeoPixel)</div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="ledPin">Data-Pin</label>
+              <select class="select sm" id="ledPin"></select>
+            </div>
+            <div class="field">
+              <label for="ledFormat">Farbreihenfolge</label>
+              <select class="select sm" id="ledFormat">
+                <option value="LED_FORMAT_GRB">GRB (Standard)</option>
+                <option value="LED_FORMAT_RGB">RGB</option>
+                <option value="LED_FORMAT_GRBW">GRBW</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ledBright">Max. Helligkeit (0–255)</label>
+              <input class="input sm" id="ledBright" type="number" min="0" max="255">
+            </div>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <label class="chk"><input type="checkbox" id="ledEnabled"> RGB-LEDs aktivieren</label>
+          </div>
+
+          <div class="section-sep">USB-Host (PIO-USB · Passthrough / PS4 Auth / Footswitch)</div>
+          <div class="row">
+            <label class="chk"><input type="checkbox" id="usbEnabled"> USB-Host aktivieren</label>
+            <label class="field">
+              <span>D+ Pin</span>
+              <select class="select sm" id="usbDplus"></select>
+            </label>
+            <label class="field">
+              <span>D- Pin (automatisch D+ + 1)</span>
+              <input class="input sm" id="usbDminus" readonly style="width:110px;opacity:0.85;">
+            </label>
+          </div>
+          <p class="sub" style="margin-top:6px;">PIO-USB verlangt bei RP2040/RP2350 zwei direkt benachbarte GPIOs (<code>D- = D+ + 1</code>). Beide werden automatisch auf Konflikte geprüft.</p>
+        </div>
+
+        <!-- PANE: PCF8575 -->
+        <div id="pane-pcf" style="display:none;">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <label class="chk"><input type="checkbox" id="pcfEnabledMirror"> PCF8575 aktiv (<code id="pcfAddrMirror">0x20</code>)</label>
+            <div class="row">
+              <button class="btn sm" id="btnPcfMacroPreset">P00–P07 = Macro 1–8</button>
+              <button class="btn sm" id="btnPcfClear">Alle leeren</button>
+            </div>
+          </div>
+          <p class="sub">16 zusätzliche Ein-/Ausgänge über denselben I2C-Bus (<code>SDA</code>/<code>SCL</code>). Ideal für Makro-Trigger, Zusatz-Buttons oder Side-Swap ohne RP2040-GPIOs zu opfern.</p>
+          <div class="section-sep">Port 0 (P00–P07)</div>
+          <div class="assign-grid" id="grid-pcf0"></div>
+          <div class="section-sep">Port 1 (P10–P17)</div>
+          <div class="assign-grid" id="grid-pcf1"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BOARDCONFIG.H OUTPUT -->
+    <section class="card">
+      <h2>
+        <span>Generierte <code>BoardConfig.h</code></span>
+        <div class="row">
+          <select class="select sm" id="exportFormat">
+            <option value="v07">GP2040-CE v0.7.x (GPIO_PIN_XX)</option>
+            <option value="legacy">Legacy (PIN_BUTTON_*)</option>
+          </select>
+          <button class="btn sm" id="btnCopyCode">Kopieren</button>
+          <button class="btn sm primary" id="btnDownloadCode">↓ BoardConfig.h</button>
+        </div>
+      </h2>
+      <pre class="code-out" id="codeOut"></pre>
+    </section>
+  </main>
+
+  <dialog id="importModal">
+    <div class="m-head">
+      <span>BoardConfig.h importieren</span>
+      <button class="btn sm" id="btnCloseImport">✕</button>
+    </div>
+    <div class="m-body">
+      <p class="sub" style="margin:0;">Erkennt <code>GPIO_PIN_00..29</code>, <code>PIN_DPAD_*</code>, <code>PIN_BUTTON_*</code>, <code>BOARD_LEDS_PIN</code>, <code>I2C0/I2C1</code>, <code>USB_PERIPHERAL_PIN_DPLUS</code> und <code>SIDE_SWAP_PIN</code>.</p>
+      <input type="file" id="importFile" accept=".h,.hpp,.txt">
+      <textarea class="code-in" id="importText" placeholder="#define GPIO_PIN_02 GpioAction::BUTTON_PRESS_UP ..."></textarea>
+    </div>
+    <div class="m-foot">
+      <button class="btn" id="btnCancelImport">Abbrechen</button>
+      <button class="btn primary" id="btnApplyImport">Importieren</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'gp2040_pinout_planner_v1';
+
+      const I2C0_SDA = new Set([0, 4, 8, 12, 16, 20, 24, 28]);
+      const I2C0_SCL = new Set([1, 5, 9, 13, 17, 21, 25, 29]);
+      const I2C1_SDA = new Set([2, 6, 10, 14, 18, 22, 26]);
+      const I2C1_SCL = new Set([3, 7, 11, 15, 19, 23, 27]);
+
+      const FUNCTIONS = [
+        { id: 'UP',    label: 'Up',    cat: 'dpad', color: 'var(--teal)',   action: 'BUTTON_PRESS_UP',    legacy: 'PIN_DPAD_UP' },
+        { id: 'DOWN',  label: 'Down',  cat: 'dpad', color: 'var(--teal)',   action: 'BUTTON_PRESS_DOWN',  legacy: 'PIN_DPAD_DOWN' },
+        { id: 'LEFT',  label: 'Left',  cat: 'dpad', color: 'var(--teal)',   action: 'BUTTON_PRESS_LEFT',  legacy: 'PIN_DPAD_LEFT' },
+        { id: 'RIGHT', label: 'Right', cat: 'dpad', color: 'var(--teal)',   action: 'BUTTON_PRESS_RIGHT', legacy: 'PIN_DPAD_RIGHT' },
+        { id: 'B1', label: 'B1 (A/✕)', cat: 'btn', color: 'var(--accent)', action: 'BUTTON_PRESS_B1', legacy: 'PIN_BUTTON_B1' },
+        { id: 'B2', label: 'B2 (B/◯)', cat: 'btn', color: 'var(--accent)', action: 'BUTTON_PRESS_B2', legacy: 'PIN_BUTTON_B2' },
+        { id: 'B3', label: 'B3 (X/□)', cat: 'btn', color: 'var(--accent)', action: 'BUTTON_PRESS_B3', legacy: 'PIN_BUTTON_B3' },
+        { id: 'B4', label: 'B4 (Y/△)', cat: 'btn', color: 'var(--accent)', action: 'BUTTON_PRESS_B4', legacy: 'PIN_BUTTON_B4' },
+        { id: 'L1', label: 'L1 (LB)',  cat: 'btn', color: 'var(--accent)', action: 'BUTTON_PRESS_L1', legacy: 'PIN_BUTTON_L1' },
+        { id: 'R1', label: 'R1 (RB)',  cat: 'btn', color: 'var(--accent)', action: 'BUTTON_PRESS_R1', legacy: 'PIN_BUTTON_R1' },
+        { id: 'L2', label: 'L2 (LT)',  cat: 'btn', color: 'var(--accent)', action: 'BUTTON_PRESS_L2', legacy: 'PIN_BUTTON_L2' },
+        { id: 'R2', label: 'R2 (RT)',  cat: 'btn', color: 'var(--accent)', action: 'BUTTON_PRESS_R2', legacy: 'PIN_BUTTON_R2' },
+        { id: 'S1', label: 'S1 (Sel)', cat: 'sys', color: 'var(--purple)', action: 'BUTTON_PRESS_S1', legacy: 'PIN_BUTTON_S1' },
+        { id: 'S2', label: 'S2 (St)',  cat: 'sys', color: 'var(--purple)', action: 'BUTTON_PRESS_S2', legacy: 'PIN_BUTTON_S2' },
+        { id: 'L3', label: 'L3',       cat: 'sys', color: 'var(--purple)', action: 'BUTTON_PRESS_L3', legacy: 'PIN_BUTTON_L3' },
+        { id: 'R3', label: 'R3',       cat: 'sys', color: 'var(--purple)', action: 'BUTTON_PRESS_R3', legacy: 'PIN_BUTTON_R3' },
+        { id: 'A1', label: 'A1 (Home)',cat: 'sys', color: 'var(--purple)', action: 'BUTTON_PRESS_A1', legacy: 'PIN_BUTTON_A1' },
+        { id: 'A2', label: 'A2 (TP)',  cat: 'sys', color: 'var(--purple)', action: 'BUTTON_PRESS_A2', legacy: 'PIN_BUTTON_A2' },
+        { id: 'MACRO',    label: 'Macro Pin',  cat: 'extra', color: 'var(--ok)', action: 'BUTTON_PRESS_MACRO', legacy: 'PIN_BUTTON_MACRO' },
+        { id: 'TURBO',    label: 'Turbo Pin',  cat: 'extra', color: 'var(--ok)', action: 'BUTTON_PRESS_TURBO', legacy: 'PIN_BUTTON_TURBO' },
+        { id: 'FN',       label: 'Fn (Hotkey)',cat: 'extra', color: 'var(--ok)', action: 'BUTTON_PRESS_FN',    legacy: 'PIN_BUTTON_FN' },
+        { id: 'SIDESWAP', label: 'Side-Swap',  cat: 'extra', color: 'var(--ok)', action: 'ASSIGNED_TO_ADDON',  legacy: 'SIDE_SWAP_PIN' }
+      ];
+
+      // GP2040-CE GpioAction numeric IDs (for /api/getPinMappings live import)
+      const ACTION_NUM_TO_ID = {
+        1: 'UP', 2: 'DOWN', 3: 'LEFT', 4: 'RIGHT',
+        5: 'B1', 6: 'B2', 7: 'B3', 8: 'B4',
+        9: 'L1', 10: 'R1', 11: 'L2', 12: 'R2',
+        13: 'S1', 14: 'S2', 15: 'L3', 16: 'R3',
+        17: 'A1', 18: 'A2', 20: 'FN', 32: 'MACRO', 31: 'TURBO'
+      };
+
+      const PCF_PINS = ['P00','P01','P02','P03','P04','P05','P06','P07','P10','P11','P12','P13','P14','P15','P16','P17'];
+      const PCF_OPTIONS = [
+        'NONE',
+        'MACRO_1','MACRO_2','MACRO_3','MACRO_4','MACRO_5','MACRO_6','MACRO_7','MACRO_8',
+        'MACRO_9','MACRO_10','MACRO_11','MACRO_12','MACRO_13','MACRO_14','MACRO_15','MACRO_16',
+        'BANK_NEXT','BANK_PREV','SIDE_SWAP','TURBO','FN','PROFILE_1','PROFILE_2','PROFILE_3','PROFILE_4',
+        'UP','DOWN','LEFT','RIGHT','B1','B2','B3','B4','L1','R1','L2','R2','S1','S2','L3','R3','A1','A2'
+      ];
+
+      const PICO_40_LEFT = [
+        { p:1, g:0 }, { p:2, g:1 }, { p:3, t:'gnd', l:'GND' }, { p:4, g:2 }, { p:5, g:3 },
+        { p:6, g:4 }, { p:7, g:5 }, { p:8, t:'gnd', l:'GND' }, { p:9, g:6 }, { p:10, g:7 },
+        { p:11, g:8 }, { p:12, g:9 }, { p:13, t:'gnd', l:'GND' }, { p:14, g:10 }, { p:15, g:11 },
+        { p:16, g:12 }, { p:17, g:13 }, { p:18, t:'gnd', l:'GND' }, { p:19, g:14 }, { p:20, g:15 }
+      ];
+      const PICO_40_RIGHT = [
+        { p:40, t:'pwr', l:'VBUS' }, { p:39, t:'pwr', l:'VSYS' }, { p:38, t:'gnd', l:'GND' },
+        { p:37, t:'pwr', l:'3V3_EN' }, { p:36, t:'pwr', l:'3V3' }, { p:35, t:'pwr', l:'ADC_VREF' },
+        { p:34, g:28 }, { p:33, t:'gnd', l:'AGND' }, { p:32, g:27 }, { p:31, g:26 },
+        { p:30, t:'pwr', l:'RUN' }, { p:29, g:22 }, { p:28, t:'gnd', l:'GND' },
+        { p:27, g:21 }, { p:26, g:20 }, { p:25, g:19 }, { p:24, g:18 },
+        { p:23, t:'gnd', l:'GND' }, { p:22, g:17 }, { p:21, g:16 }
+      ];
+
+      const BOARD_META = {
+        FlatboxRev4: {
+          mcu: 'RP2040', view: 'grid',
+          hardReserved: {}, softReserved: {},
+          note: 'Referenz-Preset für FlatboxRev4 (RP2040, 30 GPIOs, Side-Swap GPIO 8 Slider). Abweichende Board-Revisionen bitte per „↓ Live lesen“ oder BoardConfig.h abgleichen.'
+        },
+        Haute42COSMOX: {
+          mcu: 'RP2040', view: 'grid',
+          hardReserved: {}, softReserved: {},
+          note: 'Referenz-Preset für Haute42 S16 (RP2040, 30 GPIOs, Side-Swap GPIO 27 Button). Abweichende Board-Revisionen bitte per „↓ Live lesen“ oder BoardConfig.h abgleichen.'
+        },
+        Pico: {
+          mcu: 'RP2040', view: 'pico',
+          hardReserved: {},
+          softReserved: { 23: 'SMPS PS', 24: 'VBUS Sense', 25: 'Onboard LED', 29: 'VSYS ADC' },
+          note: 'Standard Raspberry Pi Pico (RP2040). GPIO 23, 24, 25 und 29 sind intern belegt und nicht auf dem 40-Pin-Header herausgeführt.'
+        },
+        Pico2W: {
+          mcu: 'RP2350', view: 'pico',
+          hardReserved: { 23: 'CYW43439 Power', 24: 'CYW43439 SPI IO', 25: 'CYW43439 CS', 29: 'CYW43439 CLK' },
+          softReserved: {},
+          note: 'Raspberry Pi Pico 2 W (RP2350 + CYW43439 WLAN/BLE). GPIO 23, 24, 25 und 29 sind fest für den Funkchip reserviert und dürfen nicht genutzt werden.'
+        }
+      };
+
+      function emptyPins() {
+        const o = {};
+        for (const f of FUNCTIONS) o[f.id] = -1;
+        return o;
+      }
+
+      function emptyPcf() {
+        const o = {};
+        for (const p of PCF_PINS) o[p] = 'NONE';
+        return o;
+      }
+
+      function getPreset(id) {
+        if (id === 'FlatboxRev4') {
+          return {
+            boardId: 'FlatboxRev4', label: 'FlatboxRev4',
+            pins: { ...emptyPins(), UP: 2, DOWN: 3, LEFT: 4, RIGHT: 5, B1: 6, B2: 7, R2: 9, L2: 10, B3: 11, B4: 12, R1: 13, L1: 14, S1: 16, S2: 17, L3: 18, R3: 19, A1: 20, A2: 21, SIDESWAP: 8 },
+            sideSwapMode: 'slider',
+            i2cSda: 0, i2cScl: 1, i2cSpeed: 400000,
+            oledEnabled: true, oledAddr: '0x3C', oledFlip: false, oledInvert: false,
+            pcfEnabled: false, pcfAddr: '0x20', pcf: emptyPcf(),
+            ledEnabled: true, ledPin: 15, ledFormat: 'LED_FORMAT_GRB', ledBright: 128,
+            usbEnabled: true, usbDplus: 28
+          };
+        }
+        if (id === 'Haute42COSMOX') {
+          return {
+            boardId: 'Haute42COSMOX', label: 'Haute42COSMOX',
+            pins: { ...emptyPins(), UP: 12, DOWN: 10, LEFT: 9, RIGHT: 11, B1: 13, B2: 14, R2: 15, L2: 16, B3: 17, B4: 18, R1: 19, L1: 20, S1: 6, S2: 7, L3: 21, R3: 22, A1: 5, A2: 4, SIDESWAP: 27 },
+            sideSwapMode: 'button',
+            i2cSda: 0, i2cScl: 1, i2cSpeed: 400000,
+            oledEnabled: true, oledAddr: '0x3C', oledFlip: false, oledInvert: false,
+            pcfEnabled: false, pcfAddr: '0x20', pcf: emptyPcf(),
+            ledEnabled: true, ledPin: 26, ledFormat: 'LED_FORMAT_GRB', ledBright: 128,
+            usbEnabled: true, usbDplus: 28
+          };
+        }
+        if (id === 'Pico2W') {
+          return {
+            boardId: 'Pico2W', label: 'Pico2W',
+            pins: { ...emptyPins(), UP: 2, DOWN: 3, LEFT: 4, RIGHT: 5, B1: 6, B2: 7, B3: 8, B4: 9, L1: 10, R1: 11, L2: 12, R2: 13, S1: 16, S2: 17, L3: 18, R3: 19, A1: 20, A2: 21, SIDESWAP: 22 },
+            sideSwapMode: 'button',
+            i2cSda: 0, i2cScl: 1, i2cSpeed: 400000,
+            oledEnabled: true, oledAddr: '0x3C', oledFlip: false, oledInvert: false,
+            pcfEnabled: false, pcfAddr: '0x20', pcf: emptyPcf(),
+            ledEnabled: true, ledPin: 15, ledFormat: 'LED_FORMAT_GRB', ledBright: 128,
+            usbEnabled: false, usbDplus: 26
+          };
+        }
+        return {
+          boardId: 'Pico', label: 'Pico',
+          pins: { ...emptyPins(), UP: 2, DOWN: 3, LEFT: 4, RIGHT: 5, B1: 6, B2: 7, B3: 8, B4: 9, L1: 10, R1: 11, L2: 12, R2: 13, S1: 16, S2: 17, L3: 18, R3: 19, A1: 20, A2: 21, MACRO: 22 },
+          sideSwapMode: 'button',
+          i2cSda: 0, i2cScl: 1, i2cSpeed: 400000,
+          oledEnabled: false, oledAddr: '0x3C', oledFlip: false, oledInvert: false,
+          pcfEnabled: false, pcfAddr: '0x20', pcf: emptyPcf(),
+          ledEnabled: true, ledPin: 15, ledFormat: 'LED_FORMAT_GRB', ledBright: 128,
+          usbEnabled: false, usbDplus: 26
+        };
+      }
+
+      const $ = (id) => document.getElementById(id);
+      let state = null;
+      let mapView = 'grid';
+      let selectedGpio = null;
+      let bridgeBase = (() => {
+        const p = new URLSearchParams(location.search).get('bridge');
+        if (p) return p.replace(/\/+$/, '');
+        if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|::1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.local$/i.test(location.hostname)) return location.origin;
+        return 'http://127.0.0.1:8787';
+      })();
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.boardId && p.pins) {
+              const base = getPreset(BOARD_META[p.boardId] ? p.boardId : 'FlatboxRev4');
+              return { ...base, ...p, pins: { ...base.pins, ...p.pins }, pcf: { ...emptyPcf(), ...(p.pcf || {}) } };
+            }
+          }
+        } catch {}
+        return getPreset('FlatboxRev4');
+      }
+
+      function makeGpioSelect(id, val, onChange, maxPin = 29, includeNone = true) {
+        const sel = document.createElement('select');
+        sel.className = 'select sm';
+        if (id) sel.id = id;
+        if (includeNone) {
+          const o = document.createElement('option');
+          o.value = '-1'; o.textContent = '— (aus)';
+          sel.appendChild(o);
+        }
+        for (let g = 0; g <= maxPin; g++) {
+          const o = document.createElement('option');
+          o.value = String(g); o.textContent = `GP${g}`;
+          sel.appendChild(o);
+        }
+        sel.value = String(val ?? -1);
+        sel.addEventListener('change', () => onChange(Number(sel.value)));
+        return sel;
+      }
+
+      function populateGpioSelectEl(sel, val, maxPin = 29) {
+        sel.textContent = '';
+        const none = document.createElement('option');
+        none.value = '-1'; none.textContent = '— (aus)';
+        sel.appendChild(none);
+        for (let g = 0; g <= maxPin; g++) {
+          const o = document.createElement('option');
+          o.value = String(g); o.textContent = `GP${g}`;
+          sel.appendChild(o);
+        }
+        sel.value = String(val ?? -1);
+      }
+
+      function getI2cInfo() {
+        const active = state.oledEnabled || state.pcfEnabled;
+        if (!active) return { active: false, block: null, valid: true, msg: 'I2C ist deaktiviert (OLED & PCF8575 aus).' };
+        const sda = state.i2cSda, scl = state.i2cScl;
+        if (sda < 0 || scl < 0) return { active: true, block: null, valid: false, msg: 'Bitte SDA und SCL wählen.' };
+        const sda0 = I2C0_SDA.has(sda), sda1 = I2C1_SDA.has(sda);
+        const scl0 = I2C0_SCL.has(scl), scl1 = I2C1_SCL.has(scl);
+        if (sda0 && scl0) return { active: true, block: 'i2c0', valid: true, msg: `Hardware-Block: i2c0 (GP${sda} SDA / GP${scl} SCL) ✓` };
+        if (sda1 && scl1) return { active: true, block: 'i2c1', valid: true, msg: `Hardware-Block: i2c1 (GP${sda} SDA / GP${scl} SCL) ✓` };
+        if (!sda0 && !sda1) return { active: true, block: null, valid: false, msg: `GP${sda} ist kein gültiger Hardware-SDA-Pin.` };
+        if (!scl0 && !scl1) return { active: true, block: null, valid: false, msg: `GP${scl} ist kein gültiger Hardware-SCL-Pin.` };
+        return { active: true, block: null, valid: false, msg: `GP${sda} (${sda0 ? 'i2c0' : 'i2c1'}) und GP${scl} (${scl0 ? 'i2c0' : 'i2c1'}) liegen auf verschiedenen I2C-Blöcken!` };
+      }
+
+      function analyze() {
+        const usage = Array.from({ length: 30 }, () => []);
+        const errors = [];
+        const warnings = [];
+        const meta = BOARD_META[state.boardId] || BOARD_META.FlatboxRev4;
+
+        for (const f of FUNCTIONS) {
+          const g = state.pins[f.id];
+          if (g >= 0 && g <= 29) {
+            usage[g].push({ label: f.id === 'SIDESWAP' ? 'Swap' : f.id, full: f.label, cat: f.cat });
+          }
+        }
+
+        const i2c = getI2cInfo();
+        if (i2c.active) {
+          const users = [];
+          if (state.oledEnabled) users.push(`OLED ${state.oledAddr}`);
+          if (state.pcfEnabled) users.push(`PCF8575 ${state.pcfAddr}`);
+          if (state.i2cSda >= 0 && state.i2cSda <= 29) usage[state.i2cSda].push({ label: 'SDA', full: `I2C SDA (${users.join(', ')})`, cat: 'i2c' });
+          if (state.i2cScl >= 0 && state.i2cScl <= 29) usage[state.i2cScl].push({ label: 'SCL', full: `I2C SCL (${users.join(', ')})`, cat: 'i2c' });
+          if (!i2c.valid) errors.push(`I2C: ${i2c.msg}`);
+          if (state.oledEnabled && state.pcfEnabled && state.oledAddr.toLowerCase() === state.pcfAddr.toLowerCase()) {
+            errors.push(`I2C-Adresskonflikt: OLED und PCF8575 nutzen beide ${state.oledAddr}.`);
+          }
+        }
+
+        if (state.ledEnabled && state.ledPin >= 0 && state.ledPin <= 29) {
+          usage[state.ledPin].push({ label: 'LED', full: 'RGB LED Data', cat: 'led' });
+        }
+
+        if (state.usbEnabled && state.usbDplus >= 0) {
+          const dp = state.usbDplus;
+          const dm = dp + 1;
+          if (dp <= 29) usage[dp].push({ label: 'USB D+', full: 'USB Host D+', cat: 'usb' });
+          if (dm <= 29) usage[dm].push({ label: 'USB D-', full: 'USB Host D- (auto D+ + 1)', cat: 'usb' });
+          else errors.push(`USB Host: D+ = GP${dp} ist ungültig, da D- = GP${dm} außerhalb von GPIO 0–29 liegt.`);
+          if (state.boardId === 'Pico2W' && (dp === 28)) {
+            errors.push('USB Host: D+ = GP28 belegt automatisch GP29 (D-), der auf dem Pico 2 W für CYW43439 reserviert ist.');
+          }
+        }
+
+        for (let g = 0; g < 30; g++) {
+          if (usage[g].length > 1) {
+            errors.push(`GP${g} doppelt belegt: ${usage[g].map(u => u.full).join(' + ')}`);
+          }
+          if (usage[g].length > 0 && meta.hardReserved[g]) {
+            errors.push(`GP${g} ist auf ${state.boardId} fest reserviert (${meta.hardReserved[g]}) – Konflikt mit ${usage[g].map(u => u.full).join(', ')}.`);
+          }
+          if (usage[g].length > 0 && meta.softReserved[g]) {
+            warnings.push(`GP${g} ist auf ${state.boardId} intern belegt (${meta.softReserved[g]}, nicht auf dem Header) – zugewiesen an ${usage[g].map(u => u.full).join(', ')}.`);
+          }
+        }
+
+        if (state.pcfEnabled) {
+          const pcfSeen = {};
+          for (const pp of PCF_PINS) {
+            const fn = state.pcf[pp];
+            if (!fn || fn === 'NONE') continue;
+            if (pcfSeen[fn]) warnings.push(`PCF8575: Funktion "${fn}" ist sowohl auf ${pcfSeen[fn]} als auch auf ${pp} belegt.`);
+            else pcfSeen[fn] = pp;
+            if (FUNCTIONS.some(f => f.id === fn && state.pins[f.id] >= 0)) {
+              warnings.push(`Funktion "${fn}" liegt gleichzeitig auf GPIO GP${state.pins[fn]} und PCF8575 ${pp}.`);
+            }
+          }
+        }
+
+        const usedCount = usage.filter(u => u.length > 0).length;
+        const hardCount = Object.keys(meta.hardReserved).length;
+        return { usage, errors, warnings, i2c, usedCount, freeCount: Math.max(0, 30 - usedCount - hardCount) };
+      }
+
+      function renderAll() {
+        const a = analyze();
+        const meta = BOARD_META[state.boardId] || BOARD_META.FlatboxRev4;
+
+        $('presetSelect').value = state.boardId;
+        $('boardNote').textContent = meta.note;
+        $('boardLabel').value = state.label;
+        $('sideSwapMode').value = state.sideSwapMode;
+
+        // Status badges
+        const sb = $('statusBadge');
+        if (a.errors.length > 0) {
+          sb.className = 'badge err';
+          sb.textContent = `${a.errors.length} Fehler${a.warnings.length ? ` · ${a.warnings.length} Warn.` : ''}`;
+        } else if (a.warnings.length > 0) {
+          sb.className = 'badge warn';
+          sb.textContent = `0 Fehler · ${a.warnings.length} Warn.`;
+        } else {
+          sb.className = 'badge ok';
+          sb.textContent = '0 Konflikte';
+        }
+        $('freeBadge').textContent = `${a.freeCount} frei / ${a.usedCount} belegt`;
+
+        // Alerts
+        const al = $('alertList');
+        al.textContent = '';
+        for (const e of a.errors) {
+          const d = document.createElement('div'); d.className = 'alert err';
+          const tag = document.createElement('span'); tag.className = 'alert-tag'; tag.textContent = 'KONFLIKT';
+          const tx = document.createElement('span'); tx.textContent = e;
+          d.append(tag, tx); al.appendChild(d);
+        }
+        for (const w of a.warnings) {
+          const d = document.createElement('div'); d.className = 'alert warn';
+          const tag = document.createElement('span'); tag.className = 'alert-tag'; tag.textContent = 'HINWEIS';
+          const tx = document.createElement('span'); tx.textContent = w;
+          d.append(tag, tx); al.appendChild(d);
+        }
+
+        // Peripherals controls
+        populateGpioSelectEl($('i2cSda'), state.i2cSda);
+        populateGpioSelectEl($('i2cScl'), state.i2cScl);
+        $('i2cSpeed').value = String(state.i2cSpeed);
+        $('i2cBlockHint').textContent = a.i2c.msg;
+        $('i2cBlockHint').style.color = a.i2c.valid ? 'var(--text-muted)' : 'var(--err)';
+
+        $('oledEnabled').checked = state.oledEnabled;
+        $('oledAddr').value = state.oledAddr;
+        $('oledFlip').checked = state.oledFlip;
+        $('oledInvert').checked = state.oledInvert;
+
+        $('pcfEnabled').checked = state.pcfEnabled;
+        $('pcfEnabledMirror').checked = state.pcfEnabled;
+        $('pcfAddr').value = state.pcfAddr;
+        $('pcfAddrMirror').textContent = state.pcfAddr;
+        $('pcfBusNote').textContent = a.i2c.block ? `Aktiv auf ${a.i2c.block}` : 'Teilt sich I2C-Bus';
+
+        populateGpioSelectEl($('ledPin'), state.ledPin);
+        $('ledEnabled').checked = state.ledEnabled;
+        $('ledFormat').value = state.ledFormat;
+        $('ledBright').value = String(state.ledBright);
+
+        populateGpioSelectEl($('usbDplus'), state.usbDplus, 29);
+        $('usbEnabled').checked = state.usbEnabled;
+        $('usbDminus').value = (state.usbEnabled && state.usbDplus >= 0) ? (state.usbDplus < 29 ? `GP${state.usbDplus + 1}` : 'UNGÜLTIG') : '—';
+
+        // Button assignment rows
+        for (const cat of ['dpad', 'btn', 'sys', 'extra']) {
+          const host = $(`grid-${cat}`);
+          host.textContent = '';
+          for (const f of FUNCTIONS.filter(x => x.cat === cat)) {
+            const g = state.pins[f.id];
+            const isConf = g >= 0 && (a.usage[g].length > 1 || meta.hardReserved[g]);
+            const row = document.createElement('div');
+            row.className = `assign-row${isConf ? ' conflict' : ''}`;
+            const lbl = document.createElement('label');
+            const dot = document.createElement('span');
+            dot.className = 'dot-sm'; dot.style.background = f.color;
+            lbl.append(dot, document.createTextNode(f.label));
+            const sel = makeGpioSelect(`fn-${f.id}`, g, (nv) => {
+              state.pins[f.id] = nv;
+              saveState();
+              renderAll();
+            });
+            row.append(lbl, sel);
+            host.appendChild(row);
+          }
+        }
+
+        // PCF8575 rows
+        renderPcfGrid('grid-pcf0', PCF_PINS.slice(0, 8));
+        renderPcfGrid('grid-pcf1', PCF_PINS.slice(8, 16));
+
+        // Pin map
+        $('viewGridBtn').classList.toggle('active', mapView === 'grid');
+        $('viewPicoBtn').classList.toggle('active', mapView === 'pico');
+        $('mapTitle').textContent = mapView === 'pico' ? `${state.label || state.boardId} — Pico 40-Pin` : `${state.label || state.boardId} — GPIO 0–29`;
+        if (mapView === 'pico') renderPicoMap(a.usage, meta);
+        else renderGpioGrid(a.usage, meta);
+
+        // Generated code
+        $('codeOut').textContent = generateBoardConfig(a);
+      }
+
+      function renderPcfGrid(hostId, pinList) {
+        const host = $(hostId);
+        host.textContent = '';
+        for (const pp of pinList) {
+          const row = document.createElement('div');
+          row.className = 'assign-row';
+          row.style.opacity = state.pcfEnabled ? '1' : '0.55';
+          const lbl = document.createElement('label');
+          lbl.textContent = pp;
+          const sel = document.createElement('select');
+          sel.className = 'select sm';
+          sel.disabled = !state.pcfEnabled;
+          for (const optVal of PCF_OPTIONS) {
+            const o = document.createElement('option');
+            o.value = optVal; o.textContent = optVal === 'NONE' ? '— (frei)' : optVal;
+            sel.appendChild(o);
+          }
+          sel.value = state.pcf[pp] || 'NONE';
+          sel.addEventListener('change', () => {
+            state.pcf[pp] = sel.value;
+            saveState();
+            renderAll();
+          });
+          row.append(lbl, sel);
+          host.appendChild(row);
+        }
+      }
+
+      function cellClass(g, list, meta) {
+        if (list.length > 1 || (list.length > 0 && meta.hardReserved[g])) return 'cat-conflict';
+        if (list.length === 1) return `cat-${list[0].cat}`;
+        if (meta.hardReserved[g] || meta.softReserved[g]) return 'cat-reserved';
+        return '';
+      }
+
+      function renderGpioGrid(usage, meta) {
+        const host = $('pinMapHost');
+        host.textContent = '';
+        const grid = document.createElement('div');
+        grid.className = 'gpio-grid';
+        for (let g = 0; g < 30; g++) {
+          const list = usage[g];
+          const btn = document.createElement('button');
+          btn.className = `gpio-cell ${cellClass(g, list, meta)}${selectedGpio === g ? ' selected' : ''}`;
+          const top = document.createElement('div'); top.className = 'gpio-top';
+          const num = document.createElement('span'); num.className = 'gpio-num'; num.textContent = `GP${g}`;
+          const hint = document.createElement('span'); hint.className = 'gpio-hint';
+          if (I2C0_SDA.has(g)) hint.textContent = 'I2C0 SDA';
+          else if (I2C0_SCL.has(g)) hint.textContent = 'I2C0 SCL';
+          else if (I2C1_SDA.has(g)) hint.textContent = 'I2C1 SDA';
+          else if (I2C1_SCL.has(g)) hint.textContent = 'I2C1 SCL';
+          top.append(num, hint);
+
+          const fn = document.createElement('div'); fn.className = 'gpio-fn';
+          if (list.length > 0) fn.textContent = list.map(u => u.label).join(' + ');
+          else if (meta.hardReserved[g]) fn.textContent = meta.hardReserved[g];
+          else if (meta.softReserved[g]) fn.textContent = meta.softReserved[g];
+          else fn.textContent = 'frei';
+
+          btn.title = list.length ? `GP${g}: ${list.map(u => u.full).join(' + ')}` : `GP${g}: frei`;
+          btn.append(top, fn);
+          btn.addEventListener('click', () => {
+            selectedGpio = (selectedGpio === g) ? null : g;
+            renderAll();
+          });
+          grid.appendChild(btn);
+        }
+        host.appendChild(grid);
+      }
+
+      function renderPicoMap(usage, meta) {
+        const host = $('pinMapHost');
+        host.textContent = '';
+        const board = document.createElement('div');
+        board.className = 'pico-board';
+
+        const makePin = (entry, side) => {
+          const isGpio = typeof entry.g === 'number';
+          const el = document.createElement(isGpio ? 'button' : 'div');
+          let cls = `pico-pin ${side}`;
+          if (!isGpio) cls += ` ${entry.t}`;
+          else cls += ` ${cellClass(entry.g, usage[entry.g], meta)}`;
+          el.className = cls;
+
+          const pfn = document.createElement('span'); pfn.className = 'pfn';
+          const plbl = document.createElement('span'); plbl.className = 'plbl';
+          const pnum = document.createElement('span'); pnum.className = 'pnum';
+          pnum.textContent = String(entry.p);
+
+          if (isGpio) {
+            const list = usage[entry.g];
+            plbl.textContent = `GP${entry.g}`;
+            pfn.textContent = list.length ? list.map(u => u.label).join('+') : '';
+            el.title = `Pin ${entry.p} (GP${entry.g}): ${list.length ? list.map(u => u.full).join(' + ') : 'frei'}`;
+            el.addEventListener('click', () => { selectedGpio = entry.g; renderAll(); });
+          } else {
+            plbl.textContent = entry.l;
+          }
+          el.append(pfn, plbl, pnum);
+          return el;
+        };
+
+        for (let i = 0; i < 20; i++) {
+          const l = makePin(PICO_40_LEFT[i], 'left');
+          l.style.gridColumn = '1'; l.style.gridRow = String(i + 1);
+          const r = makePin(PICO_40_RIGHT[i], 'right');
+          r.style.gridColumn = '3'; r.style.gridRow = String(i + 1);
+          board.append(l, r);
+        }
+        const pcb = document.createElement('div');
+        pcb.className = 'pico-pcb';
+        pcb.textContent = `USB  ·  ${meta.mcu} (${state.boardId})`;
+        board.appendChild(pcb);
+        host.appendChild(board);
+
+        const note = document.createElement('p');
+        note.className = 'sub';
+        note.style.marginTop = '8px';
+        note.textContent = 'Hinweis: Interne GPIOs (GP23, GP24, GP25, GP29) sind im 40-Pin-Header nicht herausgeführt – für alle 30 GPIOs auf „GPIO 0–29“ umschalten.';
+        host.appendChild(note);
+      }
+
+      function generateBoardConfig(a) {
+        const fmt = $('exportFormat').value;
+        const guard = `${(state.label || state.boardId).toUpperCase().replace(/[^A-Z0-9]/g, '_')}_CONFIG_H_`;
+        const lines = [];
+        lines.push(`/*`);
+        lines.push(` * GP2040-CE BoardConfig.h — generiert mit GPIO-Pinout-Planer`);
+        lines.push(` * Board : ${state.label || state.boardId} (${(BOARD_META[state.boardId] || BOARD_META.FlatboxRev4).mcu})`);
+        lines.push(` * Status: ${a.errors.length} Konflikte, ${a.warnings.length} Hinweise`);
+        lines.push(` */`);
+        if (a.errors.length) {
+          lines.push(`// ACHTUNG: Vor dem Kompilieren folgende Konflikte beheben:`);
+          a.errors.forEach(e => lines.push(`//   - ${e}`));
+        }
+        lines.push(``);
+        lines.push(`#ifndef ${guard}`);
+        lines.push(`#define ${guard}`);
+        lines.push(``);
+        lines.push(`#include "enums.pb.h"`);
+        lines.push(``);
+        lines.push(`#define BOARD_CONFIG_LABEL "${(state.label || state.boardId).replace(/"/g, '')}"`);
+        lines.push(``);
+
+        if (fmt === 'v07') {
+          lines.push(`// --- GPIO Pin Mapping (GP2040-CE v0.7.x) ---`);
+          for (let g = 0; g < 30; g++) {
+            const key = `GPIO_PIN_${String(g).padStart(2, '0')}`;
+            let action = 'GpioAction::NONE';
+            let comment = '';
+            const fnMatch = FUNCTIONS.find(f => state.pins[f.id] === g);
+            if (fnMatch) {
+              action = `GpioAction::${fnMatch.action}`;
+              comment = fnMatch.id === 'SIDESWAP' ? ` // Side-Swap (${state.sideSwapMode})` : '';
+            } else if (a.i2c.active && (state.i2cSda === g || state.i2cScl === g)) {
+              action = 'GpioAction::ASSIGNED_TO_ADDON';
+              comment = state.i2cSda === g ? ' // I2C SDA' : ' // I2C SCL';
+            } else if (state.ledEnabled && state.ledPin === g) {
+              action = 'GpioAction::ASSIGNED_TO_ADDON';
+              comment = ' // RGB LED Data';
+            } else if (state.usbEnabled && (state.usbDplus === g || state.usbDplus + 1 === g)) {
+              action = 'GpioAction::ASSIGNED_TO_ADDON';
+              comment = state.usbDplus === g ? ' // USB Host D+' : ' // USB Host D-';
+            } else if ((BOARD_META[state.boardId]?.hardReserved || {})[g]) {
+              action = 'GpioAction::RESERVED';
+              comment = ` // ${BOARD_META[state.boardId].hardReserved[g]}`;
+            }
+            lines.push(`#define ${key} ${action}${comment}`);
+          }
+        } else {
+          lines.push(`// --- Legacy Pin Mapping ---`);
+          for (const f of FUNCTIONS) {
+            if (f.id === 'SIDESWAP') continue;
+            lines.push(`#define ${f.legacy.padEnd(18)} ${state.pins[f.id]}`);
+          }
+        }
+
+        lines.push(``);
+        lines.push(`// --- I2C & Display ---`);
+        if (a.i2c.active && a.i2c.block) {
+          const blk = a.i2c.block.toUpperCase();
+          lines.push(`#define ${blk}_ENABLED 1`);
+          lines.push(`#define ${blk}_PIN_SDA ${state.i2cSda}`);
+          lines.push(`#define ${blk}_PIN_SCL ${state.i2cScl}`);
+          lines.push(`#define ${blk}_SPEED   ${state.i2cSpeed}`);
+        } else {
+          lines.push(`#define I2C0_ENABLED 0`);
+          lines.push(`#define I2C1_ENABLED 0`);
+        }
+
+        if (state.oledEnabled) {
+          lines.push(`#define HAS_I2C_DISPLAY   1`);
+          lines.push(`#define DISPLAY_I2C_BLOCK ${a.i2c.block || 'i2c0'}`);
+          lines.push(`#define DISPLAY_I2C_ADDR  ${state.oledAddr}`);
+          lines.push(`#define DISPLAY_FLIP      ${state.oledFlip ? 1 : 0}`);
+          lines.push(`#define DISPLAY_INVERT    ${state.oledInvert ? 1 : 0}`);
+        } else {
+          lines.push(`#define HAS_I2C_DISPLAY   0`);
+        }
+
+        lines.push(``);
+        lines.push(`// --- RGB LEDs ---`);
+        if (state.ledEnabled && state.ledPin >= 0) {
+          lines.push(`#define BOARD_LEDS_PIN        ${state.ledPin}`);
+          lines.push(`#define LED_BRIGHTNESS_MAXIMUM ${Math.max(0, Math.min(255, Number(state.ledBright) || 128))}`);
+          lines.push(`#define LEDS_PER_PIXEL        1`);
+          lines.push(`#define LED_FORMAT            ${state.ledFormat}`);
+        } else {
+          lines.push(`#define BOARD_LEDS_PIN        -1`);
+        }
+
+        lines.push(``);
+        lines.push(`// --- USB Host (PIO-USB) ---`);
+        if (state.usbEnabled && state.usbDplus >= 0 && state.usbDplus < 29) {
+          lines.push(`#define USB_PERIPHERAL_ENABLED   1`);
+          lines.push(`#define USB_PERIPHERAL_PIN_DPLUS ${state.usbDplus} // D- = GP${state.usbDplus + 1}`);
+          lines.push(`#define USB_PERIPHERAL_PIN_ORDER 0`);
+        } else {
+          lines.push(`#define USB_PERIPHERAL_ENABLED   0`);
+          lines.push(`#define USB_PERIPHERAL_PIN_DPLUS -1`);
+        }
+
+        if (state.pins.SIDESWAP >= 0) {
+          lines.push(``);
+          lines.push(`// --- Custom: Quick Side-Swap (P1/P2) ---`);
+          lines.push(`#define SIDE_SWAP_ENABLED 1`);
+          lines.push(`#define SIDE_SWAP_PIN     ${state.pins.SIDESWAP}`);
+          lines.push(`#define SIDE_SWAP_IS_SLIDER ${state.sideSwapMode === 'slider' ? 1 : 0}`);
+        }
+
+        if (state.pcfEnabled) {
+          lines.push(``);
+          lines.push(`// --- Custom: PCF8575 16-Bit I2C IO-Expander ---`);
+          lines.push(`#define PCF8575_ENABLED   1`);
+          lines.push(`#define PCF8575_I2C_BLOCK ${a.i2c.block || 'i2c0'}`);
+          lines.push(`#define PCF8575_I2C_ADDR  ${state.pcfAddr}`);
+          for (const pp of PCF_PINS) {
+            if (state.pcf[pp] && state.pcf[pp] !== 'NONE') {
+              lines.push(`#define PCF8575_PIN_${pp}   PCF8575_FN_${state.pcf[pp]}`);
+            }
+          }
+        }
+
+        lines.push(``);
+        lines.push(`#endif // ${guard}`);
+        return lines.join('\n');
+      }
+
+      function parseBoardConfigText(text) {
+        const next = structuredClone(state);
+        next.pins = emptyPins();
+        let hits = 0;
+
+        const lbl = text.match(/#define\s+BOARD_CONFIG_LABEL\s+"([^"]+)"/);
+        if (lbl) next.label = lbl[1].trim();
+
+        // v0.7.x GPIO_PIN_XX
+        const actionToId = {};
+        for (const f of FUNCTIONS) {
+          if (f.action !== 'ASSIGNED_TO_ADDON') actionToId[f.action] = f.id;
+        }
+        const reGpio = /#define\s+GPIO_PIN_(\d{1,2})\s+(?:GpioAction::)?([A-Z0-9_]+)/g;
+        let m;
+        while ((m = reGpio.exec(text)) !== null) {
+          const g = Number(m[1]);
+          const fid = actionToId[m[2]];
+          if (fid && g >= 0 && g <= 29) { next.pins[fid] = g; hits++; }
+        }
+
+        // Legacy PIN_DPAD_* / PIN_BUTTON_*
+        for (const f of FUNCTIONS) {
+          const r = new RegExp(`#define\\s+${f.legacy}\\s+(-?\\d+)`);
+          const lm = text.match(r);
+          if (lm) { next.pins[f.id] = Number(lm[1]); hits++; }
+        }
+
+        const getNum = (name) => {
+          const rm = text.match(new RegExp(`#define\\s+${name}\\s+(-?\\d+)`));
+          return rm ? Number(rm[1]) : null;
+        };
+        const getHex = (name) => {
+          const rm = text.match(new RegExp(`#define\\s+${name}\\s+(0x[0-9a-fA-F]+)`));
+          return rm ? rm[1].toUpperCase().replace('0X', '0x') : null;
+        };
+
+        const led = getNum('BOARD_LEDS_PIN') ?? getNum('DEFAULT_BOARD_LEDS_PIN');
+        if (led !== null) { next.ledPin = led; next.ledEnabled = led >= 0; }
+        const br = getNum('LED_BRIGHTNESS_MAXIMUM');
+        if (br !== null) next.ledBright = br;
+
+        const i0en = getNum('I2C0_ENABLED'), i1en = getNum('I2C1_ENABLED');
+        const i0sda = getNum('I2C0_PIN_SDA'), i0scl = getNum('I2C0_PIN_SCL');
+        const i1sda = getNum('I2C1_PIN_SDA'), i1scl = getNum('I2C1_PIN_SCL');
+        if (i0en === 1 && i0sda !== null && i0scl !== null) { next.i2cSda = i0sda; next.i2cScl = i0scl; }
+        else if (i1en === 1 && i1sda !== null && i1scl !== null) { next.i2cSda = i1sda; next.i2cScl = i1scl; }
+
+        const disp = getNum('HAS_I2C_DISPLAY');
+        if (disp !== null) next.oledEnabled = disp === 1;
+        const daddr = getHex('DISPLAY_I2C_ADDR') || getHex('I2C_ADDRESS');
+        if (daddr) next.oledAddr = daddr;
+
+        const usbdp = getNum('USB_PERIPHERAL_PIN_DPLUS');
+        const usben = getNum('USB_PERIPHERAL_ENABLED');
+        if (usbdp !== null) { next.usbDplus = usbdp; next.usbEnabled = usben !== null ? usben === 1 : usbdp >= 0; }
+
+        const sspin = getNum('SIDE_SWAP_PIN');
+        if (sspin !== null) next.pins.SIDESWAP = sspin;
+        const sssl = getNum('SIDE_SWAP_IS_SLIDER');
+        if (sssl !== null) next.sideSwapMode = sssl === 1 ? 'slider' : 'button';
+
+        const pcfen = getNum('PCF8575_ENABLED');
+        if (pcfen !== null) next.pcfEnabled = pcfen === 1;
+        const pcfaddr = getHex('PCF8575_I2C_ADDR');
+        if (pcfaddr) next.pcfAddr = pcfaddr;
+
+        state = next;
+        saveState();
+        renderAll();
+        toast(`BoardConfig.h importiert (${hits} Tasten-Pins erkannt)`);
+      }
+
+      async function liveImport() {
+        const btn = $('btnLiveImport');
+        btn.disabled = true;
+        btn.textContent = 'Lese…';
+        const get = async (ep) => {
+          const r = await fetch(`${bridgeBase}/api/${ep}`, { cache: 'no-store' });
+          if (!r.ok) throw new Error(`${ep}: HTTP ${r.status}`);
+          const data = await r.json();
+          await new Promise(res => setTimeout(res, 60));
+          return data;
+        };
+        try {
+          const pins = await get('getPinMappings');
+          let count = 0;
+          const next = structuredClone(state);
+          next.pins = emptyPins();
+          for (let g = 0; g < 30; g++) {
+            const k = `pin${String(g).padStart(2, '0')}`;
+            if (k in pins) {
+              const fid = ACTION_NUM_TO_ID[Number(pins[k])];
+              if (fid) { next.pins[fid] = g; count++; }
+            }
+          }
+          // Legacy fallback keys
+          const legacyKeys = { Up:'UP', Down:'DOWN', Left:'LEFT', Right:'RIGHT', B1:'B1', B2:'B2', B3:'B3', B4:'B4', L1:'L1', R1:'R1', L2:'L2', R2:'R2', S1:'S1', S2:'S2', L3:'L3', R3:'R3', A1:'A1', A2:'A2' };
+          if (count === 0) {
+            for (const [k, fid] of Object.entries(legacyKeys)) {
+              if (typeof pins[k] === 'number' && pins[k] >= 0) { next.pins[fid] = pins[k]; count++; }
+            }
+          }
+          try {
+            const led = await get('getLedOptions');
+            if (typeof led.dataPin === 'number') { next.ledPin = led.dataPin; next.ledEnabled = led.dataPin >= 0; }
+            if (typeof led.brightnessMaximum === 'number') next.ledBright = led.brightnessMaximum;
+          } catch {}
+          try {
+            const disp = await get('getDisplayOptions');
+            if (typeof disp.enabled === 'boolean') next.oledEnabled = disp.enabled;
+            if (typeof disp.sdaPin === 'number' && disp.sdaPin >= 0) next.i2cSda = disp.sdaPin;
+            if (typeof disp.sclPin === 'number' && disp.sclPin >= 0) next.i2cScl = disp.sclPin;
+            if (typeof disp.flipDisplay === 'number') next.oledFlip = disp.flipDisplay > 0;
+            if (typeof disp.invertDisplay === 'boolean') next.oledInvert = disp.invertDisplay;
+          } catch {}
+          try {
+            const per = await get('getPeripheralOptions');
+            if (per?.peripheral?.i2c0?.enabled) { next.i2cSda = per.peripheral.i2c0.sda; next.i2cScl = per.peripheral.i2c0.scl; }
+            else if (per?.peripheral?.i2c1?.enabled) { next.i2cSda = per.peripheral.i2c1.sda; next.i2cScl = per.peripheral.i2c1.scl; }
+            if (per?.peripheral?.usb0) {
+              next.usbEnabled = Boolean(per.peripheral.usb0.enabled);
+              if (typeof per.peripheral.usb0.dp === 'number') next.usbDplus = per.peripheral.usb0.dp;
+            }
+          } catch {}
+          state = next;
+          saveState();
+          renderAll();
+          toast(`Live-Import OK (${count} Tasten-Pins übernommen)`);
+        } catch (err) {
+          toast(`Live-Import fehlgeschlagen: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '↓ Live lesen';
+        }
+      }
+
+      // Events
+      $('btnResetPreset').addEventListener('click', () => {
+        const id = $('presetSelect').value;
+        state = getPreset(id);
+        mapView = (BOARD_META[id] || BOARD_META.FlatboxRev4).view;
+        saveState();
+        renderAll();
+        toast(`Preset "${id}" geladen`);
+      });
+      $('presetSelect').addEventListener('change', () => {
+        const id = $('presetSelect').value;
+        state.boardId = id;
+        mapView = (BOARD_META[id] || BOARD_META.FlatboxRev4).view;
+        saveState();
+        renderAll();
+      });
+      $('viewGridBtn').addEventListener('click', () => { mapView = 'grid'; renderAll(); });
+      $('viewPicoBtn').addEventListener('click', () => { mapView = 'pico'; renderAll(); });
+      $('boardLabel').addEventListener('input', (e) => { state.label = e.target.value; saveState(); $('codeOut').textContent = generateBoardConfig(analyze()); });
+      $('sideSwapMode').addEventListener('change', (e) => { state.sideSwapMode = e.target.value; saveState(); renderAll(); });
+
+      $('i2cSda').addEventListener('change', (e) => { state.i2cSda = Number(e.target.value); saveState(); renderAll(); });
+      $('i2cScl').addEventListener('change', (e) => { state.i2cScl = Number(e.target.value); saveState(); renderAll(); });
+      $('i2cSpeed').addEventListener('change', (e) => { state.i2cSpeed = Number(e.target.value); saveState(); renderAll(); });
+      $('oledEnabled').addEventListener('change', (e) => { state.oledEnabled = e.target.checked; saveState(); renderAll(); });
+      $('oledAddr').addEventListener('change', (e) => { state.oledAddr = e.target.value; saveState(); renderAll(); });
+      $('oledFlip').addEventListener('change', (e) => { state.oledFlip = e.target.checked; saveState(); renderAll(); });
+      $('oledInvert').addEventListener('change', (e) => { state.oledInvert = e.target.checked; saveState(); renderAll(); });
+      $('pcfEnabled').addEventListener('change', (e) => { state.pcfEnabled = e.target.checked; saveState(); renderAll(); });
+      $('pcfEnabledMirror').addEventListener('change', (e) => { state.pcfEnabled = e.target.checked; saveState(); renderAll(); });
+      $('pcfAddr').addEventListener('change', (e) => { state.pcfAddr = e.target.value; saveState(); renderAll(); });
+      $('ledEnabled').addEventListener('change', (e) => { state.ledEnabled = e.target.checked; saveState(); renderAll(); });
+      $('ledPin').addEventListener('change', (e) => { state.ledPin = Number(e.target.value); saveState(); renderAll(); });
+      $('ledFormat').addEventListener('change', (e) => { state.ledFormat = e.target.value; saveState(); renderAll(); });
+      $('ledBright').addEventListener('input', (e) => { state.ledBright = Number(e.target.value) || 0; saveState(); $('codeOut').textContent = generateBoardConfig(analyze()); });
+      $('usbEnabled').addEventListener('change', (e) => { state.usbEnabled = e.target.checked; saveState(); renderAll(); });
+      $('usbDplus').addEventListener('change', (e) => { state.usbDplus = Number(e.target.value); saveState(); renderAll(); });
+
+      $('btnPcfMacroPreset').addEventListener('click', () => {
+        state.pcfEnabled = true;
+        for (let i = 0; i < 8; i++) state.pcf[PCF_PINS[i]] = `MACRO_${i + 1}`;
+        saveState(); renderAll(); toast('P00–P07 auf MACRO_1..8 gesetzt');
+      });
+      $('btnPcfClear').addEventListener('click', () => {
+        state.pcf = emptyPcf(); saveState(); renderAll(); toast('PCF8575-Pins geleert');
+      });
+
+      document.querySelectorAll('.subtab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          ['buttons', 'periph', 'pcf'].forEach(p => { $(`pane-${p}`).style.display = p === btn.dataset.pane ? '' : 'none'; });
+        });
+      });
+
+      $('exportFormat').addEventListener('change', renderAll);
+      $('btnCopyCode').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('codeOut').textContent); toast('BoardConfig.h kopiert'); }
+        catch { toast('Kopieren blockiert – bitte manuell markieren'); }
+      });
+      $('btnDownloadCode').addEventListener('click', () => {
+        const blob = new Blob([$('codeOut').textContent], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'BoardConfig.h';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+
+      $('btnOpenImport').addEventListener('click', () => { $('importText').value = ''; $('importFile').value = ''; $('importModal').showModal(); });
+      $('btnCloseImport').addEventListener('click', () => $('importModal').close());
+      $('btnCancelImport').addEventListener('click', () => $('importModal').close());
+      $('importFile').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (f) $('importText').value = await f.text();
+      });
+      $('btnApplyImport').addEventListener('click', () => {
+        parseBoardConfigText($('importText').value);
+        $('importModal').close();
+      });
+      $('btnLiveImport').addEventListener('click', liveImport);
+      $('btnTheme').addEventListener('click', () => {
+        const cur = document.documentElement.dataset.theme;
+        document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+      });
+
+      // Hub integration
+      window.addEventListener('message', (ev) => {
+        const msg = ev.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'gp2040:bridge-config' && msg.baseUrl) bridgeBase = String(msg.baseUrl).replace(/\/+$/, '');
+        if (msg.type === 'gp2040:theme-change' && msg.theme) document.documentElement.dataset.theme = msg.theme === 'light' ? 'light' : 'dark';
+      });
+
+      const params = new URLSearchParams(location.search);
+      if (window.self !== window.top || params.get('embed') === '1') document.documentElement.classList.add('in-iframe');
+
+      state = loadState();
+      mapView = (BOARD_META[state.boardId] || BOARD_META.FlatboxRev4).view;
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

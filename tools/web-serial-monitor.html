@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE Web-Serial-Monitor</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --pink: #f472b6;
+      --pink-soft: rgba(244, 114, 182, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --pink: #db2777;
+      --pink-soft: rgba(219, 39, 119, 0.12);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .topbar-brand span { color: var(--accent); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 31px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .btn.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.45); color: var(--ok); }
+    .btn.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.45); color: var(--warn); }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .input, .select {
+      height: 31px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .input.sm, .select.sm { height: 26px; padding: 0 7px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; border: 1px solid;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    pre.code-out {
+      margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11.8px;
+      line-height: 1.5; max-height: 400px; overflow: auto; white-space: pre;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 18px 14px; text-align: center; font-size: 12.5px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg); transition: border-color 0.12s, background 0.12s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--bg-elev-2); font-size: 11.5px; color: var(--text-muted); position: sticky; top: 0; z-index: 2; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    .kv { display: grid; grid-template-columns: 180px 1fr; gap: 5px 12px; font-size: 12.5px; }
+    .kv-k { color: var(--text-muted); }
+    .kv-v { font-family: var(--font-mono); word-break: break-all; }
+    .mono { font-family: var(--font-mono); }
+    .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin: 12px 0 6px; }
+    .sec-title:first-child { margin-top: 0; }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    body { display: flex; flex-direction: column; height: 100vh; }
+    .wrap { flex: 1; min-height: 0; width: 100%; }
+    .term-card { flex: 1; min-height: 260px; display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+    .terminal {
+      flex: 1; min-height: 200px; overflow: auto;
+      background: #07090e; color: #dbe4f3;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 10px 12px; font-family: var(--font-mono); font-size: 12px; line-height: 1.45;
+      white-space: pre-wrap; word-break: break-all;
+    }
+    html[data-theme="light"] .terminal { background: #111827; color: #e5e7eb; }
+    .ln-ts { color: #64748b; margin-right: 6px; user-select: none; }
+    .ln-err { color: #ff6b7a; }
+    .ln-warn { color: #fbbf24; }
+    .ln-ok { color: #34d399; }
+    .ln-tx { color: #38bdf8; }
+    .ln-sys { color: #a78bfa; font-style: italic; }
+    .chip {
+      height: 23px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-family: var(--font-mono);
+      background: var(--bg); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .send-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .send-bar input { flex: 1; min-width: 180px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>Web-Serial-Monitor</span></div>
+    <div class="row">
+      <select class="select sm mono" id="baudRate" aria-label="Baudrate">
+        <option value="9600">9600</option>
+        <option value="19200">19200</option>
+        <option value="38400">38400</option>
+        <option value="57600">57600</option>
+        <option value="115200" selected>115200 (RP2040)</option>
+        <option value="230400">230400</option>
+        <option value="460800">460800</option>
+        <option value="921600">921600</option>
+        <option value="1000000">1000000</option>
+      </select>
+      <label class="chk" style="font-size:12px;" title="Zeigt im Browser-Dialog nur Raspberry Pi / RP2040 VID 0x2E8A">
+        <input type="checkbox" id="chkVidFilter"> Nur VID 0x2E8A
+      </label>
+      <button class="btn sm primary" id="btnConnect">Verbinden…</button>
+      <button class="btn sm danger" id="btnDisconnect" disabled>Trennen</button>
+      <button class="btn sm" id="btnDtr" disabled title="Data Terminal Ready (oft nötig für Pico USB-CDC)">DTR</button>
+      <button class="btn sm" id="btnRts" disabled title="Request To Send">RTS</button>
+      <button class="btn sm warn" id="btnTouch1200" disabled title="1200-Baud-Touch (startet RP2040/RP2350 mit Pico-SDK in BOOTSEL)">1200b BOOTSEL</button>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+    <div class="row">
+      <span class="badge" id="connBadge">Getrennt</span>
+      <span class="badge" id="counterBadge">RX 0 B · TX 0 B</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="compatBanner"></div>
+
+    <section class="card term-card">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <input class="input sm" id="filterInput" placeholder="Log filtern (Text oder Regex)…" style="width:210px;">
+          <label class="chk" style="font-size:11.5px;"><input type="checkbox" id="chkRegex"> Regex</label>
+          <button class="chip" data-chip="ERR">ERR</button>
+          <button class="chip" data-chip="WARN">WARN</button>
+          <button class="chip" data-chip="WIFI">WIFI</button>
+          <button class="chip" data-chip="BLE|BTSTACK">BLE</button>
+          <button class="chip" data-chip="USB">USB</button>
+          <button class="chip" data-chip="MACRO">MACRO</button>
+        </div>
+        <div class="row">
+          <label class="chk" style="font-size:11.5px;"><input type="checkbox" id="chkTs" checked> Zeit</label>
+          <label class="chk" style="font-size:11.5px;"><input type="checkbox" id="chkScroll" checked> Auto-Scroll</label>
+          <label class="chk" style="font-size:11.5px;"><input type="checkbox" id="chkHex"> Hex</label>
+          <button class="btn sm" id="btnPause">Pause</button>
+          <button class="btn sm" id="btnCopy">Kopieren</button>
+          <button class="btn sm" id="btnDownload">↓ .log</button>
+          <button class="btn sm danger" id="btnClear">Leeren</button>
+        </div>
+      </div>
+
+      <div class="terminal" id="terminal" role="log" aria-live="off"></div>
+
+      <div class="send-bar">
+        <input class="input sm mono" id="txInput" placeholder="Befehl senden (Enter · Pfeil ↑/↓ für Historie)…" disabled autocomplete="off">
+        <select class="select sm" id="lineEnding" title="Zeilenende">
+          <option value="lf">LF (\n)</option>
+          <option value="crlf" selected>CRLF (\r\n)</option>
+          <option value="cr">CR (\r)</option>
+          <option value="none">Keins</option>
+        </select>
+        <button class="btn sm primary" id="btnSend" disabled>Senden</button>
+        <button class="btn sm" data-quick="help" disabled>help</button>
+        <button class="btn sm" data-quick="status" disabled>status</button>
+        <button class="btn sm" data-quick="info" disabled>info</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const MAX_LINES = 2500;
+      const ANSI_RE = /\x1b\[[0-9;]*[a-zA-Z]/g;
+      const $ = (id) => document.getElementById(id);
+
+      let port = null;
+      let reader = null;
+      let writer = null;
+      let keepReading = false;
+      let dtr = true, rts = false;
+      let paused = false;
+      let rxBytes = 0, txBytes = 0;
+      let partial = '';
+      const entries = []; // { ts, text, cls }
+      const history = [];
+      let histIdx = -1;
+
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function nowTs() {
+        const d = new Date();
+        return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+      }
+
+      function fmtB(n) {
+        return n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`;
+      }
+
+      function updateCounters() {
+        $('counterBadge').textContent = `RX ${fmtB(rxBytes)} · TX ${fmtB(txBytes)}`;
+      }
+
+      function classify(text) {
+        const u = text.toUpperCase();
+        if (/\b(ERR|ERROR|FAIL|FATAL|PANIC|ASSERT)\b/.test(u)) return 'ln-err';
+        if (/\b(WARN|WARNING)\b/.test(u)) return 'ln-warn';
+        if (/\b(OK|READY|CONNECTED|SUCCESS)\b/.test(u)) return 'ln-ok';
+        return '';
+      }
+
+      function getFilterMatcher() {
+        const raw = ($('filterInput').value || '').trim();
+        if (!raw) return null;
+        if ($('chkRegex').checked) {
+          try { return new RegExp(raw, 'i'); } catch { return null; }
+        }
+        const low = raw.toLowerCase();
+        return { test: (s) => s.toLowerCase().includes(low) };
+      }
+
+      function makeLineNode(entry) {
+        const div = document.createElement('div');
+        if (entry.cls) div.className = entry.cls;
+        if ($('chkTs').checked) {
+          const ts = document.createElement('span');
+          ts.className = 'ln-ts';
+          ts.textContent = `[${entry.ts}]`;
+          div.appendChild(ts);
+        }
+        div.appendChild(document.createTextNode(entry.text));
+        return div;
+      }
+
+      function rerenderAll() {
+        const term = $('terminal');
+        term.textContent = '';
+        const matcher = getFilterMatcher();
+        const frag = document.createDocumentFragment();
+        for (const e of entries) {
+          if (!matcher || matcher.test(e.text)) frag.appendChild(makeLineNode(e));
+        }
+        term.appendChild(frag);
+        if ($('chkScroll').checked && !paused) term.scrollTop = term.scrollHeight;
+      }
+
+      function pushLine(text, cls = null) {
+        const clean = text.replace(ANSI_RE, '');
+        const entry = { ts: nowTs(), text: clean, cls: cls !== null ? cls : classify(clean) };
+        entries.push(entry);
+        while (entries.length > MAX_LINES) entries.shift();
+        if (paused) return;
+        const matcher = getFilterMatcher();
+        if (matcher && !matcher.test(clean)) return;
+        const term = $('terminal');
+        term.appendChild(makeLineNode(entry));
+        while (term.childNodes.length > MAX_LINES) term.removeChild(term.firstChild);
+        if ($('chkScroll').checked) term.scrollTop = term.scrollHeight;
+      }
+
+      function setConnectedUi(connected, label = '') {
+        $('btnConnect').disabled = connected || !('serial' in navigator);
+        $('btnDisconnect').disabled = !connected;
+        $('btnDtr').disabled = !connected;
+        $('btnRts').disabled = !connected;
+        $('btnTouch1200').disabled = !connected;
+        $('txInput').disabled = !connected;
+        $('btnSend').disabled = !connected;
+        $('baudRate').disabled = connected;
+        document.querySelectorAll('[data-quick]').forEach(b => b.disabled = !connected);
+        $('btnDtr').classList.toggle('active', connected && dtr);
+        $('btnRts').classList.toggle('active', connected && rts);
+        const cb = $('connBadge');
+        cb.textContent = connected ? (label || 'Verbunden') : 'Getrennt';
+        cb.className = `badge ${connected ? 'ok' : ''}`;
+      }
+
+      async function connect() {
+        if (!('serial' in navigator)) return;
+        try {
+          const opts = $('chkVidFilter').checked ? { filters: [{ usbVendorId: 0x2E8A }] } : {};
+          port = await navigator.serial.requestPort(opts);
+          const baudRate = Number($('baudRate').value) || 115200;
+          await port.open({ baudRate, dataBits: 8, stopBits: 1, parity: 'none' });
+          dtr = true; rts = false;
+          try { await port.setSignals({ dataTerminalReady: dtr, requestToSend: rts }); } catch {}
+          const info = port.getInfo ? port.getInfo() : {};
+          const vidPid = info.usbVendorId ? `VID:0x${info.usbVendorId.toString(16).padStart(4,'0')} PID:0x${(info.usbProductId||0).toString(16).padStart(4,'0')}` : 'Seriell';
+          setConnectedUi(true, `${baudRate} · ${vidPid}`);
+          pushLine(`--- Verbunden (${vidPid} @ ${baudRate} Baud) ---`, 'ln-sys');
+          writer = port.writable ? port.writable.getWriter() : null;
+          keepReading = true;
+          readLoop();
+        } catch (err) {
+          if (err.name === 'NotFoundError') return; // User cancelled dialog
+          if (err.name === 'SecurityError') {
+            pushLine('Fehler: Web Serial wurde im iframe blockiert. Klicke oben auf „Neuer Tab“.', 'ln-err');
+            toast('Bitte im neuen Tab öffnen (iframe-Berechtigung)');
+          } else {
+            pushLine(`Verbindungsfehler: ${err.message}`, 'ln-err');
+            toast(`Fehler: ${err.message}`);
+          }
+          await disconnect(true);
+        }
+      }
+
+      async function readLoop() {
+        const decoder = new TextDecoder('utf-8', { fatal: false });
+        while (port && port.readable && keepReading) {
+          try {
+            reader = port.readable.getReader();
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              if (!value) continue;
+              rxBytes += value.byteLength;
+              updateCounters();
+              if ($('chkHex').checked) {
+                const hexStr = Array.from(value, b => b.toString(16).padStart(2, '0')).join(' ');
+                pushLine(hexStr, '');
+              } else {
+                partial += decoder.decode(value, { stream: true });
+                const parts = partial.split(/\r\n|\n|\r/);
+                partial = parts.pop() || '';
+                for (const line of parts) pushLine(line);
+              }
+            }
+          } catch (err) {
+            if (keepReading) pushLine(`Lesefehler: ${err.message}`, 'ln-err');
+          } finally {
+            try { reader?.releaseLock(); } catch {}
+            reader = null;
+          }
+        }
+      }
+
+      async function disconnect(silent = false) {
+        keepReading = false;
+        try { await reader?.cancel(); } catch {}
+        try { reader?.releaseLock(); } catch {}
+        try { writer?.releaseLock(); } catch {}
+        try { await port?.close(); } catch {}
+        reader = null; writer = null; port = null; partial = '';
+        setConnectedUi(false);
+        if (!silent) pushLine('--- Getrennt ---', 'ln-sys');
+      }
+
+      async function sendText(raw) {
+        if (!writer) return;
+        const le = $('lineEnding').value;
+        const suffix = le === 'crlf' ? '\r\n' : (le === 'lf' ? '\n' : (le === 'cr' ? '\r' : ''));
+        const bytes = new TextEncoder().encode(raw + suffix);
+        try {
+          await writer.write(bytes);
+          txBytes += bytes.byteLength;
+          updateCounters();
+          pushLine(`> ${raw}`, 'ln-tx');
+          if (raw && history[history.length - 1] !== raw) history.push(raw);
+          if (history.length > 50) history.shift();
+          histIdx = history.length;
+        } catch (err) {
+          pushLine(`Sendefehler: ${err.message}`, 'ln-err');
+        }
+      }
+
+      async function touch1200Bootsel() {
+        if (!port) return;
+        if (!confirm('1200-Baud-Touch ausführen? Bei RP2040/RP2350 mit aktiviertem Pico-SDK-Reset startet das Board in den BOOTSEL-Modus.')) return;
+        const p = port;
+        await disconnect(true);
+        try {
+          await p.open({ baudRate: 1200 });
+          await new Promise(r => setTimeout(r, 120));
+          await p.close();
+          pushLine('--- 1200-Baud-Touch gesendet (prüfe RPI-RP2 / RP2350 Laufwerk) ---', 'ln-sys');
+          toast('1200-Baud-Touch gesendet');
+        } catch (err) {
+          pushLine(`1200-Baud-Touch fehlgeschlagen: ${err.message}`, 'ln-err');
+        }
+      }
+
+      $('btnConnect').addEventListener('click', connect);
+      $('btnDisconnect').addEventListener('click', () => disconnect(false));
+      $('btnTouch1200').addEventListener('click', touch1200Bootsel);
+      $('btnDtr').addEventListener('click', async () => {
+        if (!port) return;
+        dtr = !dtr;
+        try { await port.setSignals({ dataTerminalReady: dtr, requestToSend: rts }); $('btnDtr').classList.toggle('active', dtr); } catch {}
+      });
+      $('btnRts').addEventListener('click', async () => {
+        if (!port) return;
+        rts = !rts;
+        try { await port.setSignals({ dataTerminalReady: dtr, requestToSend: rts }); $('btnRts').classList.toggle('active', rts); } catch {}
+      });
+      $('btnSend').addEventListener('click', () => { const v = $('txInput').value; $('txInput').value = ''; sendText(v); });
+      $('txInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); const v = $('txInput').value; $('txInput').value = ''; sendText(v); }
+        else if (e.key === 'ArrowUp' && history.length) { e.preventDefault(); histIdx = Math.max(0, histIdx - 1); $('txInput').value = history[histIdx] || ''; }
+        else if (e.key === 'ArrowDown' && history.length) { e.preventDefault(); histIdx = Math.min(history.length, histIdx + 1); $('txInput').value = history[histIdx] || ''; }
+      });
+      document.querySelectorAll('[data-quick]').forEach(b => b.addEventListener('click', () => sendText(b.dataset.quick)));
+
+      $('filterInput').addEventListener('input', () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        rerenderAll();
+      });
+      $('chkRegex').addEventListener('change', rerenderAll);
+      $('chkTs').addEventListener('change', rerenderAll);
+      document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+        const was = c.classList.contains('active');
+        document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+        if (was) { $('filterInput').value = ''; }
+        else {
+          c.classList.add('active');
+          $('chkRegex').checked = true;
+          $('filterInput').value = c.dataset.chip;
+        }
+        rerenderAll();
+      }));
+
+      $('btnPause').addEventListener('click', () => {
+        paused = !paused;
+        $('btnPause').classList.toggle('active', paused);
+        $('btnPause').textContent = paused ? 'Fortsetzen' : 'Pause';
+        if (!paused) rerenderAll();
+      });
+      $('btnClear').addEventListener('click', () => {
+        entries.length = 0; rxBytes = 0; txBytes = 0; updateCounters();
+        $('terminal').textContent = '';
+      });
+      $('btnCopy').addEventListener('click', async () => {
+        const matcher = getFilterMatcher();
+        const txt = entries.filter(e => !matcher || matcher.test(e.text)).map(e => `[${e.ts}] ${e.text}`).join('\n');
+        try { await navigator.clipboard.writeText(txt); toast('Log kopiert'); } catch {}
+      });
+      $('btnDownload').addEventListener('click', () => {
+        const matcher = getFilterMatcher();
+        const txt = entries.filter(e => !matcher || matcher.test(e.text)).map(e => `[${e.ts}] ${e.text}`).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+        a.download = `gp2040-serial_${new Date().toISOString().replace(/[:.]/g,'-').slice(0,19)}.log`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $('btnTheme').addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+      window.addEventListener('message', ev => {
+        const m = ev.data;
+        if (m?.type === 'gp2040:theme-change' && m.theme) document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+      });
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('in-iframe');
+
+      if (!('serial' in navigator)) {
+        const b = document.createElement('div');
+        b.className = 'banner warn';
+        b.textContent = 'Web Serial API ist in diesem Browser nicht verfügbar. Bitte Chrome, Edge oder Brave verwenden und den Hub über http://127.0.0.1:8787 (oder https://) öffnen.';
+        $('compatBanner').appendChild(b);
+      } else {
+        navigator.serial.addEventListener('disconnect', () => { if (port) disconnect(false); });
+      }
+      setConnectedUi(false);
+    })();
+  </script>
+</body>
+</html>

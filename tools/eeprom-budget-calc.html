@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE EEPROM-Budget-Rechner</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --purple: #a78bfa;
+      --pink: #f472b6;
+      --teal: #2dd4bf;
+      --cyan: #38bdf8;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --purple: #7c3aed;
+      --pink: #db2777;
+      --teal: #0d9488;
+      --cyan: #0284c7;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; }
+    .topbar-brand span { color: var(--accent); }
+
+    .wrap { max-width: 1300px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+    .card {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 10px; font-size: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 31px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .input, .select {
+      height: 31px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+
+    /* KPI tiles */
+    .kpi {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+    }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+    /* Stacked bar */
+    .bar-wrap {
+      height: 22px; background: var(--bg); border: 1px solid var(--border-strong);
+      border-radius: 999px; overflow: hidden; display: flex; margin: 12px 0 8px;
+    }
+    .bar-seg { height: 100%; transition: width 0.2s ease; }
+    .bar-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--text-muted); }
+    .bar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .sw { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px;
+      border: 1px solid; margin-top: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+
+    /* Addon list */
+    .addon-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 7px; }
+    .addon-item {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border);
+      cursor: pointer; user-select: none;
+    }
+    .addon-item:hover { border-color: var(--border-strong); }
+    .addon-item.on { border-color: rgba(79,140,255,0.45); background: var(--accent-soft); }
+    .addon-item.prune.on { border-color: rgba(245,166,35,0.45); background: var(--warn-soft); }
+    .addon-left { display: flex; align-items: flex-start; gap: 7px; }
+    .addon-name { font-size: 12px; font-weight: 600; line-height: 1.25; }
+    .addon-note { font-size: 10.5px; color: var(--text-muted); }
+    .addon-bytes { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+    .sec-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-dim); margin: 12px 0 6px;
+    }
+    .sec-title:first-child { margin-top: 0; }
+
+    /* Slot buttons */
+    .slot-btns { display: flex; flex-wrap: wrap; gap: 5px; }
+    .slot-btn {
+      min-width: 44px; height: 30px; padding: 0 10px;
+      border-radius: var(--radius-sm); background: var(--bg);
+      border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: 12.5px; font-weight: 600;
+    }
+    .slot-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .kv { display: grid; grid-template-columns: 165px 1fr; gap: 5px 10px; font-size: 12.5px; }
+    .kv-k { color: var(--text-muted); }
+    .kv-v { font-family: var(--font-mono); }
+
+    pre.code-out {
+      margin: 0; padding: 11px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-size: 11.5px; line-height: 1.48;
+      max-height: 290px; overflow: auto; white-space: pre;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg);
+    }
+    .dropzone.over { border-color: var(--accent); background: var(--accent-soft); }
+
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>EEPROM-Budget-Rechner</span></div>
+    <div class="row">
+      <button class="btn sm" data-preset="pruned">RP2040 Optimiert (Pruned)</button>
+      <button class="btn sm" data-preset="stock">Stock (Alles an)</button>
+      <button class="btn sm" data-preset="minimal">Minimal (Max. Makros)</button>
+      <button class="btn sm" data-preset="pico2w">Pico 2 W (64 KB · 16 Slots)</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnLiveRead">↓ Live-Speicher lesen</button>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- BUDGET-ÜBERSICHT -->
+    <section class="card">
+      <h2>
+        <span>Speicher-Budget</span>
+        <div class="row">
+          <select class="select" id="budgetSelect" aria-label="EEPROM-Budget">
+            <option value="16384">16 KB (16.384 B · Stock)</option>
+            <option value="32768">32 KB (32.768 B · RP2040)</option>
+            <option value="65536">64 KB (65.536 B · RP2350 / Pico 2 W)</option>
+          </select>
+          <select class="select" id="modelSelect" aria-label="Berechnungsmodell">
+            <option value="nanopb">EEPROM / Nanopb (typisch)</option>
+            <option value="worst">EEPROM / Worst-Case (Max-Varint)</option>
+            <option value="json">HTTP JSON-Payload (Vergleich)</option>
+          </select>
+          <span class="badge ok" id="budgetBadge">OK</span>
+        </div>
+      </h2>
+
+      <div class="grid-4">
+        <div class="kpi">
+          <div class="kpi-label">Belegt (gesamt)</div>
+          <div class="kpi-val" id="kpiUsed">0 KB</div>
+          <div class="kpi-sub" id="kpiUsedB">0 Bytes</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Freier Rest</div>
+          <div class="kpi-val" id="kpiFree">32 KB</div>
+          <div class="kpi-sub" id="kpiFreeB">32.768 Bytes</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Makro-Anteil</div>
+          <div class="kpi-val" id="kpiMacros">0 KB</div>
+          <div class="kpi-sub" id="kpiMacrosSub">8 Slots × 30 Steps</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Max. Slots im Budget</div>
+          <div class="kpi-val" id="kpiMaxSlots">0</div>
+          <div class="kpi-sub" id="kpiMaxSlotsSub">bei 30 Steps/Slot</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap" id="barWrap"></div>
+      <div class="bar-legend" id="barLegend"></div>
+      <div id="adviceBanner"></div>
+      <p class="sub" style="margin:8px 0 0;">Hinweis: Die Byte-Werte sind praxisnahe Richtwerte (Nanopb-Protobuf inkl. Overhead). Die exakte Größe hängt von Firmware-Version, <code>.proto</code>-Definition und String-Längen ab – für reale Werte nutze „↓ Live-Speicher lesen“ oder die JSON-Prüfung unten.</p>
+    </section>
+
+    <div class="grid-2">
+      <!-- MAKROS & PROFILE -->
+      <section class="card">
+        <h3>Makro-Slots, Profile &amp; Flash-ROM-Bänke</h3>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>Web-UI Makro-Slots (im EEPROM)</label>
+          <div class="slot-btns" id="slotBtns">
+            <button class="slot-btn" data-slots="6">6</button>
+            <button class="slot-btn" data-slots="8">8</button>
+            <button class="slot-btn" data-slots="10">10</button>
+            <button class="slot-btn" data-slots="12">12</button>
+            <button class="slot-btn" data-slots="16">16</button>
+            <button class="slot-btn" data-slots="24">24</button>
+            <input class="input" id="customSlots" type="number" min="0" max="64" style="width:70px;height:30px;" title="Eigene Slot-Anzahl">
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="linesPerSlot">Max. Steps / Slot (<code id="linesVal">30</code>)</label>
+            <input id="linesPerSlot" type="range" min="10" max="60" step="2" value="30">
+          </div>
+          <div class="field">
+            <label for="profileCount">Pin-Profile (<code id="profVal">4</code>)</label>
+            <input id="profileCount" type="range" min="1" max="4" step="1" value="4">
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="reservePct">Sicherheitsreserve (<code id="resVal">10</code>%)</label>
+            <input id="reservePct" type="range" min="0" max="25" step="1" value="10">
+          </div>
+          <div class="field">
+            <label for="flashBanks">Hardcodierte Flash-ROM-Bänke</label>
+            <input class="input" id="flashBanks" type="number" min="0" max="16" value="3">
+          </div>
+        </div>
+
+        <div class="banner ok" style="margin-top:4px;color:var(--text);">
+          <span id="flashBankInfo"></span>
+          <span class="badge ok">0 B EEPROM</span>
+        </div>
+
+        <div class="sec-title" style="margin-top:14px;">Reale JSON-Datei / Backup prüfen</div>
+        <div class="dropzone" id="jsonDrop">
+          <code>macros.json</code> oder <code>gp2040_*.json</code> hier ablegen oder klicken, um exakte Payload-Größe &amp; Slot-Anzahl zu messen.
+          <input type="file" id="jsonFile" accept=".json" hidden>
+        </div>
+        <div id="jsonResult" class="sub" style="margin-top:8px;"></div>
+      </section>
+
+      <!-- ADD-ONS -->
+      <section class="card">
+        <h3>
+          <span>Add-ons &amp; Module</span>
+          <button class="btn sm" id="btnPruneAll">Alle Spar-Kandidaten aus</button>
+        </h3>
+        <div class="sec-title">Typische Spar-Kandidaten (Prune für 32 KB RP2040)</div>
+        <div class="addon-list" id="addonsPrune"></div>
+        <div class="sec-title">Kern- &amp; Komfort-Add-ons</div>
+        <div class="addon-list" id="addonsCore"></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <!-- LIVE-MESSUNG -->
+      <section class="card">
+        <h3>Live-Report vom Controller <span class="badge" id="liveBadge">Nicht gelesen</span></h3>
+        <div class="kv" id="liveKv">
+          <div class="kv-k">Status</div><div class="kv-v">Klicke oben auf „↓ Live-Speicher lesen“ (erfordert laufende Hub-Bridge).</div>
+        </div>
+      </section>
+
+      <!-- BUILD-SNIPPET -->
+      <section class="card">
+        <h3>
+          <span>Build- &amp; <code>BoardConfig.h</code>-Auszug</span>
+          <button class="btn sm" id="btnCopySnippet">Kopieren</button>
+        </h3>
+        <pre class="code-out" id="snippetOut"></pre>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'gp2040_eeprom_calc_v1';
+
+      const ADDONS = [
+        // Prunable (gelb markiert wenn an)
+        { id: 'wii',       name: 'Wii Extension',      bytes: 420,  cat: 'addon', prune: true,  macro: 'WII_EXTENSION_ENABLED',     note: 'Nunchuk / Classic Controller' },
+        { id: 'snes',      name: 'SNES Input',         bytes: 160,  cat: 'addon', prune: true,  macro: 'SNES_PAD_ENABLED',          note: 'SNES-Pad-Adapter' },
+        { id: 'rotary',    name: 'Rotary Encoder',     bytes: 140,  cat: 'addon', prune: true,  macro: 'ROTARY_ENCODER_ENABLED',    note: 'Drehgeber' },
+        { id: 'buzzer',    name: 'Buzzer Speaker',     bytes: 64,   cat: 'addon', prune: true,  macro: 'BUZZER_ENABLED',            note: 'Piezo-Tongeber' },
+        { id: 'he',        name: 'Hall Effect (HE)',   bytes: 1280, cat: 'addon', prune: true,  macro: 'HE_TRIGGER_ENABLED',        note: 'Analog-Trigger & Kalibrierung' },
+        { id: 'kbdhost',   name: 'USB Keyboard Host',  bytes: 380,  cat: 'addon', prune: true,  macro: 'KEYBOARD_HOST_ENABLED',     note: 'Externe USB-Tastatur' },
+        { id: 'reactive',  name: 'Reactive LEDs',      bytes: 192,  cat: 'led',   prune: true,  macro: 'REACTIVE_LED_ENABLED',      note: 'Einzel-LED-Reaktion' },
+        { id: 'drv8833',   name: 'DRV8833 Rumble',     bytes: 96,   cat: 'addon', prune: true,  macro: 'DRV8833_RUMBLE_ENABLED',    note: 'Vibrationsmotor' },
+        { id: 'analog',    name: 'Analog / ADS12x',    bytes: 220,  cat: 'addon', prune: true,  macro: 'ANALOG_INPUT_ENABLED',      note: 'Analog-Sticks / ADC' },
+        { id: 'wifi_ble',  name: 'Wi-Fi / BLE (CYW43)',bytes: 512,  cat: 'addon', prune: true,  macro: 'PICO_CYW43_SUPPORTED',      note: 'Nur Pico 2 W (RP2350)' },
+
+        // Core / Komfort
+        { id: 'display',   name: 'OLED Display',       bytes: 240,  cat: 'disp',  prune: false, macro: 'HAS_I2C_DISPLAY',           note: 'Display-Optionen' },
+        { id: 'splash',    name: 'OLED Splash 128×64', bytes: 1040, cat: 'disp',  prune: false, macro: 'SPLASH_IMAGE_ENABLED',      note: '1024 B Bitmap + Header' },
+        { id: 'rgb',       name: 'RGB LEDs',           bytes: 380,  cat: 'led',   prune: false, macro: 'RGB_LEDS_ENABLED',          note: 'Animationen & Indizes' },
+        { id: 'theme',     name: 'Custom RGB Theme',   bytes: 520,  cat: 'led',   prune: false, macro: 'CUSTOM_THEME_ENABLED',      note: 'Grund- & Press-Farben' },
+        { id: 'ddi',       name: 'Dual Directional',   bytes: 96,   cat: 'addon', prune: false, macro: 'DUAL_DIRECTIONAL_ENABLED',  note: 'DDI / Zusatz-D-Pad' },
+        { id: 'turbo',     name: 'Turbo Add-on',       bytes: 112,  cat: 'addon', prune: false, macro: 'TURBO_ENABLED',             note: 'Rapid-Fire & LED' },
+        { id: 'usbhost',   name: 'USB Host Passthrough',bytes: 96,  cat: 'addon', prune: false, macro: 'USB_PERIPHERAL_ENABLED',    note: 'Dongle / Auth / Footswitch' },
+        { id: 'ps4keys',   name: 'PS4 Key-Files',      bytes: 1850, cat: 'addon', prune: false, macro: 'PS4MODE_KEY_STORAGE',       note: 'Nur bei internen Key-Dateien' },
+        { id: 'sideswap',  name: 'Side-Swap / Slider', bytes: 64,   cat: 'addon', prune: false, macro: 'SIDE_SWAP_ENABLED',         note: 'P1/P2 Quick-Mirror' },
+        { id: 'pcf8575',   name: 'PCF8575 Expander',   bytes: 128,  cat: 'addon', prune: false, macro: 'PCF8575_ENABLED',           note: '16-Bit I2C IO-Expander' }
+      ];
+
+      const MODELS = {
+        nanopb: { base: 1450, perProfile: 220, slotHdr: 96,  perStep: 18, label: 'Nanopb typisch' },
+        worst:  { base: 1950, perProfile: 280, slotHdr: 128, perStep: 24, label: 'Worst-Case' },
+        json:   { base: 3600, perProfile: 520, slotHdr: 260, perStep: 72, label: 'JSON HTTP' }
+      };
+
+      function getPreset(name) {
+        const enabled = {};
+        if (name === 'stock') {
+          ADDONS.forEach(a => enabled[a.id] = a.id !== 'wifi_ble' && a.id !== 'ps4keys' && a.id !== 'pcf8575');
+          return { budget: 32768, model: 'nanopb', slots: 6, lines: 30, profiles: 4, reserve: 10, flashBanks: 0, enabled };
+        }
+        if (name === 'minimal') {
+          ADDONS.forEach(a => enabled[a.id] = ['usbhost', 'sideswap'].includes(a.id));
+          return { budget: 32768, model: 'nanopb', slots: 16, lines: 30, profiles: 2, reserve: 8, flashBanks: 3, enabled };
+        }
+        if (name === 'pico2w') {
+          ADDONS.forEach(a => enabled[a.id] = ['display', 'splash', 'rgb', 'theme', 'ddi', 'turbo', 'usbhost', 'sideswap', 'wifi_ble'].includes(a.id));
+          return { budget: 65536, model: 'nanopb', slots: 16, lines: 30, profiles: 4, reserve: 10, flashBanks: 3, enabled };
+        }
+        // pruned (default)
+        ADDONS.forEach(a => enabled[a.id] = ['display', 'splash', 'rgb', 'theme', 'ddi', 'turbo', 'usbhost', 'sideswap'].includes(a.id));
+        return { budget: 32768, model: 'nanopb', slots: 10, lines: 30, profiles: 4, reserve: 10, flashBanks: 3, enabled };
+      }
+
+      const $ = (id) => document.getElementById(id);
+      let state = null;
+      let bridgeBase = (() => {
+        const p = new URLSearchParams(location.search).get('bridge');
+        if (p) return p.replace(/\/+$/, '');
+        if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|::1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.local$/i.test(location.hostname)) return location.origin;
+        return 'http://127.0.0.1:8787';
+      })();
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function fmtKb(b) { return `${(b / 1024).toFixed(2)} KB`; }
+      function fmtB(b) { return `${Math.round(b).toLocaleString('de-DE')} B`; }
+
+      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.enabled) return { ...getPreset('pruned'), ...p, enabled: { ...getPreset('pruned').enabled, ...p.enabled } };
+          }
+        } catch {}
+        return getPreset('pruned');
+      }
+
+      function compute() {
+        const m = MODELS[state.model] || MODELS.nanopb;
+        const scale = state.model === 'json' ? 1.8 : (state.model === 'worst' ? 1.18 : 1.0);
+
+        const core = m.base + (state.profiles * m.perProfile);
+        let disp = 0, led = 0, addon = 0;
+        for (const a of ADDONS) {
+          if (!state.enabled[a.id]) continue;
+          const sz = Math.round(a.bytes * scale);
+          if (a.cat === 'disp') disp += sz;
+          else if (a.cat === 'led') led += sz;
+          else addon += sz;
+        }
+        const perSlot = m.slotHdr + (state.lines * m.perStep);
+        const macros = state.slots * perSlot;
+        const subtotal = core + disp + led + addon + macros;
+        const reserve = Math.round(state.budget * (state.reserve / 100));
+        const used = subtotal + reserve;
+        const free = state.budget - used;
+        const pct = (used / state.budget) * 100;
+
+        const availForMacros = Math.max(0, state.budget - reserve - core - disp - led - addon);
+        const maxSlots = perSlot > 0 ? Math.floor(availForMacros / perSlot) : 0;
+
+        const flashBytesPerBank = state.slots * (64 + state.lines * 12); // C-Struct im Flash-ROM
+        const flashTotal = state.flashBanks * flashBytesPerBank;
+
+        return { core, disp, led, addon, macros, perSlot, reserve, used, free, pct, maxSlots, flashTotal, scale };
+      }
+
+      function render() {
+        const c = compute();
+        $('budgetSelect').value = String(state.budget);
+        $('modelSelect').value = state.model;
+        $('customSlots').value = String(state.slots);
+        $('linesPerSlot').value = String(state.lines);
+        $('linesVal').textContent = String(state.lines);
+        $('profileCount').value = String(state.profiles);
+        $('profVal').textContent = String(state.profiles);
+        $('reservePct').value = String(state.reserve);
+        $('resVal').textContent = String(state.reserve);
+        $('flashBanks').value = String(state.flashBanks);
+
+        document.querySelectorAll('.slot-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.slots) === state.slots));
+
+        $('kpiUsed').textContent = fmtKb(c.used);
+        $('kpiUsedB').textContent = `${fmtB(c.used)} (${c.pct.toFixed(1)}%)`;
+        $('kpiFree').textContent = c.free >= 0 ? fmtKb(c.free) : `-${fmtKb(Math.abs(c.free))}`;
+        $('kpiFree').style.color = c.free < 0 ? 'var(--err)' : (c.pct > 85 ? 'var(--warn)' : 'var(--ok)');
+        $('kpiFreeB').textContent = `${fmtB(c.free)} frei`;
+        $('kpiMacros').textContent = fmtKb(c.macros);
+        $('kpiMacrosSub').textContent = `${state.slots} × ~${fmtB(c.perSlot)} (${state.lines} Steps)`;
+        $('kpiMaxSlots').textContent = String(c.maxSlots);
+        $('kpiMaxSlotsSub').textContent = `bei ${state.lines} Steps/Slot`;
+
+        const bb = $('budgetBadge');
+        if (c.free < 0) { bb.className = 'badge err'; bb.textContent = `ÜBERLAUF (+${fmtKb(Math.abs(c.free))})`; }
+        else if (c.pct >= 85) { bb.className = 'badge warn'; bb.textContent = `KNAPP (${c.pct.toFixed(0)}%)`; }
+        else { bb.className = 'badge ok'; bb.textContent = `OK (${c.pct.toFixed(0)}%)`; }
+
+        const segs = [
+          { label: 'Core & Profile', val: c.core, color: 'var(--teal)' },
+          { label: 'Display / Splash', val: c.disp, color: 'var(--purple)' },
+          { label: 'RGB / Theme', val: c.led, color: 'var(--pink)' },
+          { label: 'Add-ons', val: c.addon, color: 'var(--warn)' },
+          { label: 'Makros', val: c.macros, color: 'var(--accent)' },
+          { label: 'Reserve', val: c.reserve, color: 'var(--text-dim)' }
+        ];
+        const denom = Math.max(state.budget, c.used);
+        const bw = $('barWrap'); bw.textContent = '';
+        const bl = $('barLegend'); bl.textContent = '';
+        for (const s of segs) {
+          if (s.val <= 0) continue;
+          const d = document.createElement('div');
+          d.className = 'bar-seg';
+          d.style.width = `${(s.val / denom) * 100}%`;
+          d.style.background = s.color;
+          d.title = `${s.label}: ${fmtKb(s.val)}`;
+          bw.appendChild(d);
+
+          const sp = document.createElement('span');
+          const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = s.color;
+          sp.append(sw, document.createTextNode(`${s.label}: ${fmtKb(s.val)}`));
+          bl.appendChild(sp);
+        }
+
+        const prunableOn = ADDONS.filter(a => a.prune && state.enabled[a.id]);
+        const prunableSave = prunableOn.reduce((acc, a) => acc + Math.round(a.bytes * c.scale), 0);
+        const ab = $('adviceBanner');
+        ab.textContent = '';
+        if (c.free < 0) {
+          const d = document.createElement('div'); d.className = 'banner err';
+          const tx = document.createElement('span');
+          tx.textContent = `Budget um ${fmtKb(Math.abs(c.free))} überschritten! Reduziere auf max. ${c.maxSlots} Slots${prunableSave ? `, schalte Spar-Kandidaten aus (-${fmtKb(prunableSave)})` : ''} oder lagere zusätzliche Sets in Flash-ROM-Bänke aus.`;
+          d.appendChild(tx);
+          if (prunableOn.length) {
+            const btn = document.createElement('button'); btn.className = 'btn sm';
+            btn.textContent = `-${fmtKb(prunableSave)} sparen`;
+            btn.addEventListener('click', pruneAll);
+            d.appendChild(btn);
+          }
+          ab.appendChild(d);
+        } else if (c.pct >= 85) {
+          const d = document.createElement('div'); d.className = 'banner warn';
+          d.textContent = `Nur noch ${fmtKb(c.free)} frei.${prunableSave ? ` Durch Deaktivieren der aktiven Spar-Kandidaten werden ${fmtKb(prunableSave)} frei.` : ' Weitere Combos lieber in Flash-ROM-Bänken speichern.'}`;
+          ab.appendChild(d);
+        } else {
+          const d = document.createElement('div'); d.className = 'banner ok';
+          d.textContent = `Komfortable Reserve: ${fmtKb(c.free)} frei (bis zu ${c.maxSlots} Web-UI-Slots möglich).`;
+          ab.appendChild(d);
+        }
+
+        const totalFlashKb = state.budget >= 65536 ? 4096 : 2048;
+        $('flashBankInfo').textContent = `${state.flashBanks} Flash-ROM-Bank/Bänke (je ${state.slots} Slots × ${state.lines} Steps) ≈ ${fmtKb(c.flashTotal)} von ${totalFlashKb} KB Program-Flash.`;
+
+        renderAddonGroup('addonsPrune', ADDONS.filter(a => a.prune), c.scale);
+        renderAddonGroup('addonsCore', ADDONS.filter(a => !a.prune), c.scale);
+        $('snippetOut').textContent = buildSnippet();
+      }
+
+      function renderAddonGroup(hostId, list, scale) {
+        const host = $(hostId);
+        host.textContent = '';
+        for (const a of list) {
+          const on = Boolean(state.enabled[a.id]);
+          const lbl = document.createElement('label');
+          lbl.className = `addon-item${on ? ' on' : ''}${a.prune ? ' prune' : ''}`;
+          const left = document.createElement('div'); left.className = 'addon-left';
+          const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = on;
+          cb.addEventListener('change', () => { state.enabled[a.id] = cb.checked; saveState(); render(); });
+          const info = document.createElement('div');
+          const nm = document.createElement('div'); nm.className = 'addon-name'; nm.textContent = a.name;
+          const nt = document.createElement('div'); nt.className = 'addon-note'; nt.textContent = a.note;
+          info.append(nm, nt);
+          left.append(cb, info);
+          const by = document.createElement('span'); by.className = 'addon-bytes';
+          by.textContent = `~${Math.round(a.bytes * scale)} B`;
+          lbl.append(left, by);
+          host.appendChild(lbl);
+        }
+      }
+
+      function buildSnippet() {
+        const lines = [
+          `// --- EEPROM & Makro-Limits (Richtwert aus Rechner) ---`,
+          `#define EEPROM_SIZE           ${state.budget}`,
+          `#define MAX_MACRO_LIMIT       ${state.slots}`,
+          `#define MAX_MACRO_INPUT_LIMIT ${state.lines}`,
+          state.flashBanks > 0 ? `#define FLASH_MACRO_BANKS     ${state.flashBanks} // read-only im Flash-ROM (0 B EEPROM)` : `// Keine extra Flash-ROM-Bänke`,
+          ``,
+          `// --- Deaktivierte Spar-Kandidaten (Prune) ---`
+        ];
+        for (const a of ADDONS.filter(x => x.prune)) {
+          if (!state.enabled[a.id]) lines.push(`#define ${a.macro.padEnd(26)} 0`);
+        }
+        return lines.join('\n');
+      }
+
+      function pruneAll() {
+        let count = 0;
+        for (const a of ADDONS) {
+          if (a.prune && state.enabled[a.id]) { state.enabled[a.id] = false; count++; }
+        }
+        saveState(); render();
+        toast(count ? `${count} Spar-Kandidaten deaktiviert` : 'Alle Spar-Kandidaten sind bereits aus');
+      }
+
+      async function inspectJsonFile(file) {
+        try {
+          const text = await file.text();
+          const bytes = new TextEncoder().encode(text).length;
+          const data = JSON.parse(text);
+          const list = Array.isArray(data.macroList) ? data.macroList
+            : (Array.isArray(data.macroOptions?.macroList) ? data.macroOptions.macroList
+            : (Array.isArray(data.getMacroAddonOptions?.macroList) ? data.getMacroAddonOptions.macroList : null));
+          let info = `Datei „${file.name}“: ${fmtKb(bytes)} (${fmtB(bytes)}) JSON.`;
+          if (list) {
+            const active = list.filter(s => s?.enabled || (s?.macroInputs?.length > 0)).length;
+            const maxSteps = list.reduce((mx, s) => Math.max(mx, s?.macroInputs?.length || 0), 0);
+            const totalSteps = list.reduce((sum, s) => sum + (s?.macroInputs?.length || 0), 0);
+            const estProto = list.length * 48 + totalSteps * 18;
+            info += ` Makros: ${list.length} Slots (${active} aktiv, ${totalSteps} Steps gesamt, max. ${maxSteps}/Slot) → ca. ${fmtKb(estProto)} Nanopb.`;
+          }
+          $('jsonResult').textContent = info;
+        } catch (err) {
+          $('jsonResult').textContent = `Fehler beim Lesen: ${err.message}`;
+        }
+      }
+
+      async function liveRead() {
+        const btn = $('btnLiveRead');
+        btn.disabled = true; btn.textContent = 'Lese…';
+        const get = async (ep) => {
+          const r = await fetch(`${bridgeBase}/api/${ep}`, { cache: 'no-store' });
+          if (!r.ok) throw new Error(`${ep}: HTTP ${r.status}`);
+          const d = await r.json();
+          await new Promise(res => setTimeout(res, 60));
+          return d;
+        };
+        try {
+          const mem = await get('getMemoryReport');
+          let macros = null;
+          try { macros = await get('getMacroAddonOptions'); } catch {}
+          const kv = $('liveKv'); kv.textContent = '';
+          const add = (k, v) => {
+            const dk = document.createElement('div'); dk.className = 'kv-k'; dk.textContent = k;
+            const dv = document.createElement('div'); dv.className = 'kv-v'; dv.textContent = String(v);
+            kv.append(dk, dv);
+          };
+          for (const [k, v] of Object.entries(mem || {})) {
+            add(k, typeof v === 'number' ? fmtB(v) : v);
+          }
+          if (macros && Array.isArray(macros.macroList)) {
+            const mBytes = new TextEncoder().encode(JSON.stringify(macros)).length;
+            add('Live Makro-Slots', macros.macroList.length);
+            add('Live Makro-JSON', `${fmtKb(mBytes)} (${fmtB(mBytes)})`);
+            state.slots = macros.macroList.length;
+            saveState(); render();
+          }
+          $('liveBadge').className = 'badge ok';
+          $('liveBadge').textContent = new Date().toTimeString().slice(0, 8);
+          toast('Live-Speicherdaten geladen');
+        } catch (err) {
+          $('liveBadge').className = 'badge err';
+          $('liveBadge').textContent = 'Fehler';
+          toast(`Live-Abruf fehlgeschlagen: ${err.message}`);
+        } finally {
+          btn.disabled = false; btn.textContent = '↓ Live-Speicher lesen';
+        }
+      }
+
+      // Events
+      document.querySelectorAll('[data-preset]').forEach(b => {
+        b.addEventListener('click', () => { state = getPreset(b.dataset.preset); saveState(); render(); toast(`Preset "${b.textContent}" geladen`); });
+      });
+      $('budgetSelect').addEventListener('change', (e) => { state.budget = Number(e.target.value); saveState(); render(); });
+      $('modelSelect').addEventListener('change', (e) => { state.model = e.target.value; saveState(); render(); });
+      document.querySelectorAll('.slot-btn').forEach(b => {
+        b.addEventListener('click', () => { state.slots = Number(b.dataset.slots); saveState(); render(); });
+      });
+      $('customSlots').addEventListener('input', (e) => { state.slots = Math.max(0, Math.min(64, Number(e.target.value) || 0)); saveState(); render(); });
+      $('linesPerSlot').addEventListener('input', (e) => { state.lines = Number(e.target.value); saveState(); render(); });
+      $('profileCount').addEventListener('input', (e) => { state.profiles = Number(e.target.value); saveState(); render(); });
+      $('reservePct').addEventListener('input', (e) => { state.reserve = Number(e.target.value); saveState(); render(); });
+      $('flashBanks').addEventListener('input', (e) => { state.flashBanks = Math.max(0, Math.min(16, Number(e.target.value) || 0)); saveState(); render(); });
+      $('btnPruneAll').addEventListener('click', pruneAll);
+      $('btnLiveRead').addEventListener('click', liveRead);
+      $('btnCopySnippet').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('snippetOut').textContent); toast('Snippet kopiert'); }
+        catch { toast('Kopieren blockiert'); }
+      });
+      $('btnTheme').addEventListener('click', () => {
+        document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      });
+
+      const dz = $('jsonDrop');
+      dz.addEventListener('click', () => $('jsonFile').click());
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault(); dz.classList.remove('over');
+        const f = e.dataTransfer?.files?.[0];
+        if (f) inspectJsonFile(f);
+      });
+      $('jsonFile').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) inspectJsonFile(f);
+      });
+
+      window.addEventListener('message', (ev) => {
+        const msg = ev.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'gp2040:bridge-config' && msg.baseUrl) bridgeBase = String(msg.baseUrl).replace(/\/+$/, '');
+        if (msg.type === 'gp2040:theme-change' && msg.theme) document.documentElement.dataset.theme = msg.theme === 'light' ? 'light' : 'dark';
+        if (msg.type === 'gp2040:board-change' && msg.board?.id) {
+          const nextBudget = msg.board.id === 'Pico2W' ? 65536 : 32768;
+          if (state.budget !== nextBudget) { state.budget = nextBudget; saveState(); render(); }
+        }
+      });
+
+      const params = new URLSearchParams(location.search);
+      if (window.self !== window.top || params.get('embed') === '1') document.documentElement.classList.add('in-iframe');
+
+      state = loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE Hub-Diagnose &amp; Self-Check</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .topbar-brand span { color: var(--accent); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 31px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .btn.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.45); color: var(--ok); }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .input, .select {
+      height: 31px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .input.sm, .select.sm { height: 26px; padding: 0 7px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; border: 1px solid;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    pre.code-out {
+      margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11.8px;
+      line-height: 1.5; max-height: 440px; overflow: auto; white-space: pre;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg); transition: border-color 0.12s, background 0.12s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--bg-elev-2); font-size: 11.5px; color: var(--text-muted); position: sticky; top: 0; z-index: 2; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--font-mono); }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kv { display: grid; grid-template-columns: 185px 1fr; gap: 5px 12px; font-size: 12.5px; }
+    .kv-k { color: var(--text-muted); }
+    .kv-v { font-family: var(--font-mono); word-break: break-all; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>Hub-Diagnose &amp; Self-Check</span></div>
+    <div class="row">
+      <button class="btn primary" id="btnRun">Self-Check starten</button>
+      <button class="btn" id="btnCopyReport">Bericht kopieren</button>
+      <button class="btn" id="btnExportStorage">↓ Hub-Gesamtbackup</button>
+      <button class="btn" id="btnImportStorage">Hub-Backup laden</button>
+      <input type="file" id="storageFile" accept=".json" hidden>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+    <div class="row">
+      <span class="badge" id="overallBadge">Bereit</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid-2">
+      <section class="card">
+        <h3>Bridge &amp; System-Voraussetzungen <span class="badge" id="bridgeBadge">—</span></h3>
+        <div class="kv" id="bridgeKv"></div>
+      </section>
+      <section class="card">
+        <h3>Browser-APIs &amp; Umgebung <span class="badge" id="browserBadge">—</span></h3>
+        <div class="kv" id="browserKv"></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card" style="padding:12px;">
+        <h3>Suite-Dateien &amp; optionale Skripte <span class="badge" id="filesBadge">—</span></h3>
+        <div class="table-wrap" style="max-height:360px;">
+          <table class="tbl">
+            <thead><tr><th>Datei</th><th>Typ</th><th>Status</th><th>Größe</th></tr></thead>
+            <tbody id="filesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" style="padding:12px;">
+        <h3><code>localStorage</code>-Speicher <span class="badge accent" id="lsBadge">0 KB</span></h3>
+        <div class="table-wrap" style="max-height:360px;">
+          <table class="tbl">
+            <thead><tr><th>Schlüssel</th><th>Größe</th><th>Aktion</th></tr></thead>
+            <tbody id="lsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      let bridgeBase = (() => {
+        const p = new URLSearchParams(location.search).get('bridge');
+        if (p) return p.replace(/\/+$/, '');
+        if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|::1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.local$/i.test(location.hostname)) return location.origin;
+        return 'http://127.0.0.1:8787';
+      })();
+
+      let lastReport = '';
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function fmtB(n) {
+        if (n < 1024) return `${n} B`;
+        if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+        return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function fillKv(hostId, rows) {
+        const el = $(hostId); el.textContent = '';
+        for (const [k, v, tone] of rows) {
+          const dk = document.createElement('div'); dk.className = 'kv-k'; dk.textContent = k;
+          const dv = document.createElement('div'); dv.className = 'kv-v';
+          if (tone) {
+            const b = document.createElement('span'); b.className = `badge ${tone}`; b.textContent = String(v);
+            dv.appendChild(b);
+          } else dv.textContent = String(v);
+          el.append(dk, dv);
+        }
+      }
+
+      function renderLocalStorage() {
+        const body = $('lsBody'); body.textContent = '';
+        let total = 0;
+        const keys = [];
+        try {
+          for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+        } catch {}
+        keys.sort();
+        for (const k of keys) {
+          const val = localStorage.getItem(k) || '';
+          const bytes = new TextEncoder().encode(k + val).length;
+          total += bytes;
+          const tr = document.createElement('tr');
+          const tdK = document.createElement('td'); tdK.className = 'mono'; tdK.style.fontSize = '11.5px'; tdK.textContent = k;
+          const tdS = document.createElement('td'); tdS.className = 'mono'; tdS.textContent = fmtB(bytes);
+          const tdA = document.createElement('td');
+          const btn = document.createElement('button'); btn.className = 'btn sm danger'; btn.textContent = 'Löschen';
+          btn.addEventListener('click', () => {
+            if (!confirm(`Schlüssel "${k}" wirklich aus localStorage löschen?`)) return;
+            localStorage.removeItem(k);
+            renderLocalStorage();
+            toast(`"${k}" gelöscht`);
+          });
+          tdA.appendChild(btn);
+          tr.append(tdK, tdS, tdA);
+          body.appendChild(tr);
+        }
+        if (!keys.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td'); td.colSpan = 3; td.style.color = 'var(--text-muted)'; td.textContent = 'Keine Einträge gespeichert.';
+          tr.appendChild(td); body.appendChild(tr);
+        }
+        $('lsBadge').textContent = `${keys.length} Keys · ${fmtB(total)}`;
+      }
+
+      async function runCheck() {
+        const btn = $('btnRun'); btn.disabled = true; btn.textContent = 'Prüfe…';
+        let issues = 0, warns = 0;
+        const report = [`# GP2040-CE Hub Diagnose (${new Date().toISOString()})`, ''];
+
+        // 1. Browser
+        const hasGp = typeof navigator.getGamepads === 'function';
+        const hasZip = typeof DecompressionStream !== 'undefined';
+        const hasClip = Boolean(navigator.clipboard?.writeText);
+        let hasLs = false;
+        try { localStorage.setItem('__diag_t', '1'); localStorage.removeItem('__diag_t'); hasLs = true; } catch {}
+        const protoOk = location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|::1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.local$/i.test(location.hostname);
+        if (!hasZip || !hasLs) issues++;
+        if (!protoOk) warns++;
+
+        fillKv('browserKv', [
+          ['Origin / Protokoll', location.origin === 'null' ? 'file://' : location.origin, protoOk ? 'ok' : 'warn'],
+          ['Bridge-Endpunkt', bridgeBase],
+          ['Gamepad API', hasGp ? 'Verfügbar' : 'Fehlt', hasGp ? 'ok' : 'warn'],
+          ['DecompressionStream', hasZip ? 'Verfügbar (ZIP OK)' : 'Fehlt', hasZip ? 'ok' : 'err'],
+          ['localStorage', hasLs ? 'Verfügbar' : 'Blockiert', hasLs ? 'ok' : 'err'],
+          ['Clipboard API', hasClip ? 'Verfügbar' : 'Eingeschränkt', hasClip ? 'ok' : 'warn'],
+          ['Eingebettet (iframe)', window.self !== window.top ? 'Ja (im Hub)' : 'Nein (Standalone)'],
+          ['PWA-Modus', (window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone) ? 'Standalone (App)' : 'Browser-Tab'],
+          ['Service Worker', 'serviceWorker' in navigator ? (navigator.serviceWorker.controller ? 'Aktiv (Cache bereit)' : 'Registrierbar / inaktiv') : 'Nicht unterstützt', navigator.serviceWorker?.controller ? 'ok' : '']
+        ]);
+        $('browserBadge').textContent = (hasZip && hasLs) ? 'OK' : 'Problem';
+        $('browserBadge').className = `badge ${(hasZip && hasLs) ? 'ok' : 'err'}`;
+        report.push(`## Browser`, `- Origin: ${location.href}`, `- Gamepad: ${hasGp}, ZIP: ${hasZip}, localStorage: ${hasLs}`, '');
+
+        // 2. Bridge & /bridge/diag
+        const fb = $('filesBody'); fb.textContent = '';
+        try {
+          const r = await fetch(`${bridgeBase}/bridge/diag`, { cache: 'no-store' });
+          if (!r.ok) throw new Error(`HTTP ${r.status} (evtl. noch Bridge < v2.2?)`);
+          const d = await r.json();
+          if (!d.ok) throw new Error(d.error || 'Unbekannter Fehler');
+
+          const pr = d.prereqs || {};
+          if (!pr.powershell || !pr.curl) warns++;
+          fillKv('bridgeKv', [
+            ['Bridge-Version', `v${d.version || '?'}`, 'ok'],
+            ['LAN-Freigabe', d.lan_mode ? (d.lan_readonly ? 'Aktiv (Nur lesen)' : (d.lan_allow_tools ? 'Aktiv (inkl. Skripte)' : 'Aktiv (Skripte gesperrt)')) : 'Aus (nur 127.0.0.1)', d.lan_mode ? 'warn' : 'ok'],
+            ['Mock-Controller', d.mock_mode ? `Aktiv (${d.mock_board} · ${d.mock_slots} Slots)` : 'Aus', d.mock_mode ? 'accent' : ''],
+            ['Aktives Ziel', d.target || '—'],
+            ['Controller', d.controller_reachable ? `Online (${d.board || 'GP2040-CE'} ${d.firmware || ''})` : 'Offline / nicht im WebConfig', d.controller_reachable ? 'ok' : 'warn'],
+            ['Python', d.python || '—'],
+            ['Plattform', d.platform || '—'],
+            ['Basis-Ordner', d.base_dir || '—'],
+            ['PowerShell', pr.powershell ? 'Gefunden' : 'Fehlt', pr.powershell ? 'ok' : 'warn'],
+            ['curl', pr.curl ? 'Gefunden' : 'Fehlt', pr.curl ? 'ok' : 'warn'],
+            ['gh CLI', pr.gh ? (d.gh_auth_ok ? 'Angemeldet' : 'Installiert (nicht angemeldet)') : 'Nicht installiert', d.gh_auth_ok ? 'ok' : 'warn']
+          ]);
+          $('bridgeBadge').textContent = `v${d.version} OK`;
+          $('bridgeBadge').className = 'badge ok';
+
+          report.push(`## Bridge`, `- Version: v${d.version}, Target: ${d.target}, Controller: ${d.controller_reachable}`, `- Python: ${d.python} (${d.platform})`, `- gh_auth_ok: ${d.gh_auth_ok}`, '');
+
+          let missingReq = 0, presentCount = 0;
+          report.push('## Dateien');
+          for (const f of d.files || []) {
+            if (f.exists) presentCount++;
+            else if (f.required) { missingReq++; issues++; }
+            const tr = document.createElement('tr');
+            const tdN = document.createElement('td'); tdN.className = 'mono'; tdN.style.fontSize = '11.5px'; tdN.textContent = f.path;
+            const tdT = document.createElement('td'); tdT.textContent = f.required ? 'Pflicht' : 'Optional';
+            const tdS = document.createElement('td');
+            const b = document.createElement('span');
+            b.className = `badge ${f.exists ? 'ok' : (f.required ? 'err' : '')}`;
+            b.textContent = f.exists ? 'OK' : 'Fehlt';
+            tdS.appendChild(b);
+            const tdSz = document.createElement('td'); tdSz.className = 'mono'; tdSz.textContent = f.exists ? fmtB(f.size) : '—';
+            tr.append(tdN, tdT, tdS, tdSz);
+            fb.appendChild(tr);
+            report.push(`- [${f.exists ? 'x' : ' '}] ${f.path} (${f.required ? 'req' : 'opt'})`);
+          }
+          $('filesBadge').textContent = missingReq ? `${missingReq} fehlen` : `${presentCount}/${(d.files || []).length} da`;
+          $('filesBadge').className = `badge ${missingReq ? 'err' : 'ok'}`;
+        } catch (err) {
+          issues++;
+          fillKv('bridgeKv', [
+            ['Status', 'Nicht erreichbar', 'err'],
+            ['Fehler', err.message]
+          ]);
+          $('bridgeBadge').textContent = 'Offline';
+          $('bridgeBadge').className = 'badge err';
+          $('filesBadge').textContent = '—';
+          const tr = document.createElement('tr');
+          const td = document.createElement('td'); td.colSpan = 4; td.style.color = 'var(--text-muted)';
+          td.textContent = 'Dateiprüfung benötigt eine laufende gp2040-bridge.py (v2.2).';
+          tr.appendChild(td); fb.appendChild(tr);
+          report.push(`## Bridge`, `- Fehler: ${err.message}`);
+        }
+
+        renderLocalStorage();
+        const ob = $('overallBadge');
+        if (issues) { ob.className = 'badge err'; ob.textContent = `${issues} Problem(e)${warns ? ` · ${warns} Warn.` : ''}`; }
+        else if (warns) { ob.className = 'badge warn'; ob.textContent = `OK · ${warns} Hinweis(e)`; }
+        else { ob.className = 'badge ok'; ob.textContent = 'Alles OK'; }
+
+        lastReport = report.join('\n');
+        btn.disabled = false; btn.textContent = 'Self-Check starten';
+      }
+
+      $('btnRun').addEventListener('click', runCheck);
+      $('btnCopyReport').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(lastReport); toast('Diagnose-Bericht kopiert'); } catch {}
+      });
+      $('btnExportStorage').addEventListener('click', () => {
+        const dump = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k.startsWith('gp2040')) dump[k] = localStorage.getItem(k);
+        }
+        const payload = { gp2040HubStorageBackup: true, exportedAt: new Date().toISOString(), keys: dump };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+        a.download = `gp2040-hub-storage_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        toast(`Gesamtbackup mit ${Object.keys(dump).length} Schlüsseln gespeichert`);
+      });
+      $('btnImportStorage').addEventListener('click', () => $('storageFile').click());
+      $('storageFile').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try {
+          const parsed = JSON.parse(await f.text());
+          if (!parsed?.gp2040HubStorageBackup || typeof parsed.keys !== 'object') throw new Error('Kein gültiges Hub-Gesamtbackup.');
+          const entries = Object.entries(parsed.keys).filter(([k, v]) => k.startsWith('gp2040') && typeof v === 'string');
+          if (!confirm(`${entries.length} gp2040-Schlüssel in localStorage importieren und bestehende überschreiben?`)) return;
+          for (const [k, v] of entries) localStorage.setItem(k, v);
+          renderLocalStorage();
+          toast(`${entries.length} Schlüssel wiederhergestellt (Hub ggf. neu laden)`);
+        } catch (err) { toast(`Import fehlgeschlagen: ${err.message}`); }
+      });
+      $('btnTheme').addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+      window.addEventListener('message', (ev) => {
+        const m = ev.data;
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'gp2040:bridge-config' && m.baseUrl) { bridgeBase = String(m.baseUrl).replace(/\/+$/, ''); runCheck(); }
+        if (m.type === 'gp2040:theme-change' && m.theme) document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+      });
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('in-iframe');
+      runCheck();
+    })();
+  </script>
+</body>
+</html>

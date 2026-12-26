@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE BoardConfig.h Diff &amp; Merge</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .topbar-brand span { color: var(--accent); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 31px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .btn.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.45); color: var(--ok); }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .input, .select {
+      height: 31px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .input.sm, .select.sm { height: 26px; padding: 0 7px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; border: 1px solid;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    pre.code-out {
+      margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11.8px;
+      line-height: 1.5; max-height: 440px; overflow: auto; white-space: pre;
+    }
+    textarea.code-in {
+      width: 100%; min-height: 180px; padding: 10px; background: var(--bg);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-size: 11.8px; line-height: 1.45; resize: vertical;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg); transition: border-color 0.12s, background 0.12s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--bg-elev-2); font-size: 11.5px; color: var(--text-muted); position: sticky; top: 0; z-index: 2; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--font-mono); }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    tr.st-mod { background: var(--warn-soft); }
+    tr.st-left { background: var(--cyan-soft); }
+    tr.st-right { background: var(--ok-soft); }
+    td.picked { font-weight: 700; outline: 1px solid var(--accent); outline-offset: -1px; }
+    .val-cell { font-family: var(--font-mono); font-size: 11.8px; word-break: break-all; cursor: pointer; }
+    .key-cell { font-family: var(--font-mono); font-size: 11.8px; font-weight: 600; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>BoardConfig.h Diff &amp; Merge</span></div>
+    <div class="row">
+      <button class="btn sm active" data-filter="all">Alle</button>
+      <button class="btn sm" data-filter="diff">Nur Unterschiede</button>
+      <button class="btn sm" data-filter="left">Nur Links</button>
+      <button class="btn sm" data-filter="right">Nur Rechts</button>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+    <div class="row">
+      <span class="badge warn" id="diffCount">0 Unterschiede</span>
+      <span class="badge ok" id="confBadge">0 Pin-Konflikte</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid-2">
+      <section class="card">
+        <h3>
+          <span>Links (Basis / A)</span>
+          <div class="row">
+            <button class="btn sm" id="btnLoadLeft">Datei…</button>
+            <button class="btn sm" id="btnPresetA">Preset: FlatboxRev4</button>
+            <input type="file" id="fileLeft" accept=".h,.hpp,.txt" hidden>
+          </div>
+        </h3>
+        <textarea class="code-in" id="txtLeft" placeholder="#define GPIO_PIN_00 ..."></textarea>
+      </section>
+      <section class="card">
+        <h3>
+          <span>Rechts (Ziel / B)</span>
+          <div class="row">
+            <button class="btn sm" id="btnLoadRight">Datei…</button>
+            <button class="btn sm" id="btnPresetB">Preset: Haute42</button>
+            <input type="file" id="fileRight" accept=".h,.hpp,.txt" hidden>
+          </div>
+        </h3>
+        <textarea class="code-in" id="txtRight" placeholder="#define GPIO_PIN_00 ..."></textarea>
+      </section>
+    </div>
+
+    <div id="conflictHost"></div>
+
+    <section class="card" style="padding:12px;">
+      <h3>
+        <span><code>#define</code>-Vergleich (Klick auf Zelle wählt für Merge)</span>
+        <div class="row">
+          <button class="btn sm" id="btnPickAllLeft">Alle von Links</button>
+          <button class="btn sm" id="btnPickAllRight">Alle von Rechts</button>
+        </div>
+      </h3>
+      <div class="table-wrap" style="max-height:420px;">
+        <table class="tbl">
+          <thead>
+            <tr><th>#define Symbol</th><th>Status</th><th>Links (A)</th><th>Rechts (B)</th></tr>
+          </thead>
+          <tbody id="diffBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>
+        <span>Zusammengeführte <code>BoardConfig.h</code></span>
+        <div class="row">
+          <button class="btn sm" id="btnCopy">Kopieren</button>
+          <button class="btn sm primary" id="btnDownload">↓ BoardConfig.h</button>
+        </div>
+      </h3>
+      <pre class="code-out" id="mergedOut"></pre>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+
+      const PRESET_FLATBOX = `#define BOARD_CONFIG_LABEL "FlatboxRev4"
+#define I2C0_ENABLED 1
+#define I2C0_PIN_SDA 0
+#define I2C0_PIN_SCL 1
+#define HAS_I2C_DISPLAY 1
+#define BOARD_LEDS_PIN 15
+#define USB_PERIPHERAL_ENABLED 1
+#define USB_PERIPHERAL_PIN_DPLUS 28
+#define SIDE_SWAP_PIN 8
+#define GPIO_PIN_02 GpioAction::BUTTON_PRESS_UP
+#define GPIO_PIN_03 GpioAction::BUTTON_PRESS_DOWN
+#define GPIO_PIN_04 GpioAction::BUTTON_PRESS_LEFT
+#define GPIO_PIN_05 GpioAction::BUTTON_PRESS_RIGHT`;
+
+      const PRESET_HAUTE42 = `#define BOARD_CONFIG_LABEL "Haute42COSMOX"
+#define I2C0_ENABLED 1
+#define I2C0_PIN_SDA 0
+#define I2C0_PIN_SCL 1
+#define HAS_I2C_DISPLAY 1
+#define BOARD_LEDS_PIN 26
+#define USB_PERIPHERAL_ENABLED 1
+#define USB_PERIPHERAL_PIN_DPLUS 28
+#define SIDE_SWAP_PIN 27
+#define GPIO_PIN_09 GpioAction::BUTTON_PRESS_LEFT
+#define GPIO_PIN_10 GpioAction::BUTTON_PRESS_DOWN
+#define GPIO_PIN_11 GpioAction::BUTTON_PRESS_RIGHT
+#define GPIO_PIN_12 GpioAction::BUTTON_PRESS_UP`;
+
+      let filter = 'all';
+      let picks = {}; // key -> 'left' | 'right'
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function parseDefines(text) {
+        const map = new Map();
+        const lines = String(text || '').split(/\r?\n/);
+        for (const line of lines) {
+          const m = line.match(/^\s*#define\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+(.*?))?\s*$/);
+          if (!m) continue;
+          const key = m[1];
+          if (key.endsWith('_CONFIG_H_') || key.endsWith('_H_')) continue;
+          let val = (m[2] || '').replace(/\/\/.*$/, '').trim();
+          map.set(key, val);
+        }
+        return map;
+      }
+
+      function checkPinConflicts(mergedMap) {
+        const used = new Map();
+        const add = (pin, who) => {
+          if (!Number.isInteger(pin) || pin < 0 || pin > 29) return;
+          if (!used.has(pin)) used.set(pin, []);
+          used.get(pin).push(who);
+        };
+        for (const [k, v] of mergedMap.entries()) {
+          const gm = k.match(/^GPIO_PIN_(\d{1,2})$/);
+          if (gm && v && !v.includes('NONE') && !v.includes('ASSIGNED_TO_ADDON') && !v.includes('RESERVED')) {
+            add(Number(gm[1]), v.replace('GpioAction::', ''));
+          }
+          if (['BOARD_LEDS_PIN', 'I2C0_PIN_SDA', 'I2C0_PIN_SCL', 'I2C1_PIN_SDA', 'I2C1_PIN_SCL', 'SIDE_SWAP_PIN'].includes(k)) {
+            const n = Number(v);
+            if (Number.isInteger(n)) add(n, k);
+          }
+          if (k === 'USB_PERIPHERAL_PIN_DPLUS' && mergedMap.get('USB_PERIPHERAL_ENABLED') !== '0') {
+            const n = Number(v);
+            if (Number.isInteger(n) && n >= 0) { add(n, 'USB D+'); add(n + 1, 'USB D-'); }
+          }
+        }
+        const confs = [];
+        for (const [p, who] of used.entries()) {
+          if (who.length > 1) confs.push(`GP${p}: ${who.join(' + ')}`);
+        }
+        return confs;
+      }
+
+      function render() {
+        const left = parseDefines($('txtLeft').value);
+        const right = parseDefines($('txtRight').value);
+        const keys = Array.from(new Set([...left.keys(), ...right.keys()])).sort();
+
+        const body = $('diffBody');
+        body.textContent = '';
+        let diffs = 0;
+        const merged = new Map();
+
+        for (const k of keys) {
+          const hasL = left.has(k), hasR = right.has(k);
+          const vL = left.get(k), vR = right.get(k);
+          let st = 'same';
+          if (hasL && hasR && vL !== vR) { st = 'mod'; diffs++; }
+          else if (hasL && !hasR) { st = 'left'; diffs++; }
+          else if (!hasL && hasR) { st = 'right'; diffs++; }
+
+          if (!(k in picks)) picks[k] = hasR ? 'right' : 'left';
+          if (picks[k] === 'left' && !hasL) picks[k] = 'right';
+          if (picks[k] === 'right' && !hasR) picks[k] = 'left';
+
+          const chosen = picks[k] === 'left' ? vL : vR;
+          if (chosen !== undefined) merged.set(k, chosen);
+
+          if (filter === 'diff' && st === 'same') continue;
+          if (filter === 'left' && st !== 'left') continue;
+          if (filter === 'right' && st !== 'right') continue;
+
+          const tr = document.createElement('tr');
+          if (st !== 'same') tr.className = `st-${st}`;
+
+          const tdK = document.createElement('td'); tdK.className = 'key-cell'; tdK.textContent = k;
+          const tdS = document.createElement('td');
+          const b = document.createElement('span');
+          const map = { same:['=','badge'], mod:['≠','badge warn'], left:['+A','badge accent'], right:['+B','badge ok'] };
+          b.textContent = map[st][0]; b.className = map[st][1];
+          tdS.appendChild(b);
+
+          const tdL = document.createElement('td');
+          tdL.className = `val-cell${hasL && picks[k] === 'left' ? ' picked' : ''}`;
+          tdL.textContent = hasL ? (vL || '(leer)') : '—';
+          if (hasL) tdL.addEventListener('click', () => { picks[k] = 'left'; render(); });
+
+          const tdR = document.createElement('td');
+          tdR.className = `val-cell${hasR && picks[k] === 'right' ? ' picked' : ''}`;
+          tdR.textContent = hasR ? (vR || '(leer)') : '—';
+          if (hasR) tdR.addEventListener('click', () => { picks[k] = 'right'; render(); });
+
+          tr.append(tdK, tdS, tdL, tdR);
+          body.appendChild(tr);
+        }
+
+        $('diffCount').textContent = `${diffs} Unterschied${diffs === 1 ? '' : 'e'}`;
+        $('diffCount').className = diffs ? 'badge warn' : 'badge ok';
+
+        const confs = checkPinConflicts(merged);
+        const cb = $('confBadge');
+        cb.textContent = `${confs.length} Pin-Konflikt${confs.length === 1 ? '' : 'e'}`;
+        cb.className = confs.length ? 'badge err' : 'badge ok';
+        const ch = $('conflictHost'); ch.textContent = '';
+        if (confs.length) {
+          const d = document.createElement('div'); d.className = 'banner err';
+          d.textContent = `Mögliche Pin-Konflikte im Merge: ${confs.join(' | ')}`;
+          ch.appendChild(d);
+        }
+
+        const out = [
+          '/* Zusammengeführte BoardConfig.h (Diff & Merge) */',
+          '#ifndef MERGED_BOARD_CONFIG_H_',
+          '#define MERGED_BOARD_CONFIG_H_',
+          '',
+          '#include "enums.pb.h"',
+          ''
+        ];
+        for (const [k, v] of merged.entries()) {
+          out.push(v ? `#define ${k} ${v}` : `#define ${k}`);
+        }
+        out.push('', '#endif // MERGED_BOARD_CONFIG_H_');
+        $('mergedOut').textContent = out.join('\n');
+      }
+
+      $('txtLeft').addEventListener('input', () => { picks = {}; render(); });
+      $('txtRight').addEventListener('input', () => { picks = {}; render(); });
+      $('btnLoadLeft').addEventListener('click', () => $('fileLeft').click());
+      $('btnLoadRight').addEventListener('click', () => $('fileRight').click());
+      $('fileLeft').addEventListener('change', async (e) => { const f = e.target.files?.[0]; if (f) { $('txtLeft').value = await f.text(); picks = {}; render(); } });
+      $('fileRight').addEventListener('change', async (e) => { const f = e.target.files?.[0]; if (f) { $('txtRight').value = await f.text(); picks = {}; render(); } });
+      $('btnPresetA').addEventListener('click', () => { $('txtLeft').value = PRESET_FLATBOX; picks = {}; render(); });
+      $('btnPresetB').addEventListener('click', () => { $('txtRight').value = PRESET_HAUTE42; picks = {}; render(); });
+      $('btnPickAllLeft').addEventListener('click', () => { for (const k of Object.keys(picks)) picks[k] = 'left'; render(); });
+      $('btnPickAllRight').addEventListener('click', () => { for (const k of Object.keys(picks)) picks[k] = 'right'; render(); });
+      document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-filter]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); filter = b.dataset.filter; render();
+      }));
+      $('btnCopy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('mergedOut').textContent); toast('Kopiert'); } catch {}
+      });
+      $('btnDownload').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([$('mergedOut').textContent], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'BoardConfig.h'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $('btnTheme').addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+      window.addEventListener('message', (ev) => {
+        const m = ev.data;
+        if (m?.type === 'gp2040:theme-change' && m.theme) document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+      });
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('in-iframe');
+      $('txtLeft').value = PRESET_FLATBOX;
+      $('txtRight').value = PRESET_HAUTE42;
+      render();
+    })();
+  </script>
+</body>
+</html>

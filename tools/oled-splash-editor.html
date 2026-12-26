@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE OLED Splash-Editor (128×64)</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .topbar-brand span { color: var(--accent); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 31px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .btn.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.45); color: var(--ok); }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .input, .select {
+      height: 31px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .input.sm, .select.sm { height: 26px; padding: 0 7px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; border: 1px solid;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    pre.code-out {
+      margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11.8px;
+      line-height: 1.5; max-height: 440px; overflow: auto; white-space: pre;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg); transition: border-color 0.12s, background 0.12s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--bg-elev-2); font-size: 11.5px; color: var(--text-muted); position: sticky; top: 0; z-index: 2; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--font-mono); }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .canvas-stage {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 14px; background: #05070b; border: 1px solid var(--border-strong);
+      border-radius: var(--radius); overflow: auto;
+    }
+    canvas#oledCanvas {
+      image-rendering: pixelated;
+      border: 2px solid #38bdf8;
+      border-radius: 4px;
+      cursor: crosshair;
+      background: #000;
+      touch-action: none;
+      max-width: 100%;
+      height: auto;
+    }
+    canvas#oledPreview {
+      image-rendering: pixelated;
+      border: 1px solid var(--border-strong);
+      background: #000;
+    }
+    .oled-grid-2 { display: grid; grid-template-columns: minmax(340px, 1.35fr) minmax(290px, 1fr); gap: 14px; align-items: start; }
+    @media (max-width: 960px) { .oled-grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>OLED Splash-Editor (128×64)</span></div>
+    <div class="row">
+      <button class="btn" id="btnLivePull">↓ Vom Board lesen</button>
+      <button class="btn primary" id="btnLivePush">↑ Ans Board senden</button>
+      <button class="btn" id="btnExportJson">↓ splash.json</button>
+      <button class="btn" id="btnExportPng">↓ PNG</button>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+    <div class="row">
+      <span class="badge accent">SSD1306 · 1024 Bytes</span>
+      <span class="badge" id="pixelCountBadge">0 px an</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="oled-grid-2">
+      <!-- CANVAS -->
+      <section class="card">
+        <h3>
+          <span>Zeichenfläche (128 × 64 Monochrom)</span>
+          <div class="row">
+            <select class="select sm" id="oledTint" title="Vorschau-Farbe">
+              <option value="#f8fafc">Weiß</option>
+              <option value="#38bdf8">Eisblau</option>
+              <option value="#2dd4bf">Cyan/Mint</option>
+              <option value="#fbbf24">Gelb/Amber</option>
+              <option value="dual">Dual (16px Gelb / 48px Blau)</option>
+            </select>
+            <label class="chk"><input type="checkbox" id="chkGrid" checked> Raster</label>
+          </div>
+        </h3>
+
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn sm active" id="toolDraw">✏ Stift</button>
+          <button class="btn sm" id="toolErase">◻ Radierer</button>
+          <select class="select sm" id="brushSize" title="Pinselgröße">
+            <option value="1">1 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="5">5 px</option>
+          </select>
+          <button class="btn sm" id="btnUndo">↶ Undo</button>
+          <button class="btn sm" id="btnInvert">Invertieren</button>
+          <button class="btn sm" id="btnFlipH">⇄ H</button>
+          <button class="btn sm" id="btnFlipV">⇅ V</button>
+          <button class="btn sm" data-shift="-1,0" title="Links">◀</button>
+          <button class="btn sm" data-shift="1,0" title="Rechts">▶</button>
+          <button class="btn sm" data-shift="0,-1" title="Hoch">▲</button>
+          <button class="btn sm" data-shift="0,1" title="Runter">▼</button>
+          <button class="btn sm danger" id="btnClear">Leeren</button>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="oledCanvas" width="512" height="256"></canvas>
+          <div class="row" style="font-size:11.5px;color:var(--text-muted);">
+            <span>1:1 Vorschau:</span>
+            <canvas id="oledPreview" width="128" height="64"></canvas>
+            <span class="mono" id="cursorCoords">x:— y:—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BILD & TEXT -->
+      <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <h3>Bild importieren (PNG / JPG / BMP)</h3>
+          <div class="dropzone" id="imgDrop">
+            Bild hier ablegen oder klicken
+            <input type="file" id="imgFile" accept="image/*" hidden>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <label class="field" style="flex:1;">
+              <span>Schwellenwert (<code id="threshVal">128</code>)</span>
+              <input id="threshSlider" type="range" min="0" max="255" value="128">
+            </label>
+            <select class="select sm" id="fitMode">
+              <option value="contain">Einpassen</option>
+              <option value="cover">Ausfüllen</option>
+              <option value="stretch">Strecken</option>
+            </select>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <label class="chk"><input type="checkbox" id="chkDither" checked> Floyd-Steinberg Dithering</label>
+            <label class="chk"><input type="checkbox" id="chkImgInvert"> Bild invertieren</label>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;">
+          <h3>Text- &amp; Bank-Label-Stempel</h3>
+          <div class="field" style="margin-bottom:6px;">
+            <label for="txtLine1">Zeile 1 (oben / Titel)</label>
+            <input class="input sm" id="txtLine1" value="BANK 1 · P1" maxlength="20">
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label for="txtLine2">Zeile 2 (Mitte / Groß)</label>
+            <input class="input sm" id="txtLine2" value="SCORPION" maxlength="16">
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="txtLine3">Zeile 3 (unten / Info)</label>
+            <input class="input sm" id="txtLine3" value="GP2040-CE · MK11" maxlength="22">
+          </div>
+          <div class="row">
+            <label class="chk"><input type="checkbox" id="chkBorder" checked> Rahmen</label>
+            <button class="btn sm primary" id="btnStampBanner">Banner rendern</button>
+            <button class="btn sm" id="btnStampLogo">GP2040-Vorlage</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;">
+          <h3>JSON / Byte-Array laden</h3>
+          <button class="btn sm" id="btnImportJson">splash.json / Backup laden…</button>
+          <input type="file" id="jsonFile" accept=".json" hidden>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h3>
+        <span>C-Byte-Array (SSD1306 · 1024 Bytes)</span>
+        <button class="btn sm" id="btnCopyC">Kopieren</button>
+      </h3>
+      <pre class="code-out" id="cOut" style="max-height:240px;"></pre>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const W = 128, H = 64, SCALE = 4;
+      const STORAGE_KEY = 'gp2040_oled_splash_v1';
+      const $ = (id) => document.getElementById(id);
+
+      let bridgeBase = (() => {
+        const p = new URLSearchParams(location.search).get('bridge');
+        if (p) return p.replace(/\/+$/, '');
+        if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|::1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.local$/i.test(location.hostname)) return location.origin;
+        return 'http://127.0.0.1:8787';
+      })();
+
+      let pixels = new Uint8Array(W * H); // 0 or 1
+      const undoStack = [];
+      let tool = 'draw';
+      let drawing = false;
+      let loadedImage = null;
+
+      const canvas = $('oledCanvas');
+      const ctx = canvas.getContext('2d');
+      const pCanvas = $('oledPreview');
+      const pCtx = pCanvas.getContext('2d');
+
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      function pushUndo() {
+        undoStack.push(new Uint8Array(pixels));
+        if (undoStack.length > 25) undoStack.shift();
+      }
+
+      // SSD1306 vertical byte packing (page 0..7, col 0..127)
+      function encodeBytes() {
+        const out = new Uint8Array(1024);
+        for (let page = 0; page < 8; page++) {
+          for (let x = 0; x < W; x++) {
+            let b = 0;
+            for (let bit = 0; bit < 8; bit++) {
+              const y = page * 8 + bit;
+              if (pixels[y * W + x]) b |= (1 << bit);
+            }
+            out[page * W + x] = b;
+          }
+        }
+        return out;
+      }
+
+      function decodeBytes(arr) {
+        if (!arr || arr.length < 1024) throw new Error('Erwarte mindestens 1024 Bytes.');
+        pushUndo();
+        pixels.fill(0);
+        for (let page = 0; page < 8; page++) {
+          for (let x = 0; x < W; x++) {
+            const b = Number(arr[page * W + x]) || 0;
+            for (let bit = 0; bit < 8; bit++) {
+              pixels[(page * 8 + bit) * W + x] = (b & (1 << bit)) ? 1 : 0;
+            }
+          }
+        }
+        saveAndRender();
+      }
+
+      function save() {
+        try {
+          const b = encodeBytes();
+          let bin = '';
+          for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+          localStorage.setItem(STORAGE_KEY, btoa(bin));
+        } catch {}
+      }
+
+      function load() {
+        try {
+          const s = localStorage.getItem(STORAGE_KEY);
+          if (s) {
+            const bin = atob(s);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            if (arr.length === 1024) {
+              for (let page = 0; page < 8; page++)
+                for (let x = 0; x < W; x++)
+                  for (let bit = 0; bit < 8; bit++)
+                    pixels[(page * 8 + bit) * W + x] = (arr[page * W + x] & (1 << bit)) ? 1 : 0;
+              return true;
+            }
+          }
+        } catch {}
+        return false;
+      }
+
+      function pixelColor(y) {
+        const tint = $('oledTint').value;
+        if (tint === 'dual') return y < 16 ? '#fbbf24' : '#38bdf8';
+        return tint;
+      }
+
+      function render() {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, W * SCALE, H * SCALE);
+        pCtx.fillStyle = '#000';
+        pCtx.fillRect(0, 0, W, H);
+
+        let onCount = 0;
+        for (let y = 0; y < H; y++) {
+          const col = pixelColor(y);
+          for (let x = 0; x < W; x++) {
+            if (pixels[y * W + x]) {
+              onCount++;
+              ctx.fillStyle = col;
+              ctx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+              pCtx.fillStyle = col;
+              pCtx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+
+        if ($('chkGrid').checked) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 0; x <= W; x++) { ctx.moveTo(x * SCALE + 0.5, 0); ctx.lineTo(x * SCALE + 0.5, H * SCALE); }
+          for (let y = 0; y <= H; y++) { ctx.moveTo(0, y * SCALE + 0.5); ctx.lineTo(W * SCALE, y * SCALE + 0.5); }
+          ctx.stroke();
+        }
+
+        $('pixelCountBadge').textContent = `${onCount} / ${W * H} px`;
+
+        const bytes = encodeBytes();
+        const rows = ['const unsigned char splashImage[1024] = {'];
+        for (let i = 0; i < 1024; i += 16) {
+          const chunk = Array.from(bytes.slice(i, i + 16), v => '0x' + v.toString(16).padStart(2, '0')).join(', ');
+          rows.push(`  ${chunk}${i + 16 < 1024 ? ',' : ''}`);
+        }
+        rows.push('};');
+        $('cOut').textContent = rows.join('\n');
+      }
+
+      function saveAndRender() { save(); render(); }
+
+      function paintAt(ev) {
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.floor(((ev.clientX - rect.left) / rect.width) * W);
+        const y = Math.floor(((ev.clientY - rect.top) / rect.height) * H);
+        $('cursorCoords').textContent = `x:${x} y:${y}`;
+        if (!drawing) return;
+        const sz = Number($('brushSize').value) || 1;
+        const r = Math.floor(sz / 2);
+        const val = tool === 'draw' ? 1 : 0;
+        for (let dy = -r; dy < sz - r; dy++) {
+          for (let dx = -r; dx < sz - r; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < W && ny >= 0 && ny < H) pixels[ny * W + nx] = val;
+          }
+        }
+        render();
+      }
+
+      canvas.addEventListener('pointerdown', (ev) => {
+        canvas.setPointerCapture(ev.pointerId);
+        pushUndo();
+        drawing = true;
+        paintAt(ev);
+      });
+      canvas.addEventListener('pointermove', paintAt);
+      canvas.addEventListener('pointerup', () => { if (drawing) { drawing = false; save(); } });
+      canvas.addEventListener('pointercancel', () => { drawing = false; });
+
+      function convertLoadedImage() {
+        if (!loadedImage) return;
+        const off = document.createElement('canvas');
+        off.width = W; off.height = H;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#000';
+        octx.fillRect(0, 0, W, H);
+        const mode = $('fitMode').value;
+        let dx = 0, dy = 0, dw = W, dh = H;
+        if (mode !== 'stretch') {
+          const s = mode === 'contain' ? Math.min(W / loadedImage.width, H / loadedImage.height) : Math.max(W / loadedImage.width, H / loadedImage.height);
+          dw = loadedImage.width * s; dh = loadedImage.height * s;
+          dx = (W - dw) / 2; dy = (H - dh) / 2;
+        }
+        octx.drawImage(loadedImage, dx, dy, dw, dh);
+        const imgData = octx.getImageData(0, 0, W, H).data;
+        const gray = new Float32Array(W * H);
+        const inv = $('chkImgInvert').checked;
+        for (let i = 0; i < W * H; i++) {
+          let g = 0.299 * imgData[i * 4] + 0.587 * imgData[i * 4 + 1] + 0.114 * imgData[i * 4 + 2];
+          if (inv) g = 255 - g;
+          gray[i] = g;
+        }
+        const thresh = Number($('threshSlider').value);
+        const dither = $('chkDither').checked;
+        pushUndo();
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const i = y * W + x;
+            const oldP = gray[i];
+            const newP = oldP >= thresh ? 255 : 0;
+            pixels[i] = newP ? 1 : 0;
+            if (dither) {
+              const err = oldP - newP;
+              if (x + 1 < W) gray[i + 1] += err * 7 / 16;
+              if (y + 1 < H) {
+                if (x > 0) gray[i + W - 1] += err * 3 / 16;
+                gray[i + W] += err * 5 / 16;
+                if (x + 1 < W) gray[i + W + 1] += err * 1 / 16;
+              }
+            }
+          }
+        }
+        saveAndRender();
+      }
+
+      function stampBanner() {
+        pushUndo();
+        const off = document.createElement('canvas');
+        off.width = W; off.height = H;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#000'; octx.fillRect(0, 0, W, H);
+        octx.fillStyle = '#fff'; octx.strokeStyle = '#fff';
+        octx.textAlign = 'center'; octx.textBaseline = 'middle';
+        if ($('chkBorder').checked) {
+          octx.lineWidth = 1;
+          octx.strokeRect(0.5, 0.5, W - 1, H - 1);
+          octx.beginPath(); octx.moveTo(0, 16.5); octx.lineTo(W, 16.5); octx.stroke();
+        }
+        const l1 = $('txtLine1').value.trim();
+        const l2 = $('txtLine2').value.trim();
+        const l3 = $('txtLine3').value.trim();
+        if (l1) { octx.font = 'bold 10px monospace'; octx.fillText(l1, W / 2, 9); }
+        if (l2) { octx.font = 'bold 18px sans-serif'; octx.fillText(l2, W / 2, 34); }
+        if (l3) { octx.font = '9px monospace'; octx.fillText(l3, W / 2, 54); }
+        const d = octx.getImageData(0, 0, W, H).data;
+        for (let i = 0; i < W * H; i++) pixels[i] = d[i * 4] > 110 ? 1 : 0;
+        saveAndRender();
+        toast('Banner auf Canvas gerendert');
+      }
+
+      $('toolDraw').addEventListener('click', () => { tool = 'draw'; $('toolDraw').classList.add('active'); $('toolErase').classList.remove('active'); });
+      $('toolErase').addEventListener('click', () => { tool = 'erase'; $('toolErase').classList.add('active'); $('toolDraw').classList.remove('active'); });
+      $('btnUndo').addEventListener('click', () => { if (undoStack.length) { pixels = undoStack.pop(); saveAndRender(); } });
+      $('btnClear').addEventListener('click', () => { pushUndo(); pixels.fill(0); saveAndRender(); });
+      $('btnInvert').addEventListener('click', () => { pushUndo(); for (let i = 0; i < pixels.length; i++) pixels[i] ^= 1; saveAndRender(); });
+      $('btnFlipH').addEventListener('click', () => {
+        pushUndo();
+        for (let y = 0; y < H; y++) for (let x = 0; x < W / 2; x++) {
+          const a = y * W + x, b = y * W + (W - 1 - x);
+          const t = pixels[a]; pixels[a] = pixels[b]; pixels[b] = t;
+        }
+        saveAndRender();
+      });
+      $('btnFlipV').addEventListener('click', () => {
+        pushUndo();
+        for (let y = 0; y < H / 2; y++) for (let x = 0; x < W; x++) {
+          const a = y * W + x, b = (H - 1 - y) * W + x;
+          const t = pixels[a]; pixels[a] = pixels[b]; pixels[b] = t;
+        }
+        saveAndRender();
+      });
+      document.querySelectorAll('[data-shift]').forEach(b => b.addEventListener('click', () => {
+        const [sx, sy] = b.dataset.shift.split(',').map(Number);
+        pushUndo();
+        const next = new Uint8Array(W * H);
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const nx = x + sx, ny = y + sy;
+          if (nx >= 0 && nx < W && ny >= 0 && ny < H) next[ny * W + nx] = pixels[y * W + x];
+        }
+        pixels = next; saveAndRender();
+      }));
+
+      $('chkGrid').addEventListener('change', render);
+      $('oledTint').addEventListener('change', render);
+      $('threshSlider').addEventListener('input', (e) => { $('threshVal').textContent = e.target.value; convertLoadedImage(); });
+      $('fitMode').addEventListener('change', convertLoadedImage);
+      $('chkDither').addEventListener('change', convertLoadedImage);
+      $('chkImgInvert').addEventListener('change', convertLoadedImage);
+
+      const handleImgFile = (file) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { loadedImage = img; URL.revokeObjectURL(url); convertLoadedImage(); toast(`Bild "${file.name}" konvertiert`); };
+        img.src = url;
+      };
+      const dz = $('imgDrop');
+      dz.addEventListener('click', () => $('imgFile').click());
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+      dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('over'); const f = e.dataTransfer?.files?.[0]; if (f) handleImgFile(f); });
+      $('imgFile').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (f) handleImgFile(f); });
+
+      $('btnStampBanner').addEventListener('click', stampBanner);
+      $('btnStampLogo').addEventListener('click', () => {
+        $('txtLine1').value = 'DIRTYBEATZ'; $('txtLine2').value = 'GP2040-CE'; $('txtLine3').value = 'CUSTOM FIRMWARE';
+        stampBanner();
+      });
+
+      $('btnCopyC').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('cOut').textContent); toast('C-Array kopiert'); } catch {}
+      });
+      $('btnExportJson').addEventListener('click', () => {
+        const payload = { splashImage: Array.from(encodeBytes()) };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+        a.download = 'splash.json'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $('btnExportPng').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = pCanvas.toDataURL('image/png');
+        a.download = 'oled-splash-128x64.png'; a.click();
+      });
+      $('btnImportJson').addEventListener('click', () => $('jsonFile').click());
+      $('jsonFile').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try {
+          const d = JSON.parse(await f.text());
+          const arr = d.splashImage || d.getSplashImage?.splashImage || (Array.isArray(d) ? d : null);
+          decodeBytes(arr);
+          toast(`Splash aus "${f.name}" geladen`);
+        } catch (err) { toast(`Fehler: ${err.message}`); }
+      });
+
+      $('btnLivePull').addEventListener('click', async () => {
+        try {
+          const r = await fetch(`${bridgeBase}/api/getSplashImage`, { cache: 'no-store' });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const d = await r.json();
+          decodeBytes(d.splashImage || d);
+          toast('Splash-Screen vom Board geladen');
+        } catch (err) { toast(`Abruf fehlgeschlagen: ${err.message}`); }
+      });
+      $('btnLivePush').addEventListener('click', async () => {
+        try {
+          const r = await fetch(`${bridgeBase}/api/setSplashImage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ splashImage: Array.from(encodeBytes()) })
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          toast('Splash-Screen ans Board gesendet');
+        } catch (err) { toast(`Senden fehlgeschlagen: ${err.message}`); }
+      });
+      $('btnTheme').addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+      window.addEventListener('message', (ev) => {
+        const m = ev.data;
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'gp2040:bridge-config' && m.baseUrl) bridgeBase = String(m.baseUrl).replace(/\/+$/, '');
+        if (m.type === 'gp2040:theme-change' && m.theme) document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+      });
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('in-iframe');
+      if (!load()) stampBanner();
+      else render();
+    })();
+  </script>
+</body>
+</html>

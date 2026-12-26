@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE USB-Strombudget- &amp; LED-Helligkeits-Rechner</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --pink: #f472b6;
+      --pink-soft: rgba(244, 114, 182, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --pink: #db2777;
+      --pink-soft: rgba(219, 39, 119, 0.12);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .topbar-brand span { color: var(--accent); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 31px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .btn.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.45); color: var(--ok); }
+    .btn.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.45); color: var(--warn); }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .input, .select {
+      height: 31px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .input.sm, .select.sm { height: 26px; padding: 0 7px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; border: 1px solid;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    pre.code-out {
+      margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11.8px;
+      line-height: 1.5; max-height: 400px; overflow: auto; white-space: pre;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 18px 14px; text-align: center; font-size: 12.5px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg); transition: border-color 0.12s, background 0.12s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--bg-elev-2); font-size: 11.5px; color: var(--text-muted); position: sticky; top: 0; z-index: 2; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    .kv { display: grid; grid-template-columns: 180px 1fr; gap: 5px 12px; font-size: 12.5px; }
+    .kv-k { color: var(--text-muted); }
+    .kv-v { font-family: var(--font-mono); word-break: break-all; }
+    .mono { font-family: var(--font-mono); }
+    .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin: 12px 0 6px; }
+    .sec-title:first-child { margin-top: 0; }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .bar-box { position: relative; margin: 14px 0 8px; }
+    .bar-track {
+      height: 24px; background: var(--bg); border: 1px solid var(--border-strong);
+      border-radius: 999px; overflow: hidden; display: flex;
+    }
+    .bar-seg { height: 100%; transition: width 0.18s ease; }
+    .bar-limit-line {
+      position: absolute; top: -4px; bottom: -4px; width: 2px;
+      background: var(--err); pointer-events: none;
+    }
+    .bar-limit-lbl {
+      position: absolute; top: -18px; transform: translateX(-50%);
+      font-family: var(--font-mono); font-size: 10px; color: var(--err); white-space: nowrap;
+    }
+    .bar-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--text-muted); }
+    .bar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .sw { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .bright-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+    .bright-row input[type="range"] { flex: 1; }
+    .chip-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 7px; }
+    .opt-tile {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border); cursor: pointer; user-select: none;
+    }
+    .opt-tile.on { border-color: rgba(79,140,255,0.45); background: var(--accent-soft); }
+    .opt-tile small { display: block; color: var(--text-muted); font-size: 10.5px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>USB-Strombudget &amp; LED-Helligkeit</span></div>
+    <div class="row">
+      <button class="btn sm" data-preset="FlatboxRev4">Flatbox Ultra</button>
+      <button class="btn sm" data-preset="Haute42COSMOX">Haute42 S16</button>
+      <button class="btn sm" data-preset="Pico">Pi Pico</button>
+      <button class="btn sm" data-preset="Pico2W">Pico 2 W (WLAN/BLE)</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnLivePull" title="Liest brightnessMaximum aus /api/getLedOptions">↓ LED lesen</button>
+      <button class="btn primary" id="btnLivePush" title="Schreibt nur brightnessMaximum per Read-Modify-Write">↑ Helligkeit senden</button>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ÜBERSICHT -->
+    <section class="card">
+      <h2>
+        <span>5 V USB-Budget (Peak / Worst-Case)</span>
+        <div class="row">
+          <select class="select sm" id="portLimit" aria-label="USB-Port-Limit">
+            <option value="500">500 mA (USB 2.0 / PS4 / PS5)</option>
+            <option value="900">900 mA (USB 3.0)</option>
+            <option value="1000">1000 mA (Aktiver Hub)</option>
+            <option value="1500">1500 mA (USB-C / Netzteil)</option>
+          </select>
+          <select class="select sm" id="viewMode" aria-label="Berechnungsmodus">
+            <option value="peak">Peak / Worst-Case (empfohlen)</option>
+            <option value="typ">Typischer Betrieb</option>
+          </select>
+          <span class="badge ok" id="statusBadge">OK</span>
+        </div>
+      </h2>
+
+      <div class="grid-4">
+        <div class="kpi">
+          <div class="kpi-label">Gewählter Verbrauch</div>
+          <div class="kpi-val" id="kpiTotal">0 mA</div>
+          <div class="kpi-sub" id="kpiTotalW">0.00 W @ 5 V</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Typisch / Peak</div>
+          <div class="kpi-val" id="kpiPair">0 / 0</div>
+          <div class="kpi-sub" id="kpiPairSub">mA (inkl. Reserve)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">LED-Anteil</div>
+          <div class="kpi-val" id="kpiLed">0 mA</div>
+          <div class="kpi-sub" id="kpiLedSub">0 LEDs @ 128/255</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Max. sichere Helligkeit</div>
+          <div class="kpi-val" id="kpiSafeBright">255</div>
+          <div class="kpi-sub" id="kpiSafeSub">von 255 (Peak-Limit)</div>
+        </div>
+      </div>
+
+      <div class="bar-box" style="margin-top:22px;">
+        <div class="bar-limit-line" id="limitLine"><span class="bar-limit-lbl" id="limitLbl">500 mA</span></div>
+        <div class="bar-track" id="barTrack"></div>
+      </div>
+      <div class="bar-legend" id="barLegend"></div>
+      <div id="adviceHost" style="margin-top:10px;"></div>
+      <p class="sub" style="margin:8px 0 0;">Richtwerte für 5 V USB-Versorgung. Tatsächlicher Strom hängt von LED-Charge, Kabelwiderstand und USB-Port ab. Für Konsolen (PS4/PS5) immer <strong>500 mA</strong> im Peak-Modus mit Reserve prüfen.</p>
+    </section>
+
+    <div class="grid-2">
+      <!-- RGB LEDs -->
+      <section class="card">
+        <h3>
+          <span>RGB-LEDs &amp; Helligkeit</span>
+          <button class="btn sm ok" id="btnApplySafe">Auf max. sicher setzen</button>
+        </h3>
+
+        <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+          <div class="field">
+            <label for="ledCount">Anzahl LEDs (Buttons + Case)</label>
+            <input class="input sm" id="ledCount" type="number" min="0" max="128" value="16">
+          </div>
+          <div class="field">
+            <label for="ledType">LED-Typ</label>
+            <select class="select sm" id="ledType">
+              <option value="ws2812b">WS2812B (60 mA Weiß)</option>
+              <option value="sk6812mini">SK6812 MINI-E (36 mA Weiß)</option>
+              <option value="sk6812rgbw">SK6812 RGBW (80 mA)</option>
+              <option value="apa102">APA102 / DotStar (60 mA)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+          <div class="field">
+            <label for="colorFactor">Farb-Szenario</label>
+            <select class="select sm" id="colorFactor">
+              <option value="1.0">100 % — Weiß (alle 3 Kanäle, Worst-Case)</option>
+              <option value="0.67">67 % — Sekundärfarbe (Cyan / Gelb / Magenta)</option>
+              <option value="0.5">50 % — Typisches buntes Theme</option>
+              <option value="0.34">34 % — Reine Primärfarbe (Rot / Grün / Blau)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="reservePct">Sicherheitsreserve (<code id="resVal">10</code>%)</label>
+            <input id="reservePct" type="range" min="0" max="25" step="1" value="10">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="brightSlider"><code>brightnessMaximum</code>: <strong class="mono" id="brightLbl">128</strong> / 255 (<span id="brightPct">50</span>%)</label>
+          <div class="bright-row">
+            <input id="brightSlider" type="range" min="0" max="255" step="1" value="128">
+            <input class="input sm mono" id="brightNum" type="number" min="0" max="255" value="128" style="width:68px;">
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <button class="btn sm" data-bright="32">32 (dezent)</button>
+          <button class="btn sm" data-bright="64">64 (25%)</button>
+          <button class="btn sm" data-bright="96">96 (38%)</button>
+          <button class="btn sm" data-bright="128">128 (50%)</button>
+          <button class="btn sm" data-bright="192">192 (75%)</button>
+          <button class="btn sm" data-bright="255">255 (Max)</button>
+        </div>
+
+        <div class="sec-title" style="margin-top:14px;">Schnell-Tabelle für 500 mA USB-Limit</div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Farbe</th><th>Max. Helligkeit (Peak)</th><th>Max. Helligkeit (Typ.)</th></tr></thead>
+            <tbody id="refTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MCU, FUNK & PERIPHERIE -->
+      <section class="card">
+        <h3>MCU, Funkchip &amp; Peripherie</h3>
+
+        <div class="sec-title">Mikrocontroller</div>
+        <div class="grid-2" style="gap:8px;margin-bottom:8px;">
+          <select class="select sm" id="mcuType" aria-label="MCU">
+            <option value="rp2040">RP2040 (~35 mA / 45 mA Peak)</option>
+            <option value="rp2350">RP2350 (~40 mA / 55 mA Peak)</option>
+          </select>
+          <label class="opt-tile" id="tileCywWifi" style="margin:0;">
+            <span><strong>CYW43439 WLAN</strong><small>+45 mA typ. / +180 mA TX-Peak</small></span>
+            <input type="checkbox" id="chkWifi">
+          </label>
+        </div>
+        <div class="chip-row" style="margin-bottom:10px;">
+          <label class="opt-tile" id="tileCywBle">
+            <span><strong>CYW43439 BLE</strong><small>+15 mA typ. / +40 mA Peak</small></span>
+            <input type="checkbox" id="chkBle">
+          </label>
+          <label class="opt-tile" id="tileOled">
+            <span><strong>OLED 128×64 (I2C)</strong><small>+15 mA typ. / +25 mA Peak</small></span>
+            <input type="checkbox" id="chkOled">
+          </label>
+          <label class="opt-tile" id="tilePcf">
+            <span><strong>PCF8575 Expander</strong><small>+5 mA typ. / +10 mA Peak</small></span>
+            <input type="checkbox" id="chkPcf">
+          </label>
+          <label class="opt-tile" id="tileBuzzer">
+            <span><strong>Piezo-Buzzer</strong><small>+0 mA typ. / +20 mA Peak</small></span>
+            <input type="checkbox" id="chkBuzzer">
+          </label>
+        </div>
+
+        <div class="sec-title">USB-Host / Passthrough-Port</div>
+        <div class="grid-2" style="gap:8px;margin-bottom:10px;">
+          <select class="select sm" id="usbHostPreset">
+            <option value="none">Kein USB-Host-Gerät (0 mA)</option>
+            <option value="dongle">Auth-Dongle (z. B. MagicBoots · 50 / 80 mA)</option>
+            <option value="receiver">Footswitch / Empfänger (30 / 45 mA)</option>
+            <option value="pad">Kabel-Gamepad Passthrough (120 / 200 mA)</option>
+            <option value="custom">Eigener Wert (mA)…</option>
+          </select>
+          <input class="input sm mono" id="usbHostCustom" type="number" min="0" max="1000" value="0" placeholder="mA" disabled>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label for="extraMa">Sonstiges (mA, z. B. extra Status-LEDs, Rumble, Hall-Effect)</label>
+          <input class="input sm mono" id="extraMa" type="number" min="0" max="1000" value="0" style="max-width:160px;">
+        </div>
+
+        <div class="sec-title"><code>BoardConfig.h</code>-Auszug</div>
+        <div class="row" style="justify-content:flex-end;margin-bottom:6px;">
+          <button class="btn sm" id="btnCopySnippet">Kopieren</button>
+        </div>
+        <pre class="code-out" id="snippetOut" style="max-height:150px;"></pre>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'gp2040_usb_power_v1';
+      const LED_TYPES = {
+        ws2812b:    { label: 'WS2812B',       maxMa: 60, idleMa: 1.0 },
+        sk6812mini: { label: 'SK6812 MINI-E', maxMa: 36, idleMa: 1.0 },
+        sk6812rgbw: { label: 'SK6812 RGBW',   maxMa: 80, idleMa: 1.0 },
+        apa102:     { label: 'APA102',        maxMa: 60, idleMa: 1.0 }
+      };
+      const USB_HOST = {
+        none:     [0, 0],
+        dongle:   [50, 80],
+        receiver: [30, 45],
+        pad:      [120, 200]
+      };
+      const MCU = {
+        rp2040: [35, 45],
+        rp2350: [40, 55]
+      };
+      const $ = (id) => document.getElementById(id);
+
+      let bridgeBase = (() => {
+        const p = new URLSearchParams(location.search).get('bridge');
+        if (p) return p.replace(/\/+$/, '');
+        if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|::1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.local$/i.test(location.hostname)) return location.origin;
+        return 'http://127.0.0.1:8787';
+      })();
+
+      function preset(id) {
+        if (id === 'Haute42COSMOX') return { limit: 500, mode: 'peak', mcu: 'rp2040', wifi: false, ble: false, oled: true, pcf: false, buzzer: false, usbHost: 'dongle', usbCustom: 0, extraMa: 10, ledCount: 16, ledType: 'ws2812b', colorFactor: 1.0, brightness: 96, reserve: 10 };
+        if (id === 'Pico') return { limit: 500, mode: 'peak', mcu: 'rp2040', wifi: false, ble: false, oled: false, pcf: false, buzzer: false, usbHost: 'none', usbCustom: 0, extraMa: 0, ledCount: 12, ledType: 'ws2812b', colorFactor: 1.0, brightness: 128, reserve: 10 };
+        if (id === 'Pico2W') return { limit: 500, mode: 'peak', mcu: 'rp2350', wifi: true, ble: true, oled: true, pcf: false, buzzer: false, usbHost: 'none', usbCustom: 0, extraMa: 0, ledCount: 16, ledType: 'ws2812b', colorFactor: 1.0, brightness: 48, reserve: 10 };
+        return { limit: 500, mode: 'peak', mcu: 'rp2040', wifi: false, ble: false, oled: true, pcf: false, buzzer: false, usbHost: 'dongle', usbCustom: 0, extraMa: 0, ledCount: 14, ledType: 'ws2812b', colorFactor: 1.0, brightness: 112, reserve: 10 };
+      }
+
+      let state = (() => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return { ...preset('FlatboxRev4'), ...JSON.parse(raw) };
+        } catch {}
+        return preset('FlatboxRev4');
+      })();
+
+      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function calc(overrideBright = null, overrideFactor = null, overrideLimit = null) {
+        const limit = overrideLimit ?? state.limit;
+        const bright = overrideBright ?? state.brightness;
+        const factor = overrideFactor ?? state.colorFactor;
+        const ledSpec = LED_TYPES[state.ledType] || LED_TYPES.ws2812b;
+
+        const [mcuT, mcuP] = MCU[state.mcu] || MCU.rp2040;
+        const radioT = (state.wifi ? 45 : 0) + (state.ble ? 15 : 0);
+        // WLAN und BLE senden nicht gleichzeitig vollen TX-Peak
+        const radioP = state.wifi && state.ble ? 200 : (state.wifi ? 180 : (state.ble ? 40 : 0));
+        const [uhT, uhP] = state.usbHost === 'custom'
+          ? [state.usbCustom, state.usbCustom]
+          : (USB_HOST[state.usbHost] || [0, 0]);
+        const perT = (state.oled ? 15 : 0) + (state.pcf ? 5 : 0) + uhT + state.extraMa;
+        const perP = (state.oled ? 25 : 0) + (state.pcf ? 10 : 0) + (state.buzzer ? 20 : 0) + uhP + state.extraMa;
+
+        const ledIdle = state.ledCount * ledSpec.idleMa;
+        const ledActive = state.ledCount * Math.max(0, ledSpec.maxMa - ledSpec.idleMa) * (bright / 255) * factor;
+        const ledTotal = ledIdle + ledActive;
+
+        const reserve = limit * (state.reserve / 100);
+        const typ = mcuT + radioT + perT + ledTotal + reserve;
+        const peak = mcuP + radioP + perP + ledTotal + reserve;
+
+        const maxBrightFor = (baseFixed) => {
+          if (state.ledCount <= 0 || factor <= 0) return 255;
+          const avail = limit - reserve - baseFixed - ledIdle;
+          if (avail <= 0) return 0;
+          const fullActive = state.ledCount * Math.max(0.1, ledSpec.maxMa - ledSpec.idleMa) * factor;
+          return Math.max(0, Math.min(255, Math.floor((avail / fullActive) * 255)));
+        };
+
+        return {
+          limit, reserve,
+          mcuT, mcuP, radioT, radioP, perT, perP,
+          ledIdle, ledActive, ledTotal,
+          typ, peak,
+          safeTyp: maxBrightFor(mcuT + radioT + perT),
+          safePeak: maxBrightFor(mcuP + radioP + perP)
+        };
+      }
+
+      function render() {
+        $('portLimit').value = String(state.limit);
+        $('viewMode').value = state.mode;
+        $('mcuType').value = state.mcu;
+        $('chkWifi').checked = state.wifi;
+        $('chkBle').checked = state.ble;
+        $('chkOled').checked = state.oled;
+        $('chkPcf').checked = state.pcf;
+        $('chkBuzzer').checked = state.buzzer;
+        $('tileCywWifi').classList.toggle('on', state.wifi);
+        $('tileCywBle').classList.toggle('on', state.ble);
+        $('tileOled').classList.toggle('on', state.oled);
+        $('tilePcf').classList.toggle('on', state.pcf);
+        $('tileBuzzer').classList.toggle('on', state.buzzer);
+        $('usbHostPreset').value = state.usbHost;
+        $('usbHostCustom').disabled = state.usbHost !== 'custom';
+        $('usbHostCustom').value = String(state.usbCustom);
+        $('extraMa').value = String(state.extraMa);
+        $('ledCount').value = String(state.ledCount);
+        $('ledType').value = state.ledType;
+        $('colorFactor').value = String(state.colorFactor);
+        $('reservePct').value = String(state.reserve);
+        $('resVal').textContent = String(state.reserve);
+        $('brightSlider').value = String(state.brightness);
+        $('brightNum').value = String(state.brightness);
+        $('brightLbl').textContent = String(state.brightness);
+        $('brightPct').textContent = String(Math.round((state.brightness / 255) * 100));
+
+        const c = calc();
+        const isPeak = state.mode === 'peak';
+        const cur = isPeak ? c.peak : c.typ;
+        const pct = (cur / c.limit) * 100;
+        const safe = isPeak ? c.safePeak : c.safeTyp;
+
+        $('kpiTotal').textContent = `${Math.round(cur)} mA`;
+        $('kpiTotal').style.color = cur > c.limit ? 'var(--err)' : (pct >= 88 ? 'var(--warn)' : 'var(--ok)');
+        $('kpiTotalW').textContent = `${((cur * 5) / 1000).toFixed(2)} W @ 5 V (${pct.toFixed(0)}%)`;
+        $('kpiPair').textContent = `${Math.round(c.typ)} / ${Math.round(c.peak)}`;
+        $('kpiLed').textContent = `${Math.round(c.ledTotal)} mA`;
+        $('kpiLedSub').textContent = `${state.ledCount} LEDs @ ${state.brightness}/255 (Ruhe: ${Math.round(c.ledIdle)} mA)`;
+        $('kpiSafeBright').textContent = String(safe);
+        $('kpiSafeBright').style.color = safe < 32 ? 'var(--warn)' : 'var(--ok)';
+        $('kpiSafeSub').textContent = `Peak: ${c.safePeak} · Typ.: ${c.safeTyp}`;
+
+        const sb = $('statusBadge');
+        if (cur > c.limit) { sb.className = 'badge err'; sb.textContent = `ÜBERLAST (+${Math.round(cur - c.limit)} mA)`; }
+        else if (pct >= 88) { sb.className = 'badge warn'; sb.textContent = `KNAPP (${Math.round(c.limit - cur)} mA frei)`; }
+        else { sb.className = 'badge ok'; sb.textContent = `OK (${Math.round(c.limit - cur)} mA frei)`; }
+
+        const denom = Math.max(c.limit * 1.05, cur);
+        const limitPct = Math.min(100, (c.limit / denom) * 100);
+        $('limitLine').style.left = `${limitPct}%`;
+        $('limitLbl').textContent = `${c.limit} mA`;
+
+        const segs = [
+          { label: 'MCU', val: isPeak ? c.mcuP : c.mcuT, color: 'var(--teal)' },
+          { label: 'WLAN/BLE', val: isPeak ? c.radioP : c.radioT, color: 'var(--cyan)' },
+          { label: 'Peripherie/Host', val: isPeak ? c.perP : c.perT, color: 'var(--purple)' },
+          { label: 'LED Ruhe', val: c.ledIdle, color: 'var(--warn)' },
+          { label: 'LED Aktiv', val: c.ledActive, color: 'var(--pink)' },
+          { label: 'Reserve', val: c.reserve, color: 'var(--text-dim)' }
+        ];
+        const bt = $('barTrack'); bt.textContent = '';
+        const bl = $('barLegend'); bl.textContent = '';
+        for (const s of segs) {
+          if (s.val <= 0) continue;
+          const d = document.createElement('div');
+          d.className = 'bar-seg';
+          d.style.width = `${(s.val / denom) * 100}%`;
+          d.style.background = s.color;
+          d.title = `${s.label}: ${Math.round(s.val)} mA`;
+          bt.appendChild(d);
+          const sp = document.createElement('span');
+          const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = s.color;
+          sp.append(sw, document.createTextNode(`${s.label}: ${Math.round(s.val)} mA`));
+          bl.appendChild(sp);
+        }
+
+        const ah = $('adviceHost'); ah.textContent = '';
+        const ban = document.createElement('div');
+        if (cur > c.limit) {
+          ban.className = 'banner err';
+          const tx = document.createElement('span');
+          tx.textContent = safe > 0
+            ? `Limit um ${Math.round(cur - c.limit)} mA überschritten! Empfohlen: brightnessMaximum auf max. ${safe} senken (oder USB-Port mit mehr Strom nutzen).`
+            : `Selbst ohne LEDs wird das ${c.limit}-mA-Limit überschritten (Basis + Reserve > ${c.limit} mA). Nutze einen 900/1000-mA-Port oder reduziere USB-Host/WLAN.`;
+          ban.appendChild(tx);
+          if (safe < state.brightness) {
+            const b = document.createElement('button'); b.className = 'btn sm';
+            b.textContent = `Auf ${safe} senken`;
+            b.addEventListener('click', () => { state.brightness = safe; save(); render(); });
+            ban.appendChild(b);
+          }
+        } else if (c.peak > c.limit && !isPeak) {
+          ban.className = 'banner warn';
+          ban.textContent = `Typisch OK, aber der Peak (${Math.round(c.peak)} mA) liegt über ${c.limit} mA. Bei vollem Weiß oder WLAN-TX kann es zu kurzen Resets kommen (sicherer Peak-Wert: ${c.safePeak}).`;
+        } else {
+          ban.className = 'banner ok';
+          ban.textContent = `Sicher im ${c.limit}-mA-Budget. Max. sichere Helligkeit im ${isPeak ? 'Peak' : 'typischen'}-Modus: ${safe} / 255.`;
+        }
+        ah.appendChild(ban);
+
+        // Ref table for 500 mA
+        const tb = $('refTableBody'); tb.textContent = '';
+        for (const [lbl, fac] of [['Weiß (100 %)', 1.0], ['Sekundär (67 %)', 0.67], ['Typ. Theme (50 %)', 0.5], ['Primär (34 %)', 0.34]]) {
+          const r = calc(state.brightness, fac, 500);
+          const tr = document.createElement('tr');
+          const c1 = document.createElement('td'); c1.textContent = lbl;
+          const c2 = document.createElement('td'); c2.className = 'mono'; c2.textContent = `${r.safePeak} / 255 (${Math.round((r.safePeak/255)*100)}%)`;
+          const c3 = document.createElement('td'); c3.className = 'mono'; c3.textContent = `${r.safeTyp} / 255 (${Math.round((r.safeTyp/255)*100)}%)`;
+          tr.append(c1, c2, c3);
+          tb.appendChild(tr);
+        }
+
+        $('snippetOut').textContent = [
+          `// USB-Budget: ${c.limit} mA | ${state.ledCount}x ${(LED_TYPES[state.ledType] || LED_TYPES.ws2812b).label}`,
+          `// Geschätzt: ${Math.round(c.typ)} mA typ. / ${Math.round(c.peak)} mA Peak (inkl. ${state.reserve}% Reserve)`,
+          `#define LED_BRIGHTNESS_MAXIMUM ${$('brightNum').value}`,
+          `// Sicherer Peak-Maximalwert: ${c.safePeak}`
+        ].join('\n');
+      }
+
+      async function livePull() {
+        try {
+          const r = await fetch(`${bridgeBase}/api/getLedOptions`, { cache: 'no-store' });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const d = await r.json();
+          if (typeof d.brightnessMaximum === 'number') {
+            state.brightness = Math.max(0, Math.min(255, d.brightnessMaximum));
+            save(); render();
+            toast(`brightnessMaximum = ${state.brightness} vom Board geladen`);
+          } else toast('Kein brightnessMaximum in getLedOptions gefunden');
+        } catch (err) { toast(`Fehler: ${err.message}`); }
+      }
+
+      async function livePush() {
+        const btn = $('btnLivePush'); btn.disabled = true;
+        try {
+          const r1 = await fetch(`${bridgeBase}/api/getLedOptions`, { cache: 'no-store' });
+          if (!r1.ok) throw new Error(`GET HTTP ${r1.status}`);
+          const cur = await r1.json();
+          await new Promise(res => setTimeout(res, 60));
+          cur.brightnessMaximum = state.brightness;
+          const r2 = await fetch(`${bridgeBase}/api/setLedOptions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(cur)
+          });
+          if (!r2.ok) throw new Error(`POST HTTP ${r2.status}`);
+          toast(`brightnessMaximum = ${state.brightness} gespeichert (Pins unverändert)`);
+        } catch (err) { toast(`Senden fehlgeschlagen: ${err.message}`); }
+        finally { btn.disabled = false; }
+      }
+
+      document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+        state = preset(b.dataset.preset); save(); render(); toast(`Preset "${b.textContent}" geladen`);
+      }));
+      document.querySelectorAll('[data-bright]').forEach(b => b.addEventListener('click', () => {
+        state.brightness = Number(b.dataset.bright); save(); render();
+      }));
+      $('btnApplySafe').addEventListener('click', () => {
+        const c = calc();
+        state.brightness = state.mode === 'peak' ? c.safePeak : c.safeTyp;
+        save(); render(); toast(`Helligkeit auf ${state.brightness} gesetzt`);
+      });
+      $('portLimit').addEventListener('change', e => { state.limit = Number(e.target.value); save(); render(); });
+      $('viewMode').addEventListener('change', e => { state.mode = e.target.value; save(); render(); });
+      $('mcuType').addEventListener('change', e => { state.mcu = e.target.value; save(); render(); });
+      $('chkWifi').addEventListener('change', e => { state.wifi = e.target.checked; save(); render(); });
+      $('chkBle').addEventListener('change', e => { state.ble = e.target.checked; save(); render(); });
+      $('chkOled').addEventListener('change', e => { state.oled = e.target.checked; save(); render(); });
+      $('chkPcf').addEventListener('change', e => { state.pcf = e.target.checked; save(); render(); });
+      $('chkBuzzer').addEventListener('change', e => { state.buzzer = e.target.checked; save(); render(); });
+      $('usbHostPreset').addEventListener('change', e => { state.usbHost = e.target.value; save(); render(); });
+      $('usbHostCustom').addEventListener('input', e => { state.usbCustom = Math.max(0, Number(e.target.value) || 0); save(); render(); });
+      $('extraMa').addEventListener('input', e => { state.extraMa = Math.max(0, Number(e.target.value) || 0); save(); render(); });
+      $('ledCount').addEventListener('input', e => { state.ledCount = Math.max(0, Math.min(128, Number(e.target.value) || 0)); save(); render(); });
+      $('ledType').addEventListener('change', e => { state.ledType = e.target.value; save(); render(); });
+      $('colorFactor').addEventListener('change', e => { state.colorFactor = Number(e.target.value); save(); render(); });
+      $('reservePct').addEventListener('input', e => { state.reserve = Number(e.target.value); save(); render(); });
+      $('brightSlider').addEventListener('input', e => { state.brightness = Number(e.target.value); save(); render(); });
+      $('brightNum').addEventListener('input', e => { state.brightness = Math.max(0, Math.min(255, Number(e.target.value) || 0)); save(); render(); });
+      $('btnLivePull').addEventListener('click', livePull);
+      $('btnLivePush').addEventListener('click', livePush);
+      $('btnCopySnippet').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('snippetOut').textContent); toast('Snippet kopiert'); } catch {}
+      });
+      $('btnTheme').addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+      window.addEventListener('message', (ev) => {
+        const m = ev.data;
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'gp2040:bridge-config' && m.baseUrl) bridgeBase = String(m.baseUrl).replace(/\/+$/, '');
+        if (m.type === 'gp2040:theme-change' && m.theme) document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+        if (m.type === 'gp2040:board-change' && m.board?.id) {
+          const is2350 = m.board.id === 'Pico2W';
+          state.mcu = is2350 ? 'rp2350' : 'rp2040';
+          save(); render();
+        }
+      });
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('in-iframe');
+      render();
+    })();
+  </script>
+</body>
+</html>

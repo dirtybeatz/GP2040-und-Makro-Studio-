@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE .uf2-Inspektor</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --pink: #f472b6;
+      --pink-soft: rgba(244, 114, 182, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --pink: #db2777;
+      --pink-soft: rgba(219, 39, 119, 0.12);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .topbar-brand span { color: var(--accent); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 31px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .btn.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.45); color: var(--ok); }
+    .btn.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.45); color: var(--warn); }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .input, .select {
+      height: 31px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .input.sm, .select.sm { height: 26px; padding: 0 7px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; border: 1px solid;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    pre.code-out {
+      margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11.8px;
+      line-height: 1.5; max-height: 400px; overflow: auto; white-space: pre;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 18px 14px; text-align: center; font-size: 12.5px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg); transition: border-color 0.12s, background 0.12s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--bg-elev-2); font-size: 11.5px; color: var(--text-muted); position: sticky; top: 0; z-index: 2; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    .kv { display: grid; grid-template-columns: 180px 1fr; gap: 5px 12px; font-size: 12.5px; }
+    .kv-k { color: var(--text-muted); }
+    .kv-v { font-family: var(--font-mono); word-break: break-all; }
+    .mono { font-family: var(--font-mono); }
+    .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin: 12px 0 6px; }
+    .sec-title:first-child { margin-top: 0; }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .mem-bar {
+      position: relative; height: 22px; background: var(--bg);
+      border: 1px solid var(--border-strong); border-radius: 5px; overflow: hidden; margin: 8px 0;
+    }
+    .mem-seg { position: absolute; top: 0; bottom: 0; background: var(--accent); }
+    .str-list {
+      max-height: 280px; overflow: auto; background: var(--bg);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 8px; font-family: var(--font-mono); font-size: 11.5px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .str-hit { color: var(--teal); }
+    pre.hex-out {
+      margin: 0; padding: 10px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11.2px;
+      line-height: 1.4; max-height: 290px; overflow: auto; white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>.uf2-Inspektor</span></div>
+    <div class="row">
+      <select class="select sm" id="bridgeUf2Sel" style="min-width:210px;" title="Lokale .uf2 aus downloads/ oder tools/">
+        <option value="">Lokal aus downloads/ laden…</option>
+      </select>
+      <button class="btn sm" id="btnRefreshList">↻</button>
+      <button class="btn sm" id="btnCopyReport" disabled>Bericht kopieren</button>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+    <div class="row">
+      <span class="badge" id="validBadge">Keine Datei</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="dropzone" id="dropzone">
+        <strong>.uf2-Firmware hier ablegen oder klicken</strong> (100 % lokal im Browser, kein Upload)
+        <input type="file" id="fileInput" accept=".uf2" hidden>
+      </div>
+      <div id="compatHost" style="margin-top:10px;"></div>
+    </section>
+
+    <div id="resultWrap" style="display:none;flex-direction:column;gap:14px;">
+      <div class="grid-4">
+        <div class="kpi"><div class="kpi-label">Architektur / Family</div><div class="kpi-val" id="kpiArch" style="font-size:15px;">—</div><div class="kpi-sub" id="kpiFamId">—</div></div>
+        <div class="kpi"><div class="kpi-label">UF2-Blöcke</div><div class="kpi-val" id="kpiBlocks">0</div><div class="kpi-sub" id="kpiFileSize">0 KB Datei</div></div>
+        <div class="kpi"><div class="kpi-label">Flash-Payload</div><div class="kpi-val" id="kpiPayload">0 KB</div><div class="kpi-sub" id="kpiAddrRange">—</div></div>
+        <div class="kpi"><div class="kpi-label">Integrität</div><div class="kpi-val" id="kpiErrors">0</div><div class="kpi-sub">Header-/Magic-Fehler</div></div>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <h3>Metadaten &amp; Prüfsumme</h3>
+          <div class="kv" id="metaKv"></div>
+          <div class="sec-title" style="margin-top:14px;">Adressbereiche (Memory-Map)</div>
+          <div class="mem-bar" id="memBar"></div>
+          <div class="table-wrap" style="max-height:160px;">
+            <table class="tbl">
+              <thead><tr><th>Start</th><th>Ende</th><th>Größe</th><th>Blöcke</th></tr></thead>
+              <tbody id="rangeBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>
+            <span>Erkannte Strings &amp; Firmware-Info</span>
+            <input class="input sm" id="strFilter" placeholder="Filtern…" style="width:150px;">
+          </h3>
+          <p class="sub" style="margin-bottom:6px;">Zeigt automatisch gefundene Versions-, Board- und SDK-Strings aus der Binary-Payload.</p>
+          <div class="str-list" id="strList"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h3>
+          <span>Block- &amp; Hex-Inspektor</span>
+          <div class="row">
+            <label class="row" style="font-size:12px;">Block:
+              <input class="input sm mono" id="blockIdx" type="number" min="0" value="0" style="width:84px;">
+            </label>
+            <span class="badge" id="blockMetaBadge">—</span>
+          </div>
+        </h3>
+        <pre class="hex-out" id="hexOut"></pre>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const MAGIC0 = 0x0A324655;
+      const MAGIC1 = 0x9E5D5157;
+      const MAGIC_END = 0x0AB16F30;
+
+      const FAMILIES = {
+        0xE48BFF56: { name: 'RP2040', arch: 'RP2040', desc: 'Raspberry Pi RP2040 (Pico / Flatbox / Haute42)' },
+        0xE48BFF57: { name: 'RP2xxx Absolute', arch: 'UNIVERSAL', desc: 'Absolute (z. B. flash_nuke / universal)' },
+        0xE48BFF58: { name: 'RP2350 Data', arch: 'RP2350', desc: 'Raspberry Pi RP2350 Data' },
+        0xE48BFF59: { name: 'RP2350 ARM-S', arch: 'RP2350', desc: 'Raspberry Pi RP2350 ARM Secure (Pico 2 / 2 W)' },
+        0xE48BFF5A: { name: 'RP2350 RISC-V', arch: 'RP2350', desc: 'Raspberry Pi RP2350 RISC-V' },
+        0xE48BFF5B: { name: 'RP2350 ARM-NS', arch: 'RP2350', desc: 'Raspberry Pi RP2350 ARM Non-Secure' },
+        0x68ED2B88: { name: 'SAMD21', arch: 'OTHER', desc: 'Microchip SAMD21' },
+        0x55114460: { name: 'SAMD51', arch: 'OTHER', desc: 'Microchip SAMD51' },
+        0xBFDD4EEE: { name: 'ESP32-S2', arch: 'OTHER', desc: 'Espressif ESP32-S2' },
+        0xC47E5767: { name: 'ESP32-S3', arch: 'OTHER', desc: 'Espressif ESP32-S3' },
+        0x57755A57: { name: 'STM32F4', arch: 'OTHER', desc: 'STMicroelectronics STM32F4' }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      let bridgeBase = (() => {
+        const p = new URLSearchParams(location.search).get('bridge');
+        if (p) return p.replace(/\/+$/, '');
+        if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|::1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.local$/i.test(location.hostname)) return location.origin;
+        return 'http://127.0.0.1:8787';
+      })();
+      let hubBoardId = '';
+      let currentBuf = null;
+      let currentInfo = null;
+      let allStrings = [];
+
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+      const hex = (n, w = 8) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(w, '0');
+      const fmtKb = (b) => `${(b / 1024).toFixed(1)} KB`;
+
+      async function sha256Hex(buf) {
+        try {
+          if (!crypto?.subtle) return 'Nicht verfügbar (kein Secure Context)';
+          const digest = await crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+        } catch {
+          return 'Nicht verfügbar';
+        }
+      }
+
+      function extractStrings(payloadBytes) {
+        const relevant = [];
+        const others = [];
+        const seen = new Set();
+        const kw = /gp2040|flatbox|haute42|cosmox|pico|rp2040|rp2350|cyw43|btstack|lwip|flash_nuke|pico-sdk|v0\.\d+\.\d+|board|macro|gcc|202[4-9]|tinyusb|dirtybeatz/i;
+        let cur = '';
+        const flush = () => {
+          if (cur.length >= 6 && !seen.has(cur)) {
+            seen.add(cur);
+            if (kw.test(cur)) relevant.push({ text: cur, hi: true });
+            else if (others.length < 400 && cur.length <= 96 && /[a-zA-Z]{3,}/.test(cur)) others.push({ text: cur, hi: false });
+          }
+          cur = '';
+        };
+        for (let i = 0; i < payloadBytes.length; i++) {
+          const c = payloadBytes[i];
+          if (c >= 32 && c <= 126) cur += String.fromCharCode(c);
+          else flush();
+        }
+        flush();
+        return [...relevant.slice(0, 250), ...others];
+      }
+
+      function renderStrings() {
+        const q = ($('strFilter').value || '').trim().toLowerCase();
+        const host = $('strList'); host.textContent = '';
+        const list = allStrings.filter(s => !q || s.text.toLowerCase().includes(q)).slice(0, 300);
+        if (!list.length) { host.textContent = 'Keine passenden Strings.'; return; }
+        for (const s of list) {
+          const d = document.createElement('div');
+          if (s.hi) d.className = 'str-hit';
+          d.textContent = s.text;
+          host.appendChild(d);
+        }
+      }
+
+      function renderBlock(idx) {
+        if (!currentBuf) return;
+        const max = Math.floor(currentBuf.byteLength / 512) - 1;
+        idx = Math.max(0, Math.min(max, Number(idx) || 0));
+        $('blockIdx').value = String(idx);
+        const off = idx * 512;
+        const dv = new DataView(currentBuf, off, 512);
+        const m0 = dv.getUint32(0, true);
+        const m1 = dv.getUint32(4, true);
+        const flags = dv.getUint32(8, true);
+        const addr = dv.getUint32(12, true);
+        const plen = dv.getUint32(16, true);
+        const bno = dv.getUint32(20, true);
+        const nblk = dv.getUint32(24, true);
+        const fam = dv.getUint32(28, true);
+        const mend = dv.getUint32(508, true);
+        const ok = m0 === MAGIC0 && m1 === MAGIC1 && mend === MAGIC_END;
+
+        $('blockMetaBadge').textContent = `Block #${bno}/${nblk} · ${hex(addr)} · ${plen} B`;
+        $('blockMetaBadge').className = `badge ${ok ? 'ok' : 'err'}`;
+
+        const lines = [
+          `Header: magic0=${hex(m0)} magic1=${hex(m1)} end=${hex(mend)} (${ok ? 'OK' : 'FEHLER'})`,
+          `        flags=${hex(flags)} targetAddr=${hex(addr)} payloadSize=${plen} blockNo=${bno} numBlocks=${nblk} family/size=${hex(fam)}`,
+          ``
+        ];
+        const bytes = new Uint8Array(currentBuf, off + 32, Math.min(476, Math.max(256, plen)));
+        for (let i = 0; i < bytes.length; i += 16) {
+          const slice = bytes.slice(i, i + 16);
+          const hexPart = Array.from(slice, b => b.toString(16).padStart(2, '0')).join(' ').padEnd(47, ' ');
+          const ascPart = Array.from(slice, b => (b >= 32 && b <= 126) ? String.fromCharCode(b) : '.').join('');
+          lines.push(`${hex(addr + i)}  ${hexPart}  |${ascPart}|`);
+        }
+        $('hexOut').textContent = lines.join('\n');
+      }
+
+      function renderCompat() {
+        const ch = $('compatHost'); ch.textContent = '';
+        if (!currentInfo) return;
+        const archs = currentInfo.archs;
+        const isNuke = /flash_nuke/i.test(currentInfo.fileName);
+        if (currentInfo.errors.length) {
+          const b = document.createElement('div'); b.className = 'banner err';
+          b.textContent = `Ungültige UF2-Datei: ${currentInfo.errors.slice(0, 3).join(' | ')}`;
+          ch.appendChild(b);
+          return;
+        }
+        if (isNuke) {
+          const b = document.createElement('div'); b.className = 'banner warn';
+          b.textContent = 'Hinweis: Dies ist eine flash_nuke.uf2 — sie löscht den kompletten Flash-Speicher (inkl. Einstellungen & EEPROM)!';
+          ch.appendChild(b);
+          return;
+        }
+        if (hubBoardId) {
+          const expect = hubBoardId === 'Pico2W' ? 'RP2350' : (['FlatboxRev4', 'Haute42COSMOX', 'Pico'].includes(hubBoardId) ? 'RP2040' : '');
+          if (expect) {
+            const match = archs.includes(expect) || archs.includes('UNIVERSAL');
+            const b = document.createElement('div');
+            b.className = `banner ${match ? 'ok' : 'err'}`;
+            b.textContent = match
+              ? `Kompatibel mit gewähltem Hub-Board "${hubBoardId}" (${expect}).`
+              : `WARNUNG: Diese Firmware ist für ${archs.join('/') || 'Unbekannt'}, aber im Hub ist "${hubBoardId}" (${expect}) gewählt!`;
+            ch.appendChild(b);
+          }
+        }
+      }
+
+      async function inspectBuffer(fileName, buf) {
+        currentBuf = buf;
+        const size = buf.byteLength;
+        const errors = [];
+        if (size < 512) errors.push(`Datei zu klein (${size} Bytes, min. 512 B).`);
+        if (size % 512 !== 0) errors.push(`Dateigröße (${size} B) ist kein Vielfaches von 512 Bytes.`);
+
+        const totalSlots = Math.floor(size / 512);
+        const dv = new DataView(buf);
+        const famCounts = new Map();
+        const blocks = [];
+        let payloadTotal = 0;
+        let expectedTotal = null;
+        let flagsUnion = 0;
+
+        for (let i = 0; i < totalSlots; i++) {
+          const off = i * 512;
+          const m0 = dv.getUint32(off, true);
+          const m1 = dv.getUint32(off + 4, true);
+          const flags = dv.getUint32(off + 8, true);
+          const addr = dv.getUint32(off + 12, true);
+          const plen = dv.getUint32(off + 16, true);
+          const bno = dv.getUint32(off + 20, true);
+          const nblk = dv.getUint32(off + 24, true);
+          const fam = dv.getUint32(off + 28, true);
+          const mend = dv.getUint32(off + 508, true);
+
+          if (m0 !== MAGIC0 || m1 !== MAGIC1 || mend !== MAGIC_END) {
+            if (errors.length < 10) errors.push(`Block ${i}: Ungültige Magic-Bytes.`);
+            continue;
+          }
+          if (expectedTotal === null) expectedTotal = nblk;
+          else if (nblk !== expectedTotal && errors.length < 10) errors.push(`Block ${i}: numBlocks=${nblk} weicht ab (erwartet ${expectedTotal}).`);
+          if (bno !== i && errors.length < 10) errors.push(`Block ${i}: blockNo=${bno} nicht fortlaufend.`);
+          if (plen > 476 && errors.length < 10) errors.push(`Block ${i}: payloadSize=${plen} > 476.`);
+
+          flagsUnion |= flags;
+          if (flags & 0x2000) famCounts.set(fam, (famCounts.get(fam) || 0) + 1);
+          const safeLen = Math.min(476, plen);
+          payloadTotal += safeLen;
+          blocks.push({ addr, len: safeLen, off: off + 32 });
+        }
+        if (expectedTotal !== null && expectedTotal !== totalSlots) {
+          errors.push(`Header meldet ${expectedTotal} Blöcke, Datei enthält ${totalSlots}.`);
+        }
+
+        // Merge contiguous address ranges
+        const sorted = [...blocks].sort((a, b) => a.addr - b.addr);
+        const ranges = [];
+        for (const bl of sorted) {
+          const last = ranges[ranges.length - 1];
+          if (last && last.end === bl.addr) { last.end += bl.len; last.count++; }
+          else ranges.push({ start: bl.addr, end: bl.addr + bl.len, count: 1 });
+        }
+
+        // Concat payload for string extraction
+        const flat = new Uint8Array(payloadTotal);
+        let pos = 0;
+        for (const bl of blocks) {
+          flat.set(new Uint8Array(buf, bl.off, bl.len), pos);
+          pos += bl.len;
+        }
+        allStrings = extractStrings(flat);
+        const hash = await sha256Hex(buf);
+
+        const famList = Array.from(famCounts.keys());
+        const famInfos = famList.map(id => ({ id, ...(FAMILIES[id] || { name: hex(id), arch: 'OTHER', desc: 'Unbekannte Family-ID' }) }));
+        const archs = Array.from(new Set(famInfos.map(f => f.arch)));
+
+        const flagNames = [];
+        if (flagsUnion & 0x0001) flagNames.push('NOFLASH');
+        if (flagsUnion & 0x1000) flagNames.push('FILE_CONTAINER');
+        if (flagsUnion & 0x2000) flagNames.push('FAMILY_ID');
+        if (flagsUnion & 0x4000) flagNames.push('MD5');
+        if (flagsUnion & 0x8000) flagNames.push('EXT_TAGS');
+
+        currentInfo = { fileName, size, totalSlots, payloadTotal, ranges, famInfos, archs, errors, hash, flagNames };
+
+        $('resultWrap').style.display = 'flex';
+        $('btnCopyReport').disabled = false;
+        $('validBadge').textContent = errors.length ? `${errors.length} Fehler` : 'Gültige UF2';
+        $('validBadge').className = `badge ${errors.length ? 'err' : 'ok'}`;
+
+        $('kpiArch').textContent = famInfos.length ? famInfos.map(f => f.name).join(' + ') : 'Ohne Family-ID';
+        $('kpiFamId').textContent = famInfos.length ? famInfos.map(f => hex(f.id)).join(', ') : '—';
+        $('kpiBlocks').textContent = String(totalSlots);
+        $('kpiFileSize').textContent = `${fmtKb(size)} (${size.toLocaleString('de-DE')} B)`;
+        $('kpiPayload').textContent = fmtKb(payloadTotal);
+        $('kpiAddrRange').textContent = ranges.length ? `${hex(ranges[0].start)} – ${hex(ranges[ranges.length - 1].end)}` : '—';
+        $('kpiErrors').textContent = String(errors.length);
+        $('kpiErrors').style.color = errors.length ? 'var(--err)' : 'var(--ok)';
+
+        const kv = $('metaKv'); kv.textContent = '';
+        const add = (k, v) => {
+          const dk = document.createElement('div'); dk.className = 'kv-k'; dk.textContent = k;
+          const dv = document.createElement('div'); dv.className = 'kv-v'; dv.textContent = v;
+          kv.append(dk, dv);
+        };
+        add('Dateiname', fileName);
+        add('Dateigröße', `${fmtKb(size)} (${size.toLocaleString('de-DE')} Bytes)`);
+        add('Family-IDs', famInfos.length ? famInfos.map(f => `${hex(f.id)} (${f.desc})`).join('; ') : 'Keine');
+        add('Flags', flagNames.length ? `${hex(flagsUnion, 4)} (${flagNames.join(', ')})` : hex(flagsUnion, 4));
+        add('Adressbereiche', String(ranges.length));
+        add('SHA-256', hash);
+
+        const rb = $('rangeBody'); rb.textContent = '';
+        const mb = $('memBar'); mb.textContent = '';
+        if (ranges.length) {
+          const minA = ranges[0].start;
+          const span = Math.max(1, ranges[ranges.length - 1].end - minA);
+          for (const r of ranges) {
+            const tr = document.createElement('tr');
+            [hex(r.start), hex(r.end), fmtKb(r.end - r.start), String(r.count)].forEach(t => {
+              const td = document.createElement('td'); td.className = 'mono'; td.textContent = t; tr.appendChild(td);
+            });
+            rb.appendChild(tr);
+            const seg = document.createElement('div');
+            seg.className = 'mem-seg';
+            seg.style.left = `${((r.start - minA) / span) * 100}%`;
+            seg.style.width = `${Math.max(1, ((r.end - r.start) / span) * 100)}%`;
+            seg.title = `${hex(r.start)} – ${hex(r.end)} (${fmtKb(r.end - r.start)})`;
+            mb.appendChild(seg);
+          }
+        }
+
+        $('blockIdx').max = String(Math.max(0, totalSlots - 1));
+        renderBlock(0);
+        renderStrings();
+        renderCompat();
+        toast(`"${fileName}" analysiert (${totalSlots} Blöcke)`);
+      }
+
+      async function refreshBridgeUf2List() {
+        const sel = $('bridgeUf2Sel');
+        try {
+          const r = await fetch(`${bridgeBase}/bridge/tools`, { cache: 'no-store' });
+          if (!r.ok) return;
+          const d = await r.json();
+          sel.textContent = '';
+          const def = document.createElement('option'); def.value = '';
+          const list = d.uf2_files || [];
+          if (d.prereqs?.flash_nuke) list.push({ path: d.prereqs.flash_nuke, name: 'flash_nuke.uf2', size_kb: '?' });
+          def.textContent = list.length ? `Lokal über Bridge laden (${list.length})…` : 'Keine .uf2 in downloads/ gefunden';
+          sel.appendChild(def);
+          for (const u of list) {
+            const o = document.createElement('option');
+            o.value = u.path; o.textContent = `${u.path} (${u.size_kb} KB)`;
+            sel.appendChild(o);
+          }
+        } catch {}
+      }
+
+      const dz = $('dropzone');
+      dz.addEventListener('click', () => $('fileInput').click());
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+      dz.addEventListener('drop', async e => {
+        e.preventDefault(); dz.classList.remove('over');
+        const f = e.dataTransfer?.files?.[0];
+        if (f) inspectBuffer(f.name, await f.arrayBuffer());
+      });
+      $('fileInput').addEventListener('change', async e => {
+        const f = e.target.files?.[0];
+        if (f) inspectBuffer(f.name, await f.arrayBuffer());
+      });
+      $('bridgeUf2Sel').addEventListener('change', async e => {
+        const rel = e.target.value; if (!rel) return;
+        try {
+          const r = await fetch(`${bridgeBase}/${rel}`, { cache: 'no-store' });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          inspectBuffer(rel.split('/').pop(), await r.arrayBuffer());
+        } catch (err) { toast(`Laden fehlgeschlagen: ${err.message}`); }
+      });
+      $('btnRefreshList').addEventListener('click', refreshBridgeUf2List);
+      $('blockIdx').addEventListener('input', e => renderBlock(e.target.value));
+      $('strFilter').addEventListener('input', renderStrings);
+      $('btnCopyReport').addEventListener('click', async () => {
+        if (!currentInfo) return;
+        try { await navigator.clipboard.writeText(JSON.stringify(currentInfo, null, 2)); toast('Bericht als JSON kopiert'); } catch {}
+      });
+      $('btnTheme').addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+      window.addEventListener('message', ev => {
+        const m = ev.data;
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'gp2040:bridge-config' && m.baseUrl) { bridgeBase = String(m.baseUrl).replace(/\/+$/, ''); refreshBridgeUf2List(); }
+        if (m.type === 'gp2040:theme-change' && m.theme) document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+        if (m.type === 'gp2040:board-change' && m.board?.id) { hubBoardId = m.board.id; renderCompat(); }
+      });
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('in-iframe');
+      refreshBridgeUf2List();
+    })();
+  </script>
+</body>
+</html>

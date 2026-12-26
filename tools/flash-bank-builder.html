@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE 3-Bank Flash-ROM Builder</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .topbar-brand span { color: var(--accent); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 31px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .btn.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.45); color: var(--ok); }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .input, .select {
+      height: 31px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .input.sm, .select.sm { height: 26px; padding: 0 7px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; border: 1px solid;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    pre.code-out {
+      margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11.8px;
+      line-height: 1.5; max-height: 440px; overflow: auto; white-space: pre;
+    }
+    textarea.code-in {
+      width: 100%; min-height: 180px; padding: 10px; background: var(--bg);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-size: 11.8px; line-height: 1.45; resize: vertical;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg); transition: border-color 0.12s, background 0.12s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--bg-elev-2); font-size: 11.5px; color: var(--text-muted); position: sticky; top: 0; z-index: 2; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--font-mono); }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .bank-card { display: flex; flex-direction: column; gap: 10px; }
+    .slot-mini { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow: auto; }
+    .slot-mini-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 7px; border-radius: 5px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    .slot-mini-row.empty { opacity: 0.55; border-style: dashed; }
+    .slot-mini-row.warn { border-color: var(--warn); background: var(--warn-soft); }
+    .slot-mini-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>Flash-ROM Bank Builder</span></div>
+    <div class="row">
+      <label class="field" style="flex-direction:row;align-items:center;gap:6px;">
+        <span>Bänke:</span>
+        <select class="select sm" id="bankCount">
+          <option value="1">1</option><option value="2">2</option>
+          <option value="3" selected>3 (Standard)</option>
+          <option value="4">4</option><option value="6">6</option>
+        </select>
+      </label>
+      <label class="field" style="flex-direction:row;align-items:center;gap:6px;">
+        <span>Slots/Bank:</span>
+        <select class="select sm" id="slotsPerBank">
+          <option value="6">6</option><option value="8" selected>8</option>
+          <option value="10">10</option><option value="16">16</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="chkGenP2"> Gespiegelte P2-Arrays erzeugen</label>
+      <label class="chk"><input type="checkbox" id="chkRound60"> Auf 60 FPS (16666 µs) runden</label>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+    <div class="row">
+      <span class="badge ok">0 B EEPROM</span>
+      <span class="badge accent" id="flashSizeBadge">0 KB Flash</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="warnHost"></div>
+    <div class="grid-3" id="banksGrid"></div>
+
+    <section class="card">
+      <h2>
+        <span>Generierter C/C++-Header (<code>flash_macros.h</code>)</span>
+        <div class="row">
+          <select class="select sm" id="fmtSelect">
+            <option value="gp2040">GP2040-CE Struct (FlashMacro / FlashMacroInput)</option>
+            <option value="flat">Kompakt (constexpr uint32_t Arrays)</option>
+          </select>
+          <button class="btn sm" id="btnCopy">Kopieren</button>
+          <button class="btn sm primary" id="btnDownload">↓ flash_macros.h</button>
+        </div>
+      </h2>
+      <pre class="code-out" id="codeOut"></pre>
+    </section>
+  </main>
+
+  <input type="file" id="bankFile" accept=".json" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'gp2040_flash_banks_v1';
+      const MACRO_STUDIO_KEY = 'gp2040_ce_offline_suite_v2';
+      const MAX_LINES = 30;
+      const FRAME_US = 16666;
+      const LEFT = 262144, RIGHT = 524288;
+      const $ = (id) => document.getElementById(id);
+
+      let bridgeBase = (() => {
+        const p = new URLSearchParams(location.search).get('bridge');
+        if (p) return p.replace(/\/+$/, '');
+        if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|::1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.local$/i.test(location.hostname)) return location.origin;
+        return 'http://127.0.0.1:8787';
+      })();
+
+      function defaultBank(i) {
+        const names = ['Scorpion', 'Sub-Zero', 'Liu Kang', 'Bank 4', 'Bank 5', 'Bank 6'];
+        return { name: names[i] || `Bank ${i + 1}`, macros: [] };
+      }
+
+      let state = (() => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && Array.isArray(p.banks)) return p;
+          }
+        } catch {}
+        return { bankCount: 3, slotsPerBank: 8, genP2: false, round60: true, fmt: 'gp2040', banks: [defaultBank(0), defaultBank(1), defaultBank(2)] };
+      })();
+
+      function ensureBanks() {
+        while (state.banks.length < state.bankCount) state.banks.push(defaultBank(state.banks.length));
+      }
+      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function extractList(parsed) {
+        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed?.macroList)) return parsed.macroList;
+        if (Array.isArray(parsed?.macroOptions?.macroList)) return parsed.macroOptions.macroList;
+        if (Array.isArray(parsed?.getMacroAddonOptions?.macroList)) return parsed.getMacroAddonOptions.macroList;
+        if (Array.isArray(parsed?.macroInputs)) return [parsed];
+        throw new Error('Keine macroList im JSON gefunden.');
+      }
+
+      function mirrorMask(mask) {
+        const hasL = (mask & LEFT) !== 0;
+        const hasR = (mask & RIGHT) !== 0;
+        return hasL !== hasR ? (mask ^ (LEFT | RIGHT)) : mask;
+      }
+
+      function normMacro(m, mirror = false) {
+        const rawIn = Array.isArray(m?.macroInputs) ? m.macroInputs : [];
+        const inputs = rawIn.map(l => {
+          let d = Math.max(0, parseInt(l?.duration, 10) || 0);
+          let w = Math.max(0, parseInt(l?.waitDuration, 10) || 0);
+          if (state.round60) {
+            d = Math.round(d / FRAME_US) * FRAME_US;
+            w = Math.round(w / FRAME_US) * FRAME_US;
+          }
+          let mask = Math.max(0, parseInt(l?.buttonMask, 10) || 0);
+          if (mirror) mask = mirrorMask(mask);
+          return { mask, d, w };
+        });
+        return {
+          enabled: Boolean(m?.enabled),
+          exclusive: m?.exclusive !== undefined ? Boolean(m.exclusive) : true,
+          interruptible: m?.interruptible !== undefined ? Boolean(m.interruptible) : true,
+          showFrames: Boolean(m?.showFrames),
+          macroType: [1, 2, 3].includes(Number(m?.macroType)) ? Number(m.macroType) : 1,
+          useBtn: Boolean(m?.useMacroTriggerButton),
+          trigPin: Number.isInteger(Number(m?.macroTriggerPin)) ? Number(m.macroTriggerPin) : -1,
+          trigBtn: Math.max(0, parseInt(m?.macroTriggerButton, 10) || 0),
+          label: String(m?.macroLabel || '').slice(0, 32),
+          inputs
+        };
+      }
+
+      function cStr(s) { return JSON.stringify(String(s || '')); }
+
+      function generateHeader() {
+        const B = state.bankCount;
+        const S = state.slotsPerBank;
+        const warnings = [];
+        let totalSteps = 0;
+
+        for (let bi = 0; bi < B; bi++) {
+          const bank = state.banks[bi];
+          if (bank.macros.length > S) warnings.push(`Bank ${bi + 1} (${bank.name}): enthält ${bank.macros.length} Slots, Export kürzt auf ${S}.`);
+          for (let si = 0; si < Math.min(S, bank.macros.length); si++) {
+            const rawLen = bank.macros[si]?.macroInputs?.length || 0;
+            if (rawLen > MAX_LINES) warnings.push(`Bank ${bi + 1} Slot ${si + 1}: ${rawLen} Zeilen überschreiten das 30-Zeilen-Limit (werden gekürzt).`);
+            totalSteps += Math.min(MAX_LINES, rawLen);
+          }
+        }
+
+        const mult = state.genP2 ? 2 : 1;
+        const estBytes = (B * S * 48 + B * S * MAX_LINES * 12) * mult;
+        const lines = [];
+        lines.push(`/*`);
+        lines.push(` * GP2040-CE Hardcoded Flash-ROM Macro Banks (0 B EEPROM)`);
+        lines.push(` * Bänke: ${B} | Slots/Bank: ${S} | Max Steps/Slot: ${MAX_LINES} | P2-Mirror: ${state.genP2 ? 'JA' : 'NEIN'}`);
+        lines.push(` * Belegte Steps gesamt (P1): ${totalSteps} | Geschätzter Flash-Bedarf: ~${(estBytes / 1024).toFixed(1)} KB`);
+        lines.push(` */`);
+        lines.push(`#ifndef GP2040_FLASH_MACROS_H_`);
+        lines.push(`#define GP2040_FLASH_MACROS_H_`);
+        lines.push(``);
+        lines.push(`#include <cstdint>`);
+        lines.push(`#include <cstddef>`);
+        lines.push(``);
+        lines.push(`static constexpr size_t FLASH_MACRO_BANK_COUNT = ${B};`);
+        lines.push(`static constexpr size_t FLASH_MACRO_SLOTS_PER_BANK = ${S};`);
+        lines.push(`static constexpr size_t FLASH_MACRO_MAX_INPUTS = ${MAX_LINES};`);
+        lines.push(``);
+        lines.push(`static const char* const FLASH_MACRO_BANK_NAMES[${B}] = { ${state.banks.slice(0, B).map(b => cStr(b.name)).join(', ')} };`);
+        lines.push(``);
+
+        if (state.fmt === 'gp2040') {
+          lines.push(`struct FlashMacroInput {`);
+          lines.push(`    uint32_t buttonMask;`);
+          lines.push(`    uint32_t durationUs;`);
+          lines.push(`    uint32_t waitDurationUs;`);
+          lines.push(`};`);
+          lines.push(``);
+          lines.push(`struct FlashMacroSlot {`);
+          lines.push(`    bool enabled;`);
+          lines.push(`    bool exclusive;`);
+          lines.push(`    bool interruptible;`);
+          lines.push(`    bool showFrames;`);
+          lines.push(`    uint8_t macroType;`);
+          lines.push(`    bool useMacroTriggerButton;`);
+          lines.push(`    int8_t macroTriggerPin;`);
+          lines.push(`    uint32_t macroTriggerButton;`);
+          lines.push(`    const char* label;`);
+          lines.push(`    uint8_t inputCount;`);
+          lines.push(`    FlashMacroInput inputs[FLASH_MACRO_MAX_INPUTS];`);
+          lines.push(`};`);
+          lines.push(``);
+
+          const emitArray = (arrName, mirror) => {
+            lines.push(`static const FlashMacroSlot ${arrName}[FLASH_MACRO_BANK_COUNT][FLASH_MACRO_SLOTS_PER_BANK] = {`);
+            for (let bi = 0; bi < B; bi++) {
+              const bank = state.banks[bi];
+              lines.push(`    { // Bank ${bi + 1}: ${bank.name}`);
+              for (let si = 0; si < S; si++) {
+                const m = normMacro(bank.macros[si], mirror);
+                const ins = m.inputs.slice(0, MAX_LINES);
+                const inStr = ins.length
+                  ? ins.map(x => `{${x.mask}u,${x.d}u,${x.w}u}`).join(',')
+                  : '{0u,0u,0u}';
+                lines.push(`        { ${m.enabled}, ${m.exclusive}, ${m.interruptible}, ${m.showFrames}, ${m.macroType}u, ${m.useBtn}, ${m.trigPin}, ${m.trigBtn}u, ${cStr(m.label)}, ${ins.length}u, { ${inStr} } },`);
+              }
+              lines.push(`    },`);
+            }
+            lines.push(`};`);
+            lines.push(``);
+          };
+          emitArray('FLASH_MACRO_BANKS_P1', false);
+          if (state.genP2) emitArray('FLASH_MACRO_BANKS_P2', true);
+        } else {
+          const emitFlat = (suffix, mirror) => {
+            lines.push(`// Format pro Step: { buttonMask, durationUs, waitDurationUs }`);
+            lines.push(`static constexpr uint32_t FLASH_MACRO_STEPS_${suffix}[${B}][${S}][${MAX_LINES}][3] = {`);
+            for (let bi = 0; bi < B; bi++) {
+              lines.push(`    { // Bank ${bi + 1}: ${state.banks[bi].name}`);
+              for (let si = 0; si < S; si++) {
+                const m = normMacro(state.banks[bi].macros[si], mirror);
+                const ins = m.inputs.slice(0, MAX_LINES);
+                const inStr = ins.length ? ins.map(x => `{${x.mask}u,${x.d}u,${x.w}u}`).join(',') : '{0u,0u,0u}';
+                lines.push(`        { ${inStr} },`);
+              }
+              lines.push(`    },`);
+            }
+            lines.push(`};`);
+            lines.push(`static constexpr uint8_t FLASH_MACRO_COUNTS_${suffix}[${B}][${S}] = {`);
+            for (let bi = 0; bi < B; bi++) {
+              const cnts = Array.from({ length: S }, (_, si) => Math.min(MAX_LINES, state.banks[bi].macros[si]?.macroInputs?.length || 0));
+              lines.push(`    { ${cnts.join(', ')} },`);
+            }
+            lines.push(`};`);
+            lines.push(``);
+          };
+          emitFlat('P1', false);
+          if (state.genP2) emitFlat('P2', true);
+        }
+
+        lines.push(`#endif // GP2040_FLASH_MACROS_H_`);
+        return { code: lines.join('\n'), warnings, estBytes };
+      }
+
+      let pendingBankIdx = 0;
+      async function loadFileIntoBank(bi, file) {
+        try {
+          const list = extractList(JSON.parse(await file.text()));
+          state.banks[bi].macros = list;
+          if (!state.banks[bi].name || /^Bank \d+$/.test(state.banks[bi].name)) {
+            state.banks[bi].name = file.name.replace(/\.json$/i, '').slice(0, 24);
+          }
+          save(); render();
+          toast(`Bank ${bi + 1}: ${list.length} Slots aus "${file.name}" geladen`);
+        } catch (err) { toast(`Fehler: ${err.message}`); }
+      }
+
+      function pullFromStudio(bi) {
+        try {
+          const raw = localStorage.getItem(MACRO_STUDIO_KEY);
+          if (!raw) { toast('Kein Makro-Studio-Stand im Browser gefunden (erst Tab 1 öffnen).'); return; }
+          const parsed = JSON.parse(raw);
+          const list = parsed?.editor?.macroList;
+          if (!Array.isArray(list)) { toast('Makro-Studio enthält keine Slots.'); return; }
+          state.banks[bi].macros = structuredClone(list);
+          if (parsed.editor.loadoutName) state.banks[bi].name = parsed.editor.loadoutName.slice(0, 24);
+          save(); render();
+          toast(`Bank ${bi + 1}: ${list.length} Slots aus Makro-Studio übernommen`);
+        } catch (err) { toast(`Fehler: ${err.message}`); }
+      }
+
+      async function pullFromBoard(bi) {
+        try {
+          const r = await fetch(`${bridgeBase}/api/getMacroAddonOptions`, { cache: 'no-store' });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const data = await r.json();
+          const list = extractList(data);
+          state.banks[bi].macros = list;
+          save(); render();
+          toast(`Bank ${bi + 1}: ${list.length} Slots live vom Board geladen`);
+        } catch (err) { toast(`Live-Abruf fehlgeschlagen: ${err.message}`); }
+      }
+
+      function render() {
+        ensureBanks();
+        $('bankCount').value = String(state.bankCount);
+        $('slotsPerBank').value = String(state.slotsPerBank);
+        $('chkGenP2').checked = Boolean(state.genP2);
+        $('chkRound60').checked = Boolean(state.round60);
+        $('fmtSelect').value = state.fmt;
+
+        const grid = $('banksGrid');
+        grid.textContent = '';
+
+        for (let bi = 0; bi < state.bankCount; bi++) {
+          const bank = state.banks[bi];
+          const card = document.createElement('section');
+          card.className = 'card bank-card';
+
+          const h = document.createElement('h3');
+          const inp = document.createElement('input');
+          inp.className = 'input sm';
+          inp.style.flex = '1';
+          inp.value = bank.name;
+          inp.placeholder = `Bank ${bi + 1}`;
+          inp.addEventListener('input', () => { bank.name = inp.value; save(); updateOutput(); });
+          const badge = document.createElement('span');
+          const active = bank.macros.filter(m => m?.enabled || (m?.macroInputs?.length > 0)).length;
+          badge.className = 'badge accent';
+          badge.textContent = `B${bi + 1} · ${active}/${state.slotsPerBank}`;
+          h.append(inp, badge);
+
+          const dz = document.createElement('div');
+          dz.className = 'dropzone';
+          dz.textContent = 'JSON hier ablegen oder klicken';
+          dz.addEventListener('click', () => { pendingBankIdx = bi; $('bankFile').value = ''; $('bankFile').click(); });
+          dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('over'); });
+          dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+          dz.addEventListener('drop', (e) => {
+            e.preventDefault(); dz.classList.remove('over');
+            const f = e.dataTransfer?.files?.[0];
+            if (f) loadFileIntoBank(bi, f);
+          });
+
+          const acts = document.createElement('div');
+          acts.className = 'row';
+          const bStudio = document.createElement('button'); bStudio.className = 'btn sm'; bStudio.textContent = 'Aus Studio';
+          bStudio.addEventListener('click', () => pullFromStudio(bi));
+          const bLive = document.createElement('button'); bLive.className = 'btn sm'; bLive.textContent = '↓ Live';
+          bLive.addEventListener('click', () => pullFromBoard(bi));
+          const bMir = document.createElement('button'); bMir.className = 'btn sm'; bMir.textContent = '⇄ P1/P2';
+          bMir.addEventListener('click', () => {
+            bank.macros.forEach(m => (m?.macroInputs || []).forEach(l => { l.buttonMask = mirrorMask(l.buttonMask || 0); }));
+            save(); render(); toast(`Bank ${bi + 1} gespiegelt`);
+          });
+          const bClr = document.createElement('button'); bClr.className = 'btn sm danger'; bClr.textContent = 'Leeren';
+          bClr.addEventListener('click', () => { bank.macros = []; save(); render(); });
+          acts.append(bStudio, bLive, bMir, bClr);
+
+          const sl = document.createElement('div');
+          sl.className = 'slot-mini';
+          for (let si = 0; si < state.slotsPerBank; si++) {
+            const m = bank.macros[si];
+            const n = m?.macroInputs?.length || 0;
+            const r = document.createElement('div');
+            r.className = `slot-mini-row${!m || n === 0 ? ' empty' : ''}${n > MAX_LINES ? ' warn' : ''}`;
+            const lbl = document.createElement('span');
+            lbl.className = 'slot-mini-lbl';
+            lbl.textContent = `#${si + 1} ${m?.macroLabel || (n ? 'Unbenannt' : 'frei')}`;
+            const cnt = document.createElement('span');
+            cnt.className = 'mono';
+            cnt.style.fontSize = '10.5px';
+            cnt.textContent = n ? `${n}/${MAX_LINES}` : '—';
+            r.append(lbl, cnt);
+            sl.appendChild(r);
+          }
+
+          card.append(h, dz, acts, sl);
+          grid.appendChild(card);
+        }
+        updateOutput();
+      }
+
+      function updateOutput() {
+        const res = generateHeader();
+        $('flashSizeBadge').textContent = `~${(res.estBytes / 1024).toFixed(1)} KB Flash`;
+        $('codeOut').textContent = res.code;
+        const wh = $('warnHost');
+        wh.textContent = '';
+        if (res.warnings.length) {
+          const b = document.createElement('div');
+          b.className = 'banner warn';
+          b.textContent = res.warnings.join(' | ');
+          wh.appendChild(b);
+        }
+      }
+
+      $('bankCount').addEventListener('change', (e) => { state.bankCount = Number(e.target.value); save(); render(); });
+      $('slotsPerBank').addEventListener('change', (e) => { state.slotsPerBank = Number(e.target.value); save(); render(); });
+      $('chkGenP2').addEventListener('change', (e) => { state.genP2 = e.target.checked; save(); updateOutput(); });
+      $('chkRound60').addEventListener('change', (e) => { state.round60 = e.target.checked; save(); updateOutput(); });
+      $('fmtSelect').addEventListener('change', (e) => { state.fmt = e.target.value; save(); updateOutput(); });
+      $('bankFile').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (f) loadFileIntoBank(pendingBankIdx, f); });
+      $('btnCopy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('codeOut').textContent); toast('flash_macros.h kopiert'); }
+        catch { toast('Kopieren blockiert'); }
+      });
+      $('btnDownload').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([$('codeOut').textContent], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'flash_macros.h';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $('btnTheme').addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+      window.addEventListener('message', (ev) => {
+        const m = ev.data;
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'gp2040:bridge-config' && m.baseUrl) bridgeBase = String(m.baseUrl).replace(/\/+$/, '');
+        if (m.type === 'gp2040:theme-change' && m.theme) document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+      });
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('in-iframe');
+      render();
+    })();
+  </script>
+</body>
+</html>

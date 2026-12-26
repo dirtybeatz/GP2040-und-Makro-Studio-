@@ -1,0 +1,2914 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark" data-density="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" id="metaThemeColor" content="#151a24">
+  <meta name="application-name" content="GP2040-CE Hub">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GP2040 Hub">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>GP2040-CE Tools Hub</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.16);
+      --busy: #38bdf8;
+      --busy-soft: rgba(56, 189, 248, 0.16);
+      --muted-dot: #64748b;
+
+      --topbar-h: 54px;
+      --tabbar-h: 42px;
+      --radius: 10px;
+      --radius-sm: 7px;
+      --pad: 20px;
+      --gap: 14px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --busy: #0284c7;
+      --busy-soft: rgba(2, 132, 199, 0.12);
+      --muted-dot: #94a3b8;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    html[data-density="compact"] {
+      --topbar-h: 44px;
+      --tabbar-h: 34px;
+      --radius: 8px;
+      --radius-sm: 6px;
+      --pad: 12px;
+      --gap: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-density="compact"] body { font-size: 13px; }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      height: 100vh;
+    }
+
+    /* ===== GLOBALE TOPBAR ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      flex-shrink: 0;
+    }
+
+    html[data-density="compact"] .topbar { padding: 0 10px; gap: 6px; }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand-btn:hover { background: var(--bg-hover); }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    html[data-density="compact"] .brand-mark { width: 20px; height: 20px; }
+
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--bg-elev-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      white-space: nowrap;
+      max-width: 280px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[data-density="compact"] .pill { height: 26px; padding: 0 8px; font-size: 12px; gap: 5px; }
+    .pill:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+    .pill-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted-dot);
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+    .dot.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+    .dot.err { background: var(--err); box-shadow: 0 0 0 3px var(--err-soft); }
+    .dot.busy { background: var(--busy); box-shadow: 0 0 0 3px var(--busy-soft); animation: pulse 1.1s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .pill[data-state="ONLINE"] { border-color: rgba(46, 204, 113, 0.35); }
+    .pill[data-state="BLOCKED"], .pill[data-state="PROXY_ONLY"] { border-color: rgba(245, 166, 35, 0.35); }
+    .pill[data-state="ERROR"] { border-color: rgba(255, 92, 108, 0.4); }
+    .pill[data-state="BUSY"] { border-color: rgba(56, 189, 248, 0.4); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .board-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elev-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 8px;
+      height: 30px;
+    }
+    html[data-density="compact"] .board-wrap { height: 26px; padding: 0 6px; }
+    .board-wrap svg { color: var(--text-muted); flex-shrink: 0; }
+    .board-select {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding-right: 4px;
+      cursor: pointer;
+    }
+    .board-select option {
+      background: var(--bg-elev);
+      color: var(--text);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 7px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elev-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    html[data-density="compact"] .icon-btn { height: 26px; min-width: 26px; padding: 0 6px; }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-strong); }
+    .icon-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    /* ===== TABBAR ===== */
+    .tabbar {
+      position: sticky;
+      top: var(--topbar-h);
+      z-index: 30;
+      height: var(--tabbar-h);
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .tabbar::-webkit-scrollbar { display: none; }
+    html[data-density="compact"] .tabbar { padding: 0 10px; gap: 2px; }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: calc(var(--tabbar-h) - 10px);
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    html[data-density="compact"] .tab-btn { padding: 0 9px; font-size: 12px; gap: 5px; }
+    .tab-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tab-btn .kbd { opacity: 0.75; font-size: 10px; min-width: 16px; height: 16px; padding: 0 4px; }
+    .tab-btn[aria-selected="true"] .kbd {
+      border-color: rgba(79, 140, 255, 0.45);
+      color: var(--accent);
+      background: transparent;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      position: relative;
+    }
+
+    .panel {
+      display: none;
+      height: 100%;
+    }
+    .panel.active {
+      display: block;
+    }
+    .panel.embed-panel.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--pad);
+    }
+
+    /* ===== STARTSEITE / KACHELN ===== */
+    .hero-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap);
+      padding: 16px 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+    }
+    html[data-density="compact"] .hero-strip { padding: 10px 12px; margin-bottom: 12px; }
+
+    .hero-title {
+      margin: 0 0 2px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    html[data-density="compact"] .hero-title { font-size: 15px; }
+    .hero-sub {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elev-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    html[data-density="compact"] .btn { height: 29px; padding: 0 10px; font-size: 12px; }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); text-decoration: none; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255, 92, 108, 0.4); color: var(--err); }
+    .btn.danger:hover:not(:disabled) { background: rgba(255, 92, 108, 0.24); }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: var(--gap);
+    }
+    html[data-density="compact"] .tile-grid {
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    }
+
+    .tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 10px;
+      padding: 16px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      width: 100%;
+    }
+    html[data-density="compact"] .tile { padding: 12px; gap: 7px; }
+    .tile:hover {
+      background: var(--bg-elev-2);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    html[data-density="compact"] .tile-icon { width: 28px; height: 28px; }
+
+    .tile-title {
+      font-size: 15px;
+      font-weight: 650;
+      margin: 0;
+    }
+    html[data-density="compact"] .tile-title { font-size: 13.5px; }
+
+    .tile-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .tile-foot {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding-top: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--bg-elev-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46, 204, 113, 0.35); color: var(--ok); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79, 140, 255, 0.35); color: var(--accent); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245, 166, 35, 0.35); color: var(--warn); }
+
+    .notice-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-soft);
+      border: 1px solid rgba(245, 166, 35, 0.4);
+      font-size: 12.5px;
+    }
+    .notice-bar.show { display: flex; flex-wrap: wrap; }
+
+    /* ===== CARDS & BUILT-IN VIEWS ===== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    html[data-density="compact"] .card { padding: 12px; }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 6px 12px;
+      font-size: 13px;
+    }
+    .kv-k { color: var(--text-muted); }
+    .kv-v { font-family: var(--font-mono); font-size: 12.5px; word-break: break-all; }
+
+    .log-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      color: var(--text-muted);
+    }
+    .log-box .ok { color: var(--ok); }
+    .log-box .err { color: var(--err); }
+    .log-box .warn { color: var(--warn); }
+
+    /* ===== LIVE INPUT TESTER ===== */
+    .gp-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 8px;
+    }
+    .gp-btn-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elev-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      transition: background 0.05s, border-color 0.05s, color 0.05s;
+    }
+    .gp-btn-cell strong { font-size: 13px; }
+    .gp-btn-cell span { font-size: 10.5px; color: var(--text-dim); font-family: var(--font-mono); }
+    .gp-btn-cell.pressed {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .gp-btn-cell.pressed span { color: rgba(255, 255, 255, 0.85); }
+
+    .axis-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+    .axis-track {
+      position: relative;
+      height: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .axis-center {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border-strong);
+    }
+    .axis-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--accent);
+    }
+
+    /* ===== EMBED PANEL ===== */
+    .embed-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--bg-elev-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .embed-url {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 48vw;
+    }
+    .embed-frame {
+      flex: 1;
+      width: 100%;
+      min-height: 360px;
+      border: none;
+      background: var(--bg);
+    }
+    .embed-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      color: var(--text-muted);
+      gap: 10px;
+    }
+    .embed-empty code {
+      font-family: var(--font-mono);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+
+    /* ===== MODALS & COMMAND PALETTE ===== */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 10vh 14px 20px;
+    }
+    .backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 650;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      max-height: 70vh;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .input {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13px;
+      width: 100%;
+    }
+    .input:focus { outline: none; border-color: var(--accent); }
+
+    .palette-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 16px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+    }
+    .palette-list {
+      max-height: 320px;
+      overflow: auto;
+      padding: 6px;
+    }
+    .palette-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      gap: 10px;
+    }
+    .palette-item:hover, .palette-item.selected {
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+    .palette-meta { font-size: 11.5px; color: var(--text-muted); }
+
+    .shortcut-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .shortcut-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .shortcut-table td:last-child { text-align: right; }
+    .shortcut-table tr:last-child td { border-bottom: none; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 120;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 860px) {
+      .brand-text { display: none; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .pill { max-width: 190px; }
+      .hide-sm { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 0 8px; gap: 5px; }
+      .tabbar { padding: 0 8px; }
+      .container { padding: 12px; }
+      .pill { max-width: 130px; padding: 0 7px; font-size: 11.5px; }
+      .board-wrap svg { display: none; }
+      .board-select { max-width: 98px; font-size: 11.5px; }
+      .tab-btn .kbd { display: none; }
+      .tile-grid { grid-template-columns: 1fr; }
+      .kv-list { grid-template-columns: 110px 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- GLOBALE TOPBAR -->
+    <header class="topbar" role="banner">
+      <button class="brand-btn" id="btnHome" title="Startseite (0 oder H)">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="4"/>
+            <circle cx="8" cy="12" r="1.5" fill="currentColor"/>
+            <circle cx="15" cy="10" r="1.2" fill="currentColor"/>
+            <circle cx="17.5" cy="12.5" r="1.2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">GP2040-CE Hub</span>
+      </button>
+
+      <div class="topbar-status">
+        <button class="pill" id="pillGamepad" title="Gamepad-API-Status – Klick öffnet den Live-Tester (2)">
+          <span class="dot" id="dotGamepad"></span>
+          <span class="pill-label" id="lblGamepad">Kein Gamepad</span>
+        </button>
+
+        <button class="pill" id="pillBridge" data-state="OFFLINE" title="Web-Config / Bridge-Status – Klick öffnet Bridge-Steuerung (3)">
+          <span class="dot" id="dotBridge"></span>
+          <span class="pill-label" id="lblBridge">Web-Config offline</span>
+        </button>
+
+        <button class="icon-btn hide-sm" id="btnPing" title="Controller jetzt prüfen (R)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="board-wrap" title="Aktuelles Board-Profil">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+            <rect x="9" y="9" width="6" height="6"/>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+          </svg>
+          <select class="board-select" id="boardSelect" aria-label="Board-Profil auswählen"></select>
+        </label>
+
+        <button class="icon-btn hide-sm" id="btnPalette" title="Schnellwechsel (Strg+K)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span class="kbd">Ctrl+K</span>
+        </button>
+
+        <button class="icon-btn" id="btnDensity" title="Kompakte Ansicht umschalten (C)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="btnMockBadge" style="display:none;border-color:rgba(167,139,250,0.6);color:#c4b5fd;background:rgba(167,139,250,0.16);" title="Simulierter Mock-Controller aktiv – Klick öffnet Bridge-Tab">
+          <span style="font-family:var(--font-mono);font-weight:700;font-size:11px;">MOCK</span>
+        </button>
+
+        <button class="icon-btn" id="btnLanModal" style="display:none;" title="LAN-Freigabe &amp; Einmal-PIN">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
+          </svg>
+          <span class="hide-sm" id="lblLanBtn">LAN</span>
+        </button>
+
+        <button class="icon-btn active" id="btnInstallPwa" style="display:none;" title="Als Desktop-App installieren (ohne Adressleiste)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="hide-sm">App</span>
+        </button>
+
+        <button class="icon-btn" id="btnSettings" title="Einstellungen &amp; Tool-Pfade">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- TABBAR -->
+    <nav class="tabbar" id="tabbar" role="tablist" aria-label="Hub-Navigation"></nav>
+
+    <!-- HAUPTBEREICH -->
+    <main class="main" id="main">
+      <!-- 0: STARTSEITE -->
+      <section class="panel active" id="panel-home" role="tabpanel">
+        <div class="container">
+          <div class="notice-bar" id="boardMismatchBar">
+            <span id="boardMismatchText"></span>
+            <button class="btn" id="btnApplyDetectedBoard">Profil übernehmen</button>
+          </div>
+
+          <div class="hero-strip">
+            <div>
+              <h1 class="hero-title" id="heroBoardTitle">Flatbox Ultra (FlatboxRev4)</h1>
+              <p class="hero-sub" id="heroSub">Offline-Hub · Wechsel per Zifferntasten <span class="kbd">0</span>–<span class="kbd">9</span>, Suche mit <span class="kbd">Ctrl+K</span>, Hilfe mit <span class="kbd">?</span></p>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" id="btnQuickBackup" disabled>Sofort-Backup</button>
+              <a class="btn" href="http://192.168.7.1" target="_blank" rel="noopener noreferrer">Web-Config öffnen</a>
+              <button class="btn" id="btnShortcuts">Shortcuts</button>
+            </div>
+          </div>
+
+          <div class="section-label">
+            <span>Tools &amp; Module</span>
+            <span id="bridgeEndpointHint"></span>
+          </div>
+          <div class="tile-grid" id="tileGrid"></div>
+        </div>
+      </section>
+
+      <!-- 2: LIVE INPUT TESTER -->
+      <section class="panel" id="panel-tester" role="tabpanel">
+        <div class="container">
+          <div class="hero-strip">
+            <div>
+              <h2 class="hero-title">Live-Input-Tester</h2>
+              <p class="hero-sub" id="testerStatus">Kein Gamepad erkannt. Drücke einen beliebigen Button, damit der Browser es freigibt.</p>
+            </div>
+            <div class="btn-row">
+              <span class="badge" id="testerMeta">0 Buttons · 0 Achsen</span>
+              <button class="btn" id="btnClearLog">Log leeren</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Buttons</h3>
+              <div class="gp-buttons" id="gpButtons"></div>
+            </div>
+            <div class="card">
+              <h3>Achsen &amp; Eingabe-Log</h3>
+              <div id="gpAxes" style="margin-bottom: 14px;"></div>
+              <div class="log-box" id="gpLog">Warte auf Eingaben…</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3: CONTROLLER BRIDGE -->
+      <section class="panel" id="panel-bridge" role="tabpanel">
+        <div class="container">
+          <div class="hero-strip">
+            <div>
+              <h2 class="hero-title">Controller-Bridge</h2>
+              <p class="hero-sub" id="bridgeSub">Sequenzieller Zugriff auf den GP2040-CE Web-Configurator (schont lwIP).</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btnBridgeRefresh">Jetzt prüfen</button>
+              <button class="btn primary" id="btnBridgeBackup" disabled>Sofort-Backup (JSON)</button>
+              <button class="btn" id="btnBridgeMacros" disabled>Makros abrufen</button>
+              <button class="btn" id="btnRebootPad" disabled>Reboot: Gamepad</button>
+              <button class="btn danger" id="btnRebootBootsel" disabled>BOOTSEL</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Status &amp; Gerät <span class="badge" id="bridgeStateBadge">OFFLINE</span></h3>
+              <div class="kv-list" id="bridgeKv"></div>
+              <p style="margin: 12px 0 0; font-size: 12px; color: var(--text-muted);" id="bridgeTip"></p>
+            </div>
+            <div class="card">
+              <h3>Protokoll <button class="btn" id="btnClearBridgeLog" style="height:24px;padding:0 8px;font-size:11.5px;">Leeren</button></h3>
+              <div class="log-box" id="bridgeLog">Bereit.</div>
+            </div>
+          </div>
+          <div class="card" id="mockControlCard" style="display:none;margin-top:var(--gap);border-color:rgba(167,139,250,0.45);">
+            <h3>Mock-Controller (In-Memory) <span class="badge accent" id="mockInfoBadge">Aktiv</span></h3>
+            <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-muted);">
+              Alle <code>/api/*</code>-Anfragen werden im Arbeitsspeicher simuliert — es ist kein echter Controller verbunden.
+            </p>
+            <div class="btn-row">
+              <select class="input" id="mockBoardSel" style="width:auto;height:30px;font-size:12px;">
+                <option value="FlatboxRev4">FlatboxRev4</option>
+                <option value="Haute42COSMOX">Haute42COSMOX</option>
+                <option value="Pico">Pico</option>
+                <option value="Pico2W">Pico2W</option>
+              </select>
+              <select class="input" id="mockSlotsSel" style="width:auto;height:30px;font-size:12px;">
+                <option value="6">6 Slots</option>
+                <option value="8">8 Slots</option>
+                <option value="10">10 Slots</option>
+                <option value="12">12 Slots</option>
+                <option value="16">16 Slots</option>
+                <option value="24">24 Slots</option>
+              </select>
+              <button class="btn primary" id="btnMockReset" style="height:30px;font-size:12px;">Übernehmen &amp; zurücksetzen</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5: FLASH & BACKUP -->
+      <section class="panel" id="panel-tools" role="tabpanel">
+        <div class="container">
+          <div class="hero-strip">
+            <div>
+              <h2 class="hero-title">Flash &amp; Backup</h2>
+              <p class="hero-sub">Startet deine lokalen Python-Skripte (<code>Flash-*.py</code> &amp; <code>Backup-GP2040-Repo.py</code>) direkt über <code>gp2040-bridge.py</code>.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btnRefreshTools">Skript-Status prüfen</button>
+            </div>
+          </div>
+
+          <div class="notice-bar" id="toolsNoticeBar">
+            <span id="toolsNoticeText"></span>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: var(--gap);">
+            <div class="card">
+              <h3>Firmware flashen <span class="badge" id="toolsFlashBadge">Prüfe…</span></h3>
+              <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-muted);">
+                Startet <code>tools/auto-flash.ps1</code> auf Windows im eigenen Konsolenfenster (Backup → Flash → Restore).
+              </p>
+              <div class="btn-row" id="toolsPrereqRow" style="margin-bottom:10px;"></div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="optFlashUf2">Firmware-Quelle</label>
+                <select class="input" id="optFlashUf2">
+                  <option value="">Neuestes GitHub-Release (via gh CLI)</option>
+                </select>
+              </div>
+              <div class="btn-row" style="margin-bottom:12px;gap:8px 14px;">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" id="optFlashIncludePub"> Inkl. normale Releases
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" id="optFlashNoBootsel"> Ohne <code>-AutoBootsel</code>
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" id="optFlashMacrosOnly"> Nur Makros
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" id="optFlashSkipBackup"> Kein Backup
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" id="optFlashSkipRestore"> Kein Restore
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" id="optFlashNuke" disabled> Vorher <code>flash_nuke.uf2</code>
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;" title="Leitet Backup/Restore über API_LOCK der Hub-Bridge statt direkt an 192.168.7.1">
+                  <input type="checkbox" id="optFlashViaBridge" checked> Über Hub-Bridge routen
+                </label>
+              </div>
+              <div class="btn-row" id="flashButtonsRow">
+                <button class="btn primary" data-run-tool="flash-flatbox" disabled>Flash Flatbox Ultra</button>
+                <button class="btn primary" data-run-tool="flash-haute42" disabled>Flash Haute42 S16</button>
+                <button class="btn primary" data-run-tool="flash-pico2w" disabled>Flash Pi Pico 2 W</button>
+              </div>
+              <p style="margin:10px 0 0;font-size:11.5px;color:var(--text-dim);" id="flashMissingHint"></p>
+            </div>
+
+            <div class="card">
+              <h3>Repository-Backup <span class="badge" id="toolsBackupBadge">Prüfe…</span></h3>
+              <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">
+                Erstellt ein zeitgestempeltes ZIP in <code>backups/</code> (überspringt <code>.git</code>, <code>build</code> und Caches automatisch).
+              </p>
+              <div class="btn-row" style="margin-bottom:10px;">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;">
+                  <input type="checkbox" id="optBackupBundle"> Zusätzlich <code>git bundle</code>
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;">
+                  <input type="checkbox" id="optBackupGit"> <code>.git</code>-Ordner mit ins ZIP
+                </label>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" data-run-tool="backup-repo" disabled>Backup jetzt starten</button>
+              </div>
+              <p style="margin:10px 0 0;font-size:11.5px;color:var(--text-dim);" id="backupMissingHint"></p>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: var(--gap);">
+            <h3>Backup-Retention (<code>backups/</code> aufräumen) <span class="badge" id="retBadge">Bereit</span></h3>
+            <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-muted);">
+              Prüft Controller-Ordner (<code>auto-flash.ps1</code>), Repo-ZIPs und JSON-Backups. Es wird immer zuerst eine Vorschau erstellt — gelöscht wird erst nach deiner Bestätigung.
+            </p>
+            <div class="btn-row" style="margin-bottom:10px;gap:8px 12px;">
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;">
+                Letzte pro Gruppe:
+                <input class="input" id="retKeepN" type="number" min="0" max="200" value="10" style="width:66px;height:28px;font-size:12px;">
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;">
+                Älter als (Tage, 0=aus):
+                <input class="input" id="retMaxAge" type="number" min="0" max="3650" value="30" style="width:72px;height:28px;font-size:12px;">
+              </label>
+              <select class="input" id="retScope" style="width:auto;height:28px;font-size:12px;">
+                <option value="all">Alle Backups</option>
+                <option value="dirs">Nur Controller-Ordner</option>
+                <option value="archives">Nur ZIP / Bundle</option>
+                <option value="json">Nur JSON</option>
+              </select>
+              <select class="input" id="retMode" style="width:auto;height:28px;font-size:12px;">
+                <option value="both">Nur wenn beides zutrifft (sicher)</option>
+                <option value="either">Wenn mindestens eins zutrifft</option>
+              </select>
+              <button class="btn primary" id="btnRetPreview" style="height:28px;font-size:12px;">Vorschau prüfen</button>
+              <button class="btn danger" id="btnRetDelete" style="height:28px;font-size:12px;" disabled>Ausgewählte löschen (0)</button>
+            </div>
+            <div id="retSummary" style="font-size:12px;color:var(--text-muted);margin-bottom:6px;"></div>
+            <div id="retListWrap" style="max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);display:none;">
+              <table class="shortcut-table" style="font-size:11.8px;margin:0;">
+                <thead>
+                  <tr style="background:var(--bg-elev-2);">
+                    <th style="padding:5px 7px;text-align:left;width:28px;"></th>
+                    <th style="padding:5px 7px;text-align:left;">Name</th>
+                    <th style="padding:5px 7px;text-align:left;">Gruppe</th>
+                    <th style="padding:5px 7px;text-align:left;">Datum</th>
+                    <th style="padding:5px 7px;text-align:right;">Größe</th>
+                    <th style="padding:5px 7px;text-align:right;">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="retTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Ausgabe-Log <span class="badge" id="toolsJobBadge">Bereit</span></h3>
+            <div class="log-box" id="toolsLog">Noch kein Skript gestartet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DYNAMISCHE EMBED-PANELS WERDEN PER JS EINGEFÜGT -->
+    </main>
+  </div>
+
+  <!-- COMMAND PALETTE -->
+  <div class="backdrop" id="paletteBackdrop" role="dialog" aria-modal="true" aria-label="Schnellwechsel">
+    <div class="modal">
+      <input class="palette-input" id="paletteInput" type="text" placeholder="Tool, Board-Profil oder Aktion suchen…" autocomplete="off">
+      <div class="palette-list" id="paletteList"></div>
+    </div>
+  </div>
+
+  <!-- EINSTELLUNGEN -->
+  <div class="backdrop" id="settingsBackdrop" role="dialog" aria-modal="true" aria-label="Einstellungen">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Einstellungen</span>
+        <button class="icon-btn" id="btnCloseSettings" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="cfgBaseUrl">Bridge- / Controller-URL</label>
+          <input class="input" id="cfgBaseUrl" type="url" placeholder="http://127.0.0.1:8787">
+          <div class="btn-row" style="margin-top:4px;">
+            <button class="btn" type="button" data-preset-url="http://127.0.0.1:8787">Lokal-Proxy (8787)</button>
+            <button class="btn" type="button" data-preset-url="http://192.168.7.1">Direkt (192.168.7.1)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cfgPoll">Polling-Intervall</label>
+          <select class="input" id="cfgPoll">
+            <option value="3000">Alle 3 Sekunden</option>
+            <option value="4000">Alle 4 Sekunden (Standard)</option>
+            <option value="5000">Alle 5 Sekunden</option>
+            <option value="10000">Alle 10 Sekunden</option>
+            <option value="0">Aus (nur manuell)</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfgTheme">Design</label>
+            <select class="input" id="cfgTheme">
+              <option value="dark">Dark Mode (Standard)</option>
+              <option value="light">Light Mode</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgDensity">Ansicht</label>
+            <select class="input" id="cfgDensity">
+              <option value="normal">Normal</option>
+              <option value="compact">Kompakt</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <label style="margin:0;">PWA-App-Modus &amp; Offline-Cache</label>
+            <span class="badge" id="pwaStatusBadge">Prüfe…</span>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--text);cursor:pointer;margin-top:4px;">
+            <input type="checkbox" id="cfgSwEnabled"> Service Worker aktivieren (optionaler Offline-Cache)
+          </label>
+          <div class="btn-row" style="margin-top:4px;">
+            <button class="btn primary" type="button" id="btnSettingsInstallPwa" style="display:none;height:28px;font-size:12px;">Als App installieren</button>
+            <button class="btn" type="button" id="btnClearPwaCache" style="height:28px;font-size:12px;">Offline-Cache leeren</button>
+          </div>
+          <span style="font-size:11.5px;color:var(--text-dim);">Ermöglicht die Installation über Chrome/Edge („App installieren“) als eigenes Fenster. <code>/api/*</code> und <code>/bridge/*</code> werden nie gecacht.</span>
+          <div id="winShortcutsRow" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <div style="font-size:11.5px;font-weight:600;color:var(--text-muted);margin-bottom:5px;">Windows-Verknüpfungen (.lnk inkl. Icon)</div>
+            <div class="btn-row">
+              <button class="btn" type="button" data-lnk="desktop" style="height:26px;font-size:11.5px;">Desktop</button>
+              <button class="btn" type="button" data-lnk="startmenu" style="height:26px;font-size:11.5px;">Startmenü</button>
+              <button class="btn" type="button" data-lnk="both" style="height:26px;font-size:11.5px;">Beide</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Externe HTML-Pfade / URLs (für eingebettete Tabs)</label>
+          <div id="cfgToolPaths" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div class="btn-row" style="justify-content:flex-end;padding-top:4px;">
+          <button class="btn" id="btnResetCfg">Zurücksetzen</button>
+          <button class="btn primary" id="btnSaveCfg">Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAN-FREIGABE MODAL -->
+  <div class="backdrop" id="lanBackdrop" role="dialog" aria-modal="true" aria-label="LAN-Freigabe">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-head">
+        <span>LAN-Freigabe</span>
+        <button class="icon-btn" id="btnCloseLan" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body" id="lanModalBody">
+        <p style="margin:0;color:var(--text-muted);font-size:13px;">Lade Status…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHORTCUT-HILFE -->
+  <div class="backdrop" id="helpBackdrop" role="dialog" aria-modal="true" aria-label="Tastatur-Shortcuts">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Tastatur-Shortcuts</span>
+        <button class="icon-btn" id="btnCloseHelp" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body">
+        <table class="shortcut-table">
+          <tr><td>Startseite (Kacheln)</td><td><span class="kbd">0</span> oder <span class="kbd">H</span></td></tr>
+          <tr><td>Direkt zu Tab 1–9 wechseln</td><td><span class="kbd">1</span> … <span class="kbd">9</span></td></tr>
+          <tr><td>Weitere Tools &amp; Suche</td><td><span class="kbd">Ctrl</span> + <span class="kbd">K</span></td></tr>
+          <tr><td>Schnellwechsel / Suche</td><td><span class="kbd">Ctrl</span> + <span class="kbd">K</span></td></tr>
+          <tr><td>Controller jetzt prüfen</td><td><span class="kbd">R</span></td></tr>
+          <tr><td>Kompakte Ansicht umschalten</td><td><span class="kbd">C</span></td></tr>
+          <tr><td>Dark / Light Mode umschalten</td><td><span class="kbd">T</span></td></tr>
+          <tr><td>Diese Übersicht öffnen</td><td><span class="kbd">?</span></td></tr>
+          <tr><td>Dialog schließen</td><td><span class="kbd">Esc</span></td></tr>
+        </table>
+        <p style="margin:0;font-size:12px;color:var(--text-muted);">Hinweis: Einzeltasten greifen nur außerhalb von Eingabefeldern. Wenn ein eingebettetes HTML-Tool (iframe) den Fokus hat, kurz in die Topbar/Tabbar klicken.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ===== KONFIGURATION =====
+      const BOARDS = [
+        { id: 'FlatboxRev4',   label: 'Flatbox Ultra',      short: 'Flatbox',    mcu: 'RP2040' },
+        { id: 'Haute42COSMOX', label: 'Haute42 S16',        short: 'Haute42',    mcu: 'RP2040' },
+        { id: 'Pico',          label: 'Raspberry Pi Pico',  short: 'Pico',       mcu: 'RP2040' },
+        { id: 'Pico2W',        label: 'Pi Pico 2 W',        short: 'Pico 2 W',   mcu: 'RP2350' },
+        { id: 'Custom',        label: 'Eigenes Board',      short: 'Custom',     mcu: 'RP2040/RP2350' }
+      ];
+
+      const ICONS = {
+        home: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+        macro: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        pad: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1" fill="currentColor"/><circle cx="18" cy="11" r="1" fill="currentColor"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>',
+        bridge: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><path d="M12 6v12"/></svg>',
+        layout: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/></svg>',
+        fleet: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>',
+        wrench: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+        chip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+        gauge: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+        matrix: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>',
+        layers: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+        diff: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="18" x2="15" y2="18"/></svg>',
+        clock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        screen: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>',
+        wifi: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
+        diag: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+        bolt: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+        filebin: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="11" cy="14" r="3"/><line x1="16" y1="19" x2="13.2" y2="16.2"/></svg>',
+        terminal: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+        sliders: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>'
+      };
+
+      const DEFAULT_TOOL_URLS = {
+        macro: './gp2040-ce-macros-offline.html',
+        fleet: './fleet-manager.html',
+        layout: './gp2040_ce_hitbox_macro_studio.html',
+        pinout: './gpio-pinout-planner.html',
+        eeprom: './eeprom-budget-calc.html',
+        profiles: './profile-matrix.html',
+        banks: './flash-bank-builder.html',
+        diff: './boardconfig-diff.html',
+        timing: './combo-timing-analyzer.html',
+        oled: './oled-splash-editor.html',
+        wireless: './pico2w-wireless.html',
+        diag: './hub-diagnostics.html',
+        power: './usb-power-budget.html',
+        uf2: './uf2-inspector.html',
+        serial: './web-serial-monitor.html',
+        webconfig: './web-config.html'
+      };
+
+      const TOOLS = [
+        { id: 'home',      key: '0', label: 'Start',          icon: 'home',    type: 'builtin', hideTile: true },
+        { id: 'webconfig', key: '',  label: 'Web Config',     icon: 'sliders', type: 'embed',   badge: 'Pro', badgeTone: 'ok', desc: 'Web Configurator Pro: klickbarer Hotkey-Editor, Save-Diff, Feld-Suche, Custom-Schema & Header-Export.' },
+        { id: 'macro',  key: '1', label: 'Makro-Studio',   icon: 'macro',  type: 'embed',   badge: 'USB Live',   badgeTone: 'ok', desc: 'Offline-Makro-Editor, Combo-Bibliothek (ZIP/JSON), P1/P2-Swap & USB Live Sync.' },
+        { id: 'tester', key: '2', label: 'Input-Tester',   icon: 'pad',    type: 'builtin', badge: 'Integriert', badgeTone: 'ok', desc: 'Live-Buttons, Achsen und Eingabe-Log direkt über die Browser Gamepad API.' },
+        { id: 'bridge', key: '3', label: 'Bridge & Sync',  icon: 'bridge', type: 'builtin', badge: 'Integriert', badgeTone: 'accent', desc: 'Status, Sofort-Backup, Makro-Pull und Reboot über 192.168.7.1 oder Proxy.' },
+        { id: 'fleet',  key: '4', label: 'Fleet-Manager',  icon: 'fleet',  type: 'embed',   badge: 'HTML-Tool',  badgeTone: 'accent', desc: 'Multi-Controller-Übersicht, Slot-Status & Cross-Board-Sync ohne Pin-Überschreibung.' },
+        { id: 'tools',  key: '5', label: 'Flash & Backup', icon: 'wrench', type: 'builtin', badge: 'Lokal',      desc: 'Startet Flash-Flatbox, Flash-Haute42, FlashPico2W und Backup-GP2040-Repo direkt.' },
+        { id: 'layout', key: '6', label: 'Hitbox / Studio', icon: 'layout', type: 'embed',  badge: 'Optional',   desc: 'Optionales zweites HTML-Tool (Pfad in den Einstellungen anpassbar).' },
+        { id: 'pinout', key: '7', label: 'Pinout-Planer',   icon: 'chip',   type: 'embed',  badge: 'Hardware',   badgeTone: 'ok', desc: 'GPIO-Belegung, I2C-OLED, PCF8575, USB-Host, Konflikt-Check & BoardConfig.h.' },
+        { id: 'eeprom',   key: '8', label: 'EEPROM-Rechner',  icon: 'gauge',  type: 'embed', badge: '32/64 KB',   badgeTone: 'accent', desc: 'Budget-Rechner für Add-ons, Makro-Slots (6–24), Flash-ROM & Live-Report.' },
+        { id: 'profiles', key: '9', label: 'Profil-Matrix',   icon: 'matrix', type: 'embed', badge: 'Profile 1–4',badgeTone: 'ok',     desc: 'Alle 4 Pin-Profile nebeneinander bearbeiten (z. B. FPS ohne R3) & Live-Sync.' },
+        { id: 'banks',    key: '',  label: 'Flash-Bänke',     icon: 'layers', type: 'embed', badge: 'C++ Header', badgeTone: 'accent', desc: '3-Bank Flash-ROM Builder (flash_macros.h) inkl. P2-Mirror & 0 B EEPROM.' },
+        { id: 'diff',     key: '',  label: 'Config-Diff',     icon: 'diff',   type: 'embed', badge: 'Merge',      desc: 'Vergleicht zwei BoardConfig.h-Dateien per #define und führt sie zusammen.' },
+        { id: 'timing',   key: '',  label: 'Timing-Analyzer', icon: 'clock',  type: 'embed', badge: '60 FPS',     desc: 'Prüft Combos auf Frame-Drift (16.666 ms) und vergleicht zwei Timelines.' },
+        { id: 'oled',     key: '',  label: 'OLED-Editor',     icon: 'screen', type: 'embed', badge: '128×64',     badgeTone: 'ok',     desc: 'Pixel-Editor, Bild-Import mit Dithering, Text-Stempel & Live-Push.' },
+        { id: 'wireless', key: '',  label: 'Pico 2 W WLAN',   icon: 'wifi',   type: 'embed', badge: 'CYW43439',   desc: 'WLAN/USB-Ziele umschalten, Funkchip-Pin-Guard & Build-Snippet.' },
+        { id: 'diag',     key: '',  label: 'Hub-Diagnose',    icon: 'diag',     type: 'embed', badge: 'Self-Check', desc: 'Prüft Bridge, gh-Auth, Dateien, Browser-APIs & localStorage-Gesamtbackup.' },
+        { id: 'power',    key: '',  label: 'Strombudget',     icon: 'bolt',     type: 'embed', badge: '500 mA',     badgeTone: 'warn',   desc: 'USB-Strombudget- & LED-Helligkeits-Rechner (RP2040/RP2350, CYW43, WS2812).' },
+        { id: 'uf2',      key: '',  label: 'UF2-Inspektor',   icon: 'filebin',  type: 'embed', badge: 'Binary',     badgeTone: 'accent', desc: 'Prüft .uf2-Dateien: Family-ID (RP2040/RP2350), Blöcke, SHA-256, Strings & Hex.' },
+        { id: 'serial',   key: '',  label: 'Serial-Monitor',  icon: 'terminal', type: 'embed', badge: 'Web Serial', badgeTone: 'ok',     desc: 'USB-CDC Debug-Konsole (Chromium) mit Filter, Regex, Hex, DTR/RTS & .log-Export.' }
+      ];
+
+      const GP_LABELS = [
+        'B1 / A', 'B2 / B', 'B3 / X', 'B4 / Y',
+        'L1', 'R1', 'L2', 'R2',
+        'S1', 'S2', 'L3', 'R3',
+        'Up', 'Down', 'Left', 'Right',
+        'A1 / Home', 'A2 / TP'
+      ];
+
+      const BACKUP_ENDPOINTS = [
+        'getFirmwareVersion',
+        'getMemoryReport',
+        'getGamepadOptions',
+        'getPinMappings',
+        'getKeyMappings',
+        'getAddonsOptions',
+        'getPeripheralOptions',
+        'getMacroAddonOptions',
+        'getDisplayOptions',
+        'getLedOptions',
+        'getCustomTheme',
+        'getSplashImage',
+        'getProfileOptions'
+      ];
+
+      const STORAGE_KEY = 'gp2040_hub_cfg_v1';
+
+      const isPrivateOrLocalHost = (h) => {
+        const s = String(h || '').toLowerCase();
+        return s === '127.0.0.1' || s === 'localhost' || s === '::1' || s === '[::1]' || s.endsWith('.local') ||
+          /^192\.168\.\d{1,3}\.\d{1,3}$/.test(s) ||
+          /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(s) ||
+          /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(s) ||
+          /^169\.254\.\d{1,3}\.\d{1,3}$/.test(s);
+      };
+
+      const isLocalHttpOrigin = () =>
+        location.protocol === 'http:' && isPrivateOrLocalHost(location.hostname);
+
+      function loadConfig() {
+        const autoBase = isLocalHttpOrigin() ? location.origin : 'http://127.0.0.1:8787';
+        const defaults = {
+          baseUrl: autoBase,
+          pollMs: 4000,
+          theme: 'dark',
+          density: 'normal',
+          swEnabled: true,
+          board: 'FlatboxRev4',
+          activeTab: 'home',
+          toolUrls: { ...DEFAULT_TOOL_URLS }
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          const merged = {
+            ...defaults,
+            ...parsed,
+            toolUrls: { ...DEFAULT_TOOL_URLS, ...(parsed.toolUrls || {}) }
+          };
+          // Migration alter Fleet-URL (Port 8765 -> lokales HTML ueber Unified Bridge)
+          if (merged.toolUrls.fleet === 'http://127.0.0.1:8765' || merged.toolUrls.fleet === 'http://127.0.0.1:8765/') {
+            merged.toolUrls.fleet = './fleet-manager.html';
+          }
+          // Wenn Hub lokal auf anderem Port laeuft und noch Standard-8787 gespeichert ist, anpassen
+          if (isLocalHttpOrigin() && merged.baseUrl === 'http://127.0.0.1:8787' && location.origin !== 'http://127.0.0.1:8787') {
+            merged.baseUrl = location.origin;
+          }
+          return merged;
+        } catch {
+          return defaults;
+        }
+      }
+
+      let cfg = loadConfig();
+      function saveConfig() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch {}
+      }
+
+      const $ = (id) => document.getElementById(id);
+      const isSafeUrl = (u) => typeof u === 'string' && /^(https?:\/\/|\.{0,2}\/)/i.test(u.trim());
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function appendLog(elId, msg, tone = '') {
+        const box = $(elId);
+        if (box.textContent === 'Bereit.' || box.textContent === 'Warte auf Eingaben…') box.textContent = '';
+        const line = document.createElement('div');
+        if (tone) line.className = tone;
+        const ts = new Date().toTimeString().slice(0, 8);
+        line.textContent = `[${ts}] ${msg}`;
+        box.appendChild(line);
+        while (box.childNodes.length > 80) box.removeChild(box.firstChild);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      // ===== GP2040 BRIDGE =====
+      class GP2040Bridge {
+        constructor(baseUrl) {
+          this.baseUrl = baseUrl.replace(/\/$/, '');
+          this.state = 'OFFLINE'; // OFFLINE | PROXY_ONLY | CHECKING | ONLINE | BUSY | BLOCKED | ERROR
+          this.device = null;
+          this.detail = '';
+          this.queue = Promise.resolve();
+          this.timer = null;
+          this.onStateChange = () => {};
+
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && cfg.pollMs > 0) this.ping();
+          });
+        }
+
+        setBaseUrl(url) {
+          this.baseUrl = url.replace(/\/$/, '');
+        }
+
+        isLocalhost() {
+          return /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(this.baseUrl);
+        }
+
+        isBridgeOrigin() {
+          if (this.isLocalhost()) return true;
+          return location.protocol === 'http:' && this.baseUrl === location.origin && location.hostname !== '192.168.7.1';
+        }
+
+        setState(state, detail = '') {
+          this.state = state;
+          this.detail = detail;
+          this.onStateChange(state, this.device, detail);
+        }
+
+        enqueue(task) {
+          this.queue = this.queue.then(task, task);
+          return this.queue;
+        }
+
+        request(path, { method = 'GET', body = null, timeout = 1500 } = {}) {
+          return this.enqueue(async () => {
+            const controller = new AbortController();
+            const id = setTimeout(() => controller.abort(), timeout);
+            try {
+              const res = await fetch(`${this.baseUrl}${path}`, {
+                method,
+                headers: body ? { 'Content-Type': 'application/json' } : {},
+                body: body ? JSON.stringify(body) : null,
+                signal: controller.signal,
+                cache: 'no-store'
+              });
+              const text = await res.text();
+              if (!res.ok) {
+                const err = new Error(`HTTP ${res.status}`);
+                err.status = res.status;
+                throw err;
+              }
+              await new Promise((r) => setTimeout(r, 60));
+              return text ? JSON.parse(text) : {};
+            } finally {
+              clearTimeout(id);
+            }
+          });
+        }
+
+        async ping(manual = false) {
+          if (this.state === 'BUSY') return;
+          if (!manual && document.visibilityState !== 'visible') return;
+          if (manual) this.setState('CHECKING', 'Prüfe Verbindung…');
+
+          try {
+            this.device = await this.request('/api/getFirmwareVersion', { timeout: 1100 });
+            this.setState('ONLINE');
+          } catch (err) {
+            this.device = null;
+            if (err.status === 401 && this.isBridgeOrigin()) {
+              this.setState('LOCKED', 'PIN erforderlich');
+              redirectToLanLogin();
+              return;
+            }
+            if (err.status === 502 && this.isBridgeOrigin()) {
+              this.setState('PROXY_ONLY', 'Proxy läuft, Controller nicht im Web-Config-Modus');
+              return;
+            }
+            const isHttpsBlocked = location.protocol === 'https:' && this.baseUrl.startsWith('http://') && !this.isLocalhost();
+            if (isHttpsBlocked) {
+              this.setState('BLOCKED', 'HTTPS blockiert http://192.168.7.1 – nutze den lokalen Proxy');
+              return;
+            }
+            if (this.isBridgeOrigin()) {
+              try {
+                await this.request('/bridge/health', { timeout: 600 });
+                this.setState('PROXY_ONLY', 'Proxy läuft, Controller nicht erreichbar');
+                return;
+              } catch {}
+              this.setState('OFFLINE', 'Bridge (Start-Hub.cmd / gp2040-bridge.cmd) nicht gestartet');
+              return;
+            }
+            this.setState('OFFLINE', err.message || 'Nicht erreichbar');
+          }
+        }
+
+        startPolling(ms) {
+          clearInterval(this.timer);
+          if (ms > 0) {
+            this.ping();
+            this.timer = setInterval(() => this.ping(), ms);
+          } else {
+            this.ping(true);
+          }
+        }
+      }
+
+      const bridge = new GP2040Bridge(cfg.baseUrl);
+
+      // ===== BOARD-PROFIL =====
+      function initBoards() {
+        const sel = $('boardSelect');
+        sel.textContent = '';
+        for (const b of BOARDS) {
+          const opt = document.createElement('option');
+          opt.value = b.id;
+          opt.textContent = b.label;
+          sel.appendChild(opt);
+        }
+        sel.value = BOARDS.some((b) => b.id === cfg.board) ? cfg.board : 'FlatboxRev4';
+        applyBoardUI(false);
+
+        sel.addEventListener('change', () => {
+          cfg.board = sel.value;
+          saveConfig();
+          applyBoardUI(true);
+        });
+      }
+
+      function applyBoardUI(notify) {
+        const b = BOARDS.find((x) => x.id === cfg.board) || BOARDS[0];
+        $('heroBoardTitle').textContent = `${b.label} (${b.id})`;
+        $('boardSelect').value = b.id;
+        $('boardMismatchBar').classList.remove('show');
+        window.dispatchEvent(new CustomEvent('gp2040:board-change', { detail: b }));
+        document.querySelectorAll('iframe.embed-frame').forEach((frame) => {
+          try { frame.contentWindow?.postMessage({ type: 'gp2040:board-change', board: b }, '*'); } catch {}
+        });
+        if (notify) showToast(`Board-Profil: ${b.label}`);
+      }
+
+      // ===== TABS & KACHELN =====
+      const loadedEmbeds = new Set();
+
+      function buildNavigation() {
+        const tabbar = $('tabbar');
+        const grid = $('tileGrid');
+        const main = $('main');
+        tabbar.textContent = '';
+        grid.textContent = '';
+
+        for (const t of TOOLS) {
+          // Tab
+          const tb = document.createElement('button');
+          tb.className = 'tab-btn';
+          tb.setAttribute('role', 'tab');
+          tb.dataset.tab = t.id;
+          tb.setAttribute('aria-selected', t.id === cfg.activeTab ? 'true' : 'false');
+          tb.innerHTML = `${ICONS[t.icon]}<span>${t.label}</span>${t.key ? `<span class="kbd">${t.key}</span>` : ''}`;
+          tb.addEventListener('click', () => activateTab(t.id));
+          tabbar.appendChild(tb);
+
+          // Kachel
+          if (!t.hideTile) {
+            const tile = document.createElement('button');
+            tile.className = 'tile';
+            tile.addEventListener('click', () => activateTab(t.id));
+            tile.innerHTML = `
+              <div class="tile-head">
+                <span class="tile-icon">${ICONS[t.icon]}</span>
+                ${t.key ? `<span class="kbd">${t.key}</span>` : '<span class="kbd">⌘K</span>'}
+              </div>
+              <h3 class="tile-title">${t.label}</h3>
+              <p class="tile-desc">${t.desc}</p>
+              <div class="tile-foot">
+                <span class="badge ${t.badgeTone || ''}">${t.badge || ''}</span>
+                <span style="font-size:12px;color:var(--text-dim);">Öffnen →</span>
+              </div>`;
+            grid.appendChild(tile);
+          }
+
+          // Embed-Panel
+          if (t.type === 'embed' && !$(`panel-${t.id}`)) {
+            const sec = document.createElement('section');
+            sec.className = 'panel embed-panel';
+            sec.id = `panel-${t.id}`;
+            sec.setAttribute('role', 'tabpanel');
+            sec.innerHTML = `
+              <div class="embed-bar">
+                <span class="embed-url" id="url-${t.id}"></span>
+                <div class="btn-row">
+                  <button class="btn" data-reload="${t.id}" style="height:26px;padding:0 8px;font-size:12px;">Neu laden</button>
+                  <a class="btn" id="ext-${t.id}" target="_blank" rel="noopener noreferrer" style="height:26px;padding:0 8px;font-size:12px;">Neuer Tab</a>
+                </div>
+              </div>
+              <div id="mount-${t.id}" style="flex:1;display:flex;min-height:0;"></div>`;
+            main.appendChild(sec);
+          }
+        }
+
+        main.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-reload]');
+          if (btn) mountEmbed(btn.dataset.reload, true);
+        });
+      }
+
+      function mountEmbed(toolId, force = false) {
+        const url = (cfg.toolUrls[toolId] || '').trim();
+        const urlEl = $(`url-${toolId}`);
+        const extEl = $(`ext-${toolId}`);
+        const mount = $(`mount-${toolId}`);
+        if (!mount) return;
+
+        urlEl.textContent = url || 'Kein Pfad gesetzt';
+        extEl.href = isSafeUrl(url) ? url : '#';
+        extEl.style.display = isSafeUrl(url) ? '' : 'none';
+
+        if (!isSafeUrl(url)) {
+          mount.innerHTML = `<div class="embed-empty"><p>Kein gültiger Pfad für dieses Tool hinterlegt.</p><p>Setze einen relativen Pfad (z. B. <code>./tool.html</code>) oder eine <code>http(s)://</code>-URL in den Einstellungen.</p></div>`;
+          loadedEmbeds.delete(toolId);
+          return;
+        }
+
+        if (loadedEmbeds.has(toolId) && !force) return;
+        mount.textContent = '';
+        const iframe = document.createElement('iframe');
+        iframe.className = 'embed-frame';
+        iframe.title = toolId;
+        if (toolId === 'serial') iframe.setAttribute('allow', 'serial');
+        let iframeSrc = url;
+        if (/^\.{1,2}\//.test(url)) {
+          const sep = url.includes('?') ? '&' : '?';
+          iframeSrc = `${url}${sep}embed=1`;
+          if (bridge.baseUrl) iframeSrc += `&bridge=${encodeURIComponent(bridge.baseUrl)}`;
+        }
+        iframe.src = iframeSrc;
+        iframe.addEventListener('load', () => {
+          syncIframeContext(iframe);
+        });
+        mount.appendChild(iframe);
+        loadedEmbeds.add(toolId);
+      }
+
+      let testerActive = false;
+      function activateTab(tabId) {
+        if (!TOOLS.some((t) => t.id === tabId)) tabId = 'home';
+        cfg.activeTab = tabId;
+        saveConfig();
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.setAttribute('aria-selected', btn.dataset.tab === tabId ? 'true' : 'false');
+        });
+        document.querySelectorAll('.panel').forEach((p) => {
+          p.classList.toggle('active', p.id === `panel-${tabId}`);
+        });
+
+        const tool = TOOLS.find((t) => t.id === tabId);
+        if (tool?.type === 'embed') mountEmbed(tabId, false);
+
+        testerActive = tabId === 'tester';
+        if (testerActive) startTesterLoop();
+        if (tabId === 'tools') refreshLocalTools();
+      }
+
+      function syncIframeContext(frame) {
+        const b = BOARDS.find((x) => x.id === cfg.board) || BOARDS[0];
+        try {
+          frame.contentWindow?.postMessage({ type: 'gp2040:bridge-config', baseUrl: bridge.baseUrl }, '*');
+          frame.contentWindow?.postMessage({ type: 'gp2040:board-change', board: b }, '*');
+          frame.contentWindow?.postMessage({ type: 'gp2040:bridge-status', state: bridge.state, device: bridge.device }, '*');
+          frame.contentWindow?.postMessage({ type: 'gp2040:theme-change', theme: cfg.theme }, '*');
+        } catch {}
+      }
+
+      function broadcastBridgeToIframes() {
+        document.querySelectorAll('iframe.embed-frame').forEach(syncIframeContext);
+      }
+
+      // ===== THEME & DENSITY =====
+      function applyAppearance() {
+        document.documentElement.dataset.theme = cfg.theme;
+        document.documentElement.dataset.density = cfg.density;
+        const mtc = $('metaThemeColor');
+        if (mtc) mtc.setAttribute('content', cfg.theme === 'light' ? '#ffffff' : '#151a24');
+        $('btnDensity').classList.toggle('active', cfg.density === 'compact');
+        $('bridgeEndpointHint').textContent = `Ziel: ${cfg.baseUrl}`;
+        if (typeof broadcastBridgeToIframes === 'function') broadcastBridgeToIframes();
+      }
+
+      // ===== BRIDGE UI =====
+      function renderBridgeState(state, device, detail) {
+        const pill = $('pillBridge');
+        const dot = $('dotBridge');
+        const lbl = $('lblBridge');
+        const badge = $('bridgeStateBadge');
+        pill.dataset.state = state;
+        if (state !== 'ONLINE') $('boardMismatchBar').classList.remove('show');
+        dot.className = 'dot';
+        badge.className = 'badge';
+        badge.textContent = state;
+
+        let text = 'Web-Config offline';
+        let tip = 'Starte Start-Hub.cmd (oder gp2040-bridge.cmd) und halte beim Anstecken S2 (Start) gedrückt, um in den Web-Configurator zu booten.';
+
+        if (state === 'ONLINE') {
+          dot.classList.add('ok');
+          badge.classList.add('ok');
+          const board = device?.boardConfigLabel || device?.boardConfig || 'GP2040-CE';
+          const ver = device?.version || '';
+          text = ver ? `${board} · ${ver}` : board;
+          tip = `Verbunden über ${bridge.baseUrl}. Requests laufen strikt sequenziell (60 ms Pause).`;
+          checkBoardMismatch(device?.boardConfig || '');
+        } else if (state === 'PROXY_ONLY') {
+          dot.classList.add('warn');
+          badge.classList.add('warn');
+          text = 'Proxy OK · Kein Pad';
+          tip = 'gp2040-bridge.cmd läuft, aber 192.168.7.1 antwortet nicht. Controller im Web-Config-Modus anschließen.';
+        } else if (state === 'BLOCKED') {
+          dot.classList.add('warn');
+          badge.classList.add('warn');
+          text = 'CORS blockiert';
+          tip = 'HTTPS blockiert direkte Zugriffe auf http://192.168.7.1. Stelle in den Einstellungen auf http://127.0.0.1:8787 um und starte gp2040-bridge.cmd.';
+        } else if (state === 'CHECKING' || state === 'BUSY') {
+          dot.classList.add('busy');
+          badge.classList.add('accent');
+          text = detail || 'Prüfe…';
+        } else if (state === 'LOCKED') {
+          dot.classList.add('warn');
+          badge.classList.add('warn');
+          text = 'PIN erforderlich';
+          tip = 'LAN-Sitzung abgelaufen oder abgemeldet. Bitte erneut mit Einmal-PIN anmelden.';
+        } else if (state === 'ERROR') {
+          dot.classList.add('err');
+          text = 'Fehler';
+          tip = detail || 'Unbekannter Fehler.';
+        }
+
+        lbl.textContent = text;
+        pill.title = `${text}${detail ? ' — ' + detail : ''}`;
+        $('bridgeTip').textContent = tip;
+
+        const online = state === 'ONLINE';
+        ['btnQuickBackup', 'btnBridgeBackup', 'btnBridgeMacros', 'btnRebootPad', 'btnRebootBootsel'].forEach((id) => {
+          $(id).disabled = !online;
+        });
+
+        const kv = $('bridgeKv');
+        kv.textContent = '';
+        const rows = [
+          ['Status', state],
+          ['Endpunkt', bridge.baseUrl],
+          ['Board', device?.boardConfig || '—'],
+          ['Version', device?.version || '—'],
+          ['MCU / File', device?.boardConfigFileName || '—'],
+          ['Hinweis', detail || '—']
+        ];
+        for (const [k, v] of rows) {
+          const dk = document.createElement('div'); dk.className = 'kv-k'; dk.textContent = k;
+          const dv = document.createElement('div'); dv.className = 'kv-v'; dv.textContent = v;
+          kv.append(dk, dv);
+        }
+        broadcastBridgeToIframes();
+      }
+
+      let detectedBoardId = null;
+      function checkBoardMismatch(reported) {
+        if (!reported) return;
+        const match = BOARDS.find((b) => b.id.toLowerCase() === reported.toLowerCase());
+        if (match && match.id !== cfg.board) {
+          detectedBoardId = match.id;
+          $('boardMismatchText').textContent = `Verbundener Controller meldet "${match.label}" (${match.id}), gewählt ist "${cfg.board}".`;
+          $('boardMismatchBar').classList.add('show');
+        }
+      }
+
+      async function runBackup() {
+        bridge.setState('BUSY', 'Backup läuft…');
+        appendLog('bridgeLog', 'Starte Komplett-Backup…');
+        const out = { _meta: { exportedAt: new Date().toISOString(), boardProfile: cfg.board, source: bridge.baseUrl } };
+        let okCount = 0;
+        for (const ep of BACKUP_ENDPOINTS) {
+          try {
+            out[ep] = await bridge.request(`/api/${ep}`, { timeout: 2500 });
+            okCount++;
+            appendLog('bridgeLog', `GET /api/${ep} OK`, 'ok');
+          } catch (err) {
+            appendLog('bridgeLog', `GET /api/${ep} übersprungen (${err.message})`, 'warn');
+          }
+        }
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        const board = (bridge.device?.boardConfig || cfg.board).replace(/[^a-zA-Z0-9_-]/g, '');
+        const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `gp2040_${board}_${stamp}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        appendLog('bridgeLog', `Backup gespeichert (${okCount}/${BACKUP_ENDPOINTS.length} Endpunkte).`, 'ok');
+        showToast(`Backup gespeichert (${okCount} Bereiche)`);
+        bridge.setState('ONLINE');
+      }
+
+      async function pullMacros() {
+        bridge.setState('BUSY', 'Lade Makros…');
+        try {
+          const data = await bridge.request('/api/getMacroAddonOptions', { timeout: 3000 });
+          const count = Array.isArray(data.macroList) ? data.macroList.length : 0;
+          appendLog('bridgeLog', `Makros geladen: ${count} Slots (enabled=${Boolean(data.enabled)}).`, 'ok');
+          showToast(`${count} Makro-Slots abgerufen`);
+          bridge.setState('ONLINE');
+        } catch (err) {
+          appendLog('bridgeLog', `Makro-Pull fehlgeschlagen: ${err.message}`, 'err');
+          bridge.setState('ERROR', err.message);
+        }
+      }
+
+      async function rebootDevice(bootMode, label = String(bootMode)) {
+        if (bootMode === 2 && !confirm('Controller wirklich in den BOOTSEL-Modus (Flash-Laufwerk) neu starten?')) return;
+        bridge.setState('BUSY', 'Reboot…');
+        try {
+          await bridge.request('/api/reboot', { method: 'POST', body: { bootMode }, timeout: 2500 });
+        } catch {}
+        appendLog('bridgeLog', `Reboot (${label}, bootMode=${bootMode}) gesendet.`, 'warn');
+        showToast(`Reboot (${label}) ausgelöst`);
+        bridge.device = null;
+        bridge.setState('OFFLINE', 'Neustart ausgelöst');
+      }
+
+      bridge.onStateChange = renderBridgeState;
+
+      // ===== GAMEPAD API =====
+      function getActiveGamepad() {
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        for (const p of pads) {
+          if (p && p.connected) return p;
+        }
+        return null;
+      }
+
+      let lastGpId = null;
+      function updateGamepadPill() {
+        const gp = getActiveGamepad();
+        const dot = $('dotGamepad');
+        const lbl = $('lblGamepad');
+        const pill = $('pillGamepad');
+        if (gp) {
+          dot.className = 'dot ok';
+          const clean = gp.id.replace(/\s*\(STANDARD GAMEPAD.*?\)/i, '').trim();
+          lbl.textContent = clean || 'Gamepad verbunden';
+          pill.title = `Verbunden: ${gp.id}`;
+          if (lastGpId !== gp.id) {
+            lastGpId = gp.id;
+            buildTesterGrid(gp);
+          }
+        } else {
+          dot.className = 'dot';
+          lbl.textContent = 'Kein Gamepad';
+          pill.title = 'Kein Gamepad verbunden – drücke einen Button am Controller';
+          if (lastGpId !== null) {
+            lastGpId = null;
+            $('testerStatus').textContent = 'Gamepad getrennt.';
+            $('testerMeta').textContent = '0 Buttons · 0 Achsen';
+            $('gpButtons').textContent = '';
+            $('gpAxes').textContent = '';
+          }
+        }
+      }
+
+      let btnCells = [];
+      let prevPressed = [];
+      let axisFills = [];
+      let axisVals = [];
+
+      function buildTesterGrid(gp) {
+        $('testerStatus').textContent = gp.id;
+        $('testerMeta').textContent = `${gp.buttons.length} Buttons · ${gp.axes.length} Achsen`;
+        const bWrap = $('gpButtons');
+        bWrap.textContent = '';
+        btnCells = [];
+        prevPressed = new Array(gp.buttons.length).fill(false);
+
+        gp.buttons.forEach((_, i) => {
+          const cell = document.createElement('div');
+          cell.className = 'gp-btn-cell';
+          cell.innerHTML = `<strong>${GP_LABELS[i] || 'Btn ' + i}</strong><span>#${i}</span>`;
+          bWrap.appendChild(cell);
+          btnCells.push(cell);
+        });
+
+        const aWrap = $('gpAxes');
+        aWrap.textContent = '';
+        axisFills = [];
+        axisVals = [];
+        gp.axes.forEach((_, i) => {
+          const row = document.createElement('div');
+          row.className = 'axis-row';
+          row.innerHTML = `<span>Achse ${i}</span><div class="axis-track"><div class="axis-center"></div><div class="axis-fill"></div></div><span style="text-align:right;">0.00</span>`;
+          aWrap.appendChild(row);
+          axisFills.push(row.querySelector('.axis-fill'));
+          axisVals.push(row.lastElementChild);
+        });
+      }
+
+      let rafId = null;
+      function startTesterLoop() {
+        if (rafId !== null) return;
+        const step = () => {
+          if (!testerActive || document.visibilityState !== 'visible') {
+            rafId = null;
+            return;
+          }
+          const gp = getActiveGamepad();
+          if (gp) {
+            if (btnCells.length !== gp.buttons.length) buildTesterGrid(gp);
+            gp.buttons.forEach((b, i) => {
+              const p = b.pressed || b.value > 0.5;
+              if (p !== prevPressed[i]) {
+                prevPressed[i] = p;
+                btnCells[i].classList.toggle('pressed', p);
+                if (p) appendLog('gpLog', `DOWN ${GP_LABELS[i] || 'Btn ' + i} (#${i})`, 'ok');
+              }
+            });
+            gp.axes.forEach((v, i) => {
+              const pct = Math.min(1, Math.max(-1, v)) * 50;
+              axisFills[i].style.left = pct >= 0 ? '50%' : `${50 + pct}%`;
+              axisFills[i].style.width = `${Math.abs(pct)}%`;
+              axisVals[i].textContent = v.toFixed(2);
+            });
+          }
+          rafId = requestAnimationFrame(step);
+        };
+        rafId = requestAnimationFrame(step);
+      }
+
+      window.addEventListener('gamepadconnected', updateGamepadPill);
+      window.addEventListener('gamepaddisconnected', updateGamepadPill);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && testerActive) startTesterLoop(); });
+      setInterval(() => { if (document.visibilityState === 'visible') updateGamepadPill(); }, 1000);
+
+      // ===== MODALS & COMMAND PALETTE =====
+      function closeAllModals() {
+        $('paletteBackdrop').classList.remove('open');
+        $('settingsBackdrop').classList.remove('open');
+        $('helpBackdrop').classList.remove('open');
+        $('lanBackdrop').classList.remove('open');
+      }
+
+      let paletteItems = [];
+      let paletteIdx = 0;
+
+      function getPaletteActions() {
+        const items = [];
+        for (const t of TOOLS) {
+          items.push({ title: t.label, meta: 'Tab', key: t.key, run: () => activateTab(t.id) });
+        }
+        for (const b of BOARDS) {
+          items.push({ title: `Board: ${b.label}`, meta: b.id, key: '', run: () => { cfg.board = b.id; saveConfig(); applyBoardUI(true); } });
+        }
+        items.push({ title: 'Controller jetzt prüfen', meta: 'Bridge', key: 'R', run: () => bridge.ping(true) });
+        items.push({ title: 'Kompakte Ansicht umschalten', meta: 'UI', key: 'C', run: toggleDensity });
+        items.push({ title: 'Dark / Light Mode umschalten', meta: 'UI', key: 'T', run: toggleTheme });
+        if (deferredInstallPrompt && !isStandalonePwa()) {
+          items.push({ title: 'Als App installieren (PWA)', meta: 'App', key: '', run: triggerPwaInstall });
+        }
+        items.push({ title: 'PWA Offline-Cache leeren', meta: 'App', key: '', run: clearPwaCache });
+        items.push({ title: 'Einstellungen öffnen', meta: 'Hub', key: '', run: openSettings });
+        items.push({ title: 'Tastatur-Shortcuts anzeigen', meta: 'Hilfe', key: '?', run: () => $('helpBackdrop').classList.add('open') });
+        return items;
+      }
+
+      function openPalette() {
+        closeAllModals();
+        $('paletteBackdrop').classList.add('open');
+        const inp = $('paletteInput');
+        inp.value = '';
+        paletteIdx = 0;
+        renderPalette('');
+        setTimeout(() => inp.focus(), 10);
+      }
+
+      function renderPalette(q) {
+        const needle = q.trim().toLowerCase();
+        paletteItems = getPaletteActions().filter((it) =>
+          !needle || it.title.toLowerCase().includes(needle) || it.meta.toLowerCase().includes(needle)
+        );
+        if (paletteIdx >= paletteItems.length) paletteIdx = 0;
+        const list = $('paletteList');
+        list.textContent = '';
+        if (!paletteItems.length) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'padding:14px;text-align:center;color:var(--text-muted);font-size:13px;';
+          empty.textContent = 'Keine Treffer.';
+          list.appendChild(empty);
+          return;
+        }
+        paletteItems.forEach((it, i) => {
+          const btn = document.createElement('button');
+          btn.className = `palette-item${i === paletteIdx ? ' selected' : ''}`;
+          btn.innerHTML = `<div><div>${it.title}</div><div class="palette-meta">${it.meta}</div></div>${it.key ? `<span class="kbd">${it.key}</span>` : ''}`;
+          btn.addEventListener('click', () => { closeAllModals(); it.run(); });
+          list.appendChild(btn);
+        });
+        list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
+      }
+
+      function openSettings() {
+        closeAllModals();
+        $('cfgBaseUrl').value = cfg.baseUrl;
+        $('cfgPoll').value = String(cfg.pollMs);
+        $('cfgTheme').value = cfg.theme;
+        $('cfgDensity').value = cfg.density;
+        $('cfgSwEnabled').checked = cfg.swEnabled !== false;
+        $('cfgSwEnabled').disabled = !canUseServiceWorker();
+        updatePwaUi();
+        const wrap = $('cfgToolPaths');
+        wrap.textContent = '';
+        for (const t of TOOLS.filter((x) => x.type === 'embed')) {
+          const row = document.createElement('div');
+          row.className = 'field';
+          const lbl = document.createElement('label');
+          lbl.textContent = t.label;
+          lbl.htmlFor = `cfg-url-${t.id}`;
+          const inp = document.createElement('input');
+          inp.className = 'input';
+          inp.id = `cfg-url-${t.id}`;
+          inp.value = cfg.toolUrls[t.id] || '';
+          inp.placeholder = DEFAULT_TOOL_URLS[t.id] || './tool.html';
+          row.append(lbl, inp);
+          wrap.appendChild(row);
+        }
+        $('settingsBackdrop').classList.add('open');
+      }
+
+      function toggleDensity() {
+        cfg.density = cfg.density === 'compact' ? 'normal' : 'compact';
+        saveConfig();
+        applyAppearance();
+        showToast(cfg.density === 'compact' ? 'Kompakte Ansicht aktiv' : 'Normale Ansicht aktiv');
+      }
+
+      function toggleTheme() {
+        cfg.theme = cfg.theme === 'dark' ? 'light' : 'dark';
+        saveConfig();
+        applyAppearance();
+        showToast(cfg.theme === 'dark' ? 'Dark Mode aktiv' : 'Light Mode aktiv');
+      }
+
+      // ===== EVENTS =====
+      $('btnHome').addEventListener('click', () => activateTab('home'));
+      $('pillGamepad').addEventListener('click', () => activateTab('tester'));
+      $('pillBridge').addEventListener('click', () => activateTab('bridge'));
+      $('btnPing').addEventListener('click', () => bridge.ping(true));
+      $('btnPalette').addEventListener('click', openPalette);
+      $('btnDensity').addEventListener('click', toggleDensity);
+      $('btnSettings').addEventListener('click', openSettings);
+      $('btnShortcuts').addEventListener('click', () => { closeAllModals(); $('helpBackdrop').classList.add('open'); });
+      $('btnCloseSettings').addEventListener('click', closeAllModals);
+      $('btnCloseHelp').addEventListener('click', closeAllModals);
+      $('btnClearLog').addEventListener('click', () => { $('gpLog').textContent = 'Warte auf Eingaben…'; });
+      $('btnClearBridgeLog').addEventListener('click', () => { $('bridgeLog').textContent = 'Bereit.'; });
+      $('btnBridgeRefresh').addEventListener('click', () => bridge.ping(true));
+      $('btnQuickBackup').addEventListener('click', runBackup);
+      $('btnBridgeBackup').addEventListener('click', runBackup);
+      $('btnBridgeMacros').addEventListener('click', pullMacros);
+      $('btnRebootPad').addEventListener('click', () => rebootDevice(0, 'Gamepad'));
+      $('btnRebootBootsel').addEventListener('click', () => rebootDevice(2, 'BOOTSEL'));
+      $('btnApplyDetectedBoard').addEventListener('click', () => {
+        if (!detectedBoardId) return;
+        cfg.board = detectedBoardId;
+        saveConfig();
+        applyBoardUI(true);
+      });
+
+      document.querySelectorAll('[data-preset-url]').forEach((btn) => {
+        btn.addEventListener('click', () => { $('cfgBaseUrl').value = btn.dataset.presetUrl; });
+      });
+
+      $('btnSaveCfg').addEventListener('click', () => {
+        const rawUrl = $('cfgBaseUrl').value.trim();
+        cfg.baseUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl.replace(/\/$/, '') : 'http://127.0.0.1:8787';
+        cfg.pollMs = Number($('cfgPoll').value) || 0;
+        cfg.theme = $('cfgTheme').value === 'light' ? 'light' : 'dark';
+        cfg.density = $('cfgDensity').value === 'compact' ? 'compact' : 'normal';
+        const prevSw = cfg.swEnabled !== false;
+        cfg.swEnabled = $('cfgSwEnabled').checked;
+        if (prevSw !== cfg.swEnabled) syncServiceWorker();
+        for (const t of TOOLS.filter((x) => x.type === 'embed')) {
+          const val = $(`cfg-url-${t.id}`).value.trim();
+          if (cfg.toolUrls[t.id] !== val) {
+            cfg.toolUrls[t.id] = val;
+            if (cfg.activeTab === t.id) mountEmbed(t.id, true);
+            else loadedEmbeds.delete(t.id);
+          }
+        }
+        saveConfig();
+        applyAppearance();
+        bridge.setBaseUrl(cfg.baseUrl);
+        broadcastBridgeToIframes();
+        bridge.startPolling(cfg.pollMs);
+        if (cfg.activeTab === 'tools') refreshLocalTools();
+        closeAllModals();
+        showToast('Einstellungen gespeichert');
+      });
+
+      $('btnResetCfg').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        cfg = loadConfig();
+        loadedEmbeds.clear();
+        applyAppearance();
+        applyBoardUI(false);
+        bridge.setBaseUrl(cfg.baseUrl);
+        bridge.startPolling(cfg.pollMs);
+        closeAllModals();
+        activateTab('home');
+        showToast('Einstellungen zurückgesetzt');
+      });
+
+      [$('paletteBackdrop'), $('settingsBackdrop'), $('helpBackdrop'), $('lanBackdrop')].forEach((bd) => {
+        bd.addEventListener('click', (e) => { if (e.target === bd) closeAllModals(); });
+      });
+
+      $('paletteInput').addEventListener('input', (e) => {
+        paletteIdx = 0;
+        renderPalette(e.target.value);
+      });
+      $('paletteInput').addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          paletteIdx = (paletteIdx + 1) % Math.max(1, paletteItems.length);
+          renderPalette(e.target.value);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          paletteIdx = (paletteIdx - 1 + Math.max(1, paletteItems.length)) % Math.max(1, paletteItems.length);
+          renderPalette(e.target.value);
+        } else if (e.key === 'Enter' && paletteItems[paletteIdx]) {
+          e.preventDefault();
+          const fn = paletteItems[paletteIdx].run;
+          closeAllModals();
+          fn();
+        }
+      });
+
+      // ===== GLOBALE SHORTCUTS =====
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if ($('paletteBackdrop').classList.contains('open')) closeAllModals();
+          else openPalette();
+          return;
+        }
+        if (e.key === 'Escape') {
+          closeAllModals();
+          return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+        if (document.querySelector('.backdrop.open')) return;
+
+        const k = e.key.toLowerCase();
+        if (k === 'h' || k === '0') { activateTab('home'); return; }
+        const matched = k ? TOOLS.find((t) => t.key && t.key === k) : null;
+        if (matched) { activateTab(matched.id); return; }
+        if (k === 'r') { bridge.ping(true); showToast('Prüfe Controller…'); }
+        else if (k === 'c') toggleDensity();
+        else if (k === 't') toggleTheme();
+        else if (e.key === '?') $('helpBackdrop').classList.add('open');
+      });
+
+      // ===== LOKALE TOOLS (FLASH & BACKUP) =====
+      let jobPollTimer = null;
+
+      async function refreshLocalTools() {
+        const notice = $('toolsNoticeBar');
+        const noticeTxt = $('toolsNoticeText');
+        const flashBadge = $('toolsFlashBadge');
+        const backupBadge = $('toolsBackupBadge');
+        const flashHint = $('flashMissingHint');
+        const backupHint = $('backupMissingHint');
+        notice.classList.remove('show');
+        flashHint.textContent = '';
+        backupHint.textContent = '';
+
+        document.querySelectorAll('[data-run-tool]').forEach((b) => { b.disabled = true; });
+
+        if (!bridge.isBridgeOrigin()) {
+          flashBadge.textContent = 'Nur lokal';
+          backupBadge.textContent = 'Nur lokal';
+          noticeTxt.textContent = 'Lokale Skripte lassen sich nur über gp2040-bridge.py starten.';
+          notice.classList.add('show');
+          return;
+        }
+
+        try {
+          const res = await fetch(`${bridge.baseUrl}/bridge/tools`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          const canRun = (typeof data.can_run_tools === 'boolean') ? data.can_run_tools : Boolean(data.trusted_origin);
+          if (data.lan_tools_disabled) {
+            noticeTxt.textContent = 'Skript-Ausführung im LAN ist standardmäßig gesperrt. Starte die Bridge am PC mit „--lan --lan-allow-tools“, um Flash/Backup auch remote zu erlauben.';
+            notice.classList.add('show');
+          } else if (!data.trusted_origin) {
+            noticeTxt.textContent = `Aus Sicherheitsgründen ist der Skript-Start von dieser Seite (${location.origin}) gesperrt. Öffne den Hub direkt über ${bridge.baseUrl}/gp2040-hub.html.`;
+            notice.classList.add('show');
+          }
+
+          const prereqRow = $('toolsPrereqRow');
+          prereqRow.textContent = '';
+          const pr = data.prereqs || {};
+          const mkBadge = (label, ok) => {
+            const sp = document.createElement('span');
+            sp.className = `badge ${ok ? 'ok' : 'warn'}`;
+            sp.textContent = `${ok ? '✓' : '!'} ${label}`;
+            prereqRow.appendChild(sp);
+          };
+          mkBadge('PowerShell', Boolean(pr.powershell));
+          mkBadge('curl', Boolean(pr.curl));
+          mkBadge(pr.gh ? 'gh CLI' : 'gh CLI (nur für Releases)', Boolean(pr.gh));
+          mkBadge(pr.flash_nuke ? 'flash_nuke.uf2' : 'flash_nuke.uf2 (optional)', Boolean(pr.flash_nuke));
+
+          const nukeCb = $('optFlashNuke');
+          nukeCb.disabled = !pr.flash_nuke;
+          if (!pr.flash_nuke) nukeCb.checked = false;
+
+          const uf2Sel = $('optFlashUf2');
+          const prevUf2 = uf2Sel.value;
+          uf2Sel.textContent = '';
+          const defOpt = document.createElement('option');
+          defOpt.value = '';
+          defOpt.textContent = pr.gh ? 'Neuestes GitHub-Release (via gh CLI)' : 'GitHub-Release (gh CLI fehlt – lokale UF2 wählen)';
+          uf2Sel.appendChild(defOpt);
+          for (const u of data.uf2_files || []) {
+            const opt = document.createElement('option');
+            opt.value = u.path;
+            opt.textContent = `${u.path} (${u.size_kb} KB)`;
+            uf2Sel.appendChild(opt);
+          }
+          if (Array.from(uf2Sel.options).some((o) => o.value === prevUf2)) uf2Sel.value = prevUf2;
+          else if (!pr.gh && (data.uf2_files || []).length > 0) uf2Sel.value = data.uf2_files[0].path;
+
+          let flashReady = 0;
+          const flashMissing = new Set();
+          for (const t of data.tools || []) {
+            const btn = document.querySelector(`[data-run-tool="${t.id}"]`);
+            if (btn) btn.disabled = !(t.ready && canRun);
+            if (t.kind === 'flash') {
+              if (t.ready) flashReady++;
+              else (t.missing || []).forEach((m) => flashMissing.add(m));
+            } else if (t.id === 'backup-repo') {
+              backupBadge.textContent = t.ready ? 'Bereit' : 'Fehlt';
+              backupBadge.className = t.ready ? 'badge ok' : 'badge warn';
+              if (!t.ready) backupHint.textContent = `Fehlt: ${(t.missing || []).join(', ')}`;
+            }
+          }
+          flashBadge.textContent = `${flashReady}/3 bereit`;
+          flashBadge.className = flashReady === 3 ? 'badge ok' : (flashReady > 0 ? 'badge warn' : 'badge');
+          if (flashMissing.size) {
+            flashHint.textContent = `Fehlt: ${Array.from(flashMissing).join(', ')}`;
+          } else if (!pr.gh) {
+            flashHint.textContent = 'Hinweis: Ohne GitHub CLI (gh) lokale .uf2-Dateien in downloads/ ablegen und oben auswählen.';
+          } else {
+            flashHint.textContent = 'Standardmäßig lädt auto-flash.ps1 das neueste Draft-Release (Haken für normale Releases).';
+          }
+        } catch (err) {
+          flashBadge.textContent = 'Bridge aus';
+          backupBadge.textContent = 'Bridge aus';
+          flashBadge.className = 'badge';
+          backupBadge.className = 'badge';
+          noticeTxt.textContent = 'gp2040-bridge.py (v2) nicht erreichbar. Starte Start-Hub.cmd oder gp2040-bridge.cmd.';
+          notice.classList.add('show');
+        }
+      }
+
+      async function runLocalTool(toolId) {
+        const log = $('toolsLog');
+        const badge = $('toolsJobBadge');
+        clearInterval(jobPollTimer);
+
+        const options = {};
+        if (toolId.startsWith('flash-')) {
+          options.no_bootsel = $('optFlashNoBootsel').checked;
+          options.macros_only = $('optFlashMacrosOnly').checked;
+          options.include_published = $('optFlashIncludePub').checked;
+          options.skip_backup = $('optFlashSkipBackup').checked;
+          options.skip_restore = $('optFlashSkipRestore').checked;
+          options.flash_nuke = $('optFlashNuke').checked;
+          options.local_uf2 = $('optFlashUf2').value || '';
+          options.use_bridge_url = $('optFlashViaBridge').checked;
+          options.console = true;
+          const srcTxt = options.local_uf2 ? `mit ${options.local_uf2}` : 'mit neuestem GitHub-Release';
+          if (!confirm(`Wirklich "${toolId}" ${srcTxt} starten?`)) return;
+        } else if (toolId === 'backup-repo') {
+          options.bundle = $('optBackupBundle').checked;
+          options.include_git = $('optBackupGit').checked;
+        }
+
+        badge.textContent = 'Startet…';
+        badge.className = 'badge accent';
+        try {
+          const res = await fetch(`${bridge.baseUrl}/bridge/tools/run`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: toolId, options })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+          if (data.mode === 'console') {
+            badge.textContent = 'Konsolenfenster';
+            badge.className = 'badge ok';
+            appendLog('toolsLog', data.message || `${toolId} gestartet.`, 'ok');
+            showToast(data.message || 'In Konsole gestartet');
+            return;
+          }
+
+          const jobId = data.job_id;
+          badge.textContent = 'Läuft…';
+          const poll = async () => {
+            try {
+              const jr = await fetch(`${bridge.baseUrl}/bridge/tools/job/${jobId}`, { cache: 'no-store' });
+              const jd = await jr.json();
+              if (!jd.ok || !jd.job) return;
+              log.textContent = jd.job.lines.join('\n');
+              log.scrollTop = log.scrollHeight;
+              if (jd.job.status === 'done') {
+                clearInterval(jobPollTimer);
+                badge.textContent = 'Fertig';
+                badge.className = 'badge ok';
+                showToast(`${jd.job.label} abgeschlossen`);
+              } else if (jd.job.status === 'error') {
+                clearInterval(jobPollTimer);
+                badge.textContent = `Fehler (${jd.job.returncode})`;
+                badge.className = 'badge warn';
+                showToast(`${jd.job.label} mit Fehler beendet`);
+              }
+            } catch {}
+          };
+          poll();
+          jobPollTimer = setInterval(poll, 500);
+        } catch (err) {
+          badge.textContent = 'Fehler';
+          badge.className = 'badge warn';
+          appendLog('toolsLog', `Fehler beim Start von ${toolId}: ${err.message}`, 'err');
+          showToast(err.message);
+        }
+      }
+
+      $('btnRefreshTools').addEventListener('click', refreshLocalTools);
+      document.querySelectorAll('[data-run-tool]').forEach((btn) => {
+        btn.addEventListener('click', () => runLocalTool(btn.dataset.runTool));
+      });
+
+      window.addEventListener('message', (ev) => {
+        const m = ev.data;
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'gp2040:target-changed' && m.target) {
+          showToast(`Ziel gewechselt: ${m.target}`);
+          bridge.ping(true);
+        } else if (m.type === 'gp2040:open-tab' && typeof m.tab === 'string') {
+          activateTab(m.tab);
+        }
+      });
+
+      // ===== PWA-APP-MODUS & SERVICE WORKER =====
+      let deferredInstallPrompt = null;
+      let swReg = null;
+
+      function isStandalonePwa() {
+        return window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      }
+
+      function canUseServiceWorker() {
+        return (
+          'serviceWorker' in navigator &&
+          (location.protocol === 'https:' ||
+            (location.protocol === 'http:' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')))
+        );
+      }
+
+      function updatePwaUi() {
+        const standalone = isStandalonePwa();
+        const canInstall = Boolean(deferredInstallPrompt) && !standalone;
+        const topBtn = $('btnInstallPwa');
+        const setBtn = $('btnSettingsInstallPwa');
+        if (topBtn) topBtn.style.display = canInstall ? 'inline-flex' : 'none';
+        if (setBtn) setBtn.style.display = canInstall ? 'inline-flex' : 'none';
+
+        const badge = $('pwaStatusBadge');
+        if (!badge) return;
+        if (location.protocol === 'file:') {
+          badge.className = 'badge';
+          badge.textContent = 'file:// (inaktiv)';
+        } else if (standalone) {
+          badge.className = 'badge ok';
+          badge.textContent = 'Installiert (App)';
+        } else if (canInstall) {
+          badge.className = 'badge accent';
+          badge.textContent = 'Installierbar';
+        } else if (swReg) {
+          badge.className = 'badge ok';
+          badge.textContent = 'SW aktiv';
+        } else if (cfg.swEnabled === false) {
+          badge.className = 'badge';
+          badge.textContent = 'SW deaktiviert';
+        } else {
+          badge.className = 'badge';
+          badge.textContent = 'Browser-Tab';
+        }
+      }
+
+      async function triggerPwaInstall() {
+        if (!deferredInstallPrompt) return;
+        try {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (outcome === 'accepted') showToast('GP2040-CE Hub wird als App installiert');
+        } catch {}
+        updatePwaUi();
+      }
+
+      async function syncServiceWorker() {
+        if (!canUseServiceWorker()) {
+          updatePwaUi();
+          return;
+        }
+        try {
+          if (cfg.swEnabled === false) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const r of regs) await r.unregister();
+            swReg = null;
+            showToast('Service Worker deaktiviert');
+          } else {
+            swReg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+          }
+        } catch {
+          swReg = null;
+        }
+        updatePwaUi();
+      }
+
+      async function clearPwaCache() {
+        if (!('caches' in window)) {
+          showToast('Cache API nicht verfügbar');
+          return;
+        }
+        try {
+          const keys = await caches.keys();
+          const targets = keys.filter((k) => k.startsWith('gp2040-hub-shell-'));
+          await Promise.all(targets.map((k) => caches.delete(k)));
+          showToast(targets.length ? 'PWA Offline-Cache geleert' : 'Kein Cache vorhanden');
+        } catch (err) {
+          showToast(`Cache-Fehler: ${err.message}`);
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updatePwaUi();
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        updatePwaUi();
+        showToast('Hub erfolgreich als App installiert');
+      });
+      window.matchMedia?.('(display-mode: standalone)').addEventListener?.('change', updatePwaUi);
+      $('btnInstallPwa')?.addEventListener('click', triggerPwaInstall);
+      $('btnSettingsInstallPwa')?.addEventListener('click', triggerPwaInstall);
+      $('btnClearPwaCache')?.addEventListener('click', clearPwaCache);
+
+      // ===== LAN-FREIGABE & EINMAL-PIN =====
+      let lanAuthInfo = null;
+      let lanRedirecting = false;
+
+      function redirectToLanLogin() {
+        if (lanRedirecting || location.protocol !== 'http:') return;
+        lanRedirecting = true;
+        const nxt = encodeURIComponent(location.pathname + location.search);
+        location.replace(`${bridge.baseUrl}/bridge/login?next=${nxt}`);
+      }
+
+      async function refreshLanStatus() {
+        const btn = $('btnLanModal');
+        const lbl = $('lblLanBtn');
+        if (!btn || !bridge.isBridgeOrigin()) {
+          if (btn) btn.style.display = 'none';
+          return null;
+        }
+        try {
+          const r = await fetch(`${bridge.baseUrl}/bridge/auth/status`, { cache: 'no-store' });
+          if (!r.ok) { btn.style.display = 'none'; return null; }
+          const d = await r.json();
+          updateMockAndShortcutUi(d);
+          if (!d.ok || !d.lan_mode) { btn.style.display = 'none'; lanAuthInfo = null; return null; }
+          lanAuthInfo = d;
+          btn.style.display = 'inline-flex';
+          btn.classList.toggle('active', Boolean(d.authenticated));
+          if (d.pin_required) {
+            redirectToLanLogin();
+            return d;
+          }
+          if (lbl) lbl.textContent = d.is_loopback ? `LAN (${d.session_count || 0})` : (d.readonly ? 'LAN (RO)' : 'LAN ✓');
+          return d;
+        } catch {
+          btn.style.display = 'none';
+          return null;
+        }
+      }
+
+      async function openLanModal() {
+        closeAllModals();
+        $('lanBackdrop').classList.add('open');
+        const body = $('lanModalBody');
+        body.textContent = '';
+        const loading = document.createElement('p');
+        loading.style.cssText = 'margin:0;color:var(--text-muted);font-size:13px;';
+        loading.textContent = 'Prüfe LAN-Status…';
+        body.appendChild(loading);
+
+        const d = await refreshLanStatus();
+        body.textContent = '';
+        if (!d) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;font-size:13px;color:var(--text-muted);';
+          p.textContent = 'LAN-Freigabe ist nicht aktiv (starte Start-Hub-LAN.cmd oder gp2040-bridge.py --lan).';
+          body.appendChild(p);
+          return;
+        }
+
+        if (d.is_loopback) {
+          const pinBox = document.createElement('div');
+          pinBox.style.cssText = 'padding:12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--bg);text-align:center;';
+          const pinLbl = document.createElement('div');
+          pinLbl.style.cssText = 'font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;';
+          pinLbl.textContent = d.reusable_pin ? 'Aktiver LAN-PIN' : 'Aktiver Einmal-PIN (rotiert nach Login)';
+          const pinVal = document.createElement('div');
+          pinVal.style.cssText = 'font-family:var(--font-mono);font-size:28px;font-weight:750;letter-spacing:0.22em;margin:6px 0 8px;color:var(--accent);';
+          pinVal.textContent = d.pin_formatted || d.pin || '—';
+          const pinBtns = document.createElement('div');
+          pinBtns.className = 'btn-row';
+          pinBtns.style.justifyContent = 'center';
+          const bCopy = document.createElement('button'); bCopy.className = 'btn'; bCopy.textContent = 'PIN kopieren';
+          bCopy.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(d.pin || ''); showToast('PIN kopiert'); } catch {}
+          });
+          const bRot = document.createElement('button'); bRot.className = 'btn'; bRot.textContent = 'Neuer PIN';
+          bRot.addEventListener('click', async () => {
+            const rr = await fetch(`${bridge.baseUrl}/bridge/auth/rotate-pin`, { method: 'POST' });
+            if (rr.ok) { showToast('Neuer Einmal-PIN erzeugt'); openLanModal(); }
+          });
+          pinBtns.append(bCopy, bRot);
+          pinBox.append(pinLbl, pinVal, pinBtns);
+          body.appendChild(pinBox);
+
+          const urlWrap = document.createElement('div');
+          urlWrap.className = 'field';
+          const ul = document.createElement('label'); ul.textContent = 'Adresse für Handy / Tablet (im selben WLAN)';
+          urlWrap.appendChild(ul);
+          const urls = d.lan_urls && d.lan_urls.length ? d.lan_urls : ['Keine LAN-IP erkannt — prüfe ipconfig'];
+          for (const u of urls) {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:6px;align-items:center;';
+            const inp = document.createElement('input');
+            inp.className = 'input'; inp.readOnly = true; inp.value = u;
+            inp.style.fontFamily = 'var(--font-mono)'; inp.style.fontSize = '12px';
+            row.appendChild(inp);
+            if (u.startsWith('http://')) {
+              const bc = document.createElement('button'); bc.className = 'btn'; bc.textContent = 'Kopieren';
+              bc.addEventListener('click', async () => {
+                try { await navigator.clipboard.writeText(u); showToast('URL kopiert'); } catch {}
+              });
+              row.appendChild(bc);
+            }
+            urlWrap.appendChild(row);
+          }
+          body.appendChild(urlWrap);
+
+          // Aktive LAN-Session-Liste laden
+          const sessWrap = document.createElement('div');
+          sessWrap.className = 'field';
+          const sl = document.createElement('label');
+          sl.textContent = `Aktive LAN-Geräte (${d.session_count || 0})`;
+          sessWrap.appendChild(sl);
+          const sList = document.createElement('div');
+          sList.style.cssText = 'display:flex;flex-direction:column;gap:5px;max-height:170px;overflow:auto;';
+          try {
+            const sr = await fetch(`${bridge.baseUrl}/bridge/auth/sessions`, { cache: 'no-store' });
+            const sd = sr.ok ? await sr.json() : null;
+            const rows = sd?.sessions || [];
+            if (!rows.length) {
+              const em = document.createElement('div');
+              em.style.cssText = 'font-size:12px;color:var(--text-dim);padding:6px 8px;border:1px dashed var(--border);border-radius:var(--radius-sm);';
+              em.textContent = 'Derzeit keine angemeldeten LAN-Geräte.';
+              sList.appendChild(em);
+            } else {
+              for (const s of rows) {
+                const r = document.createElement('div');
+                r.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;';
+                const left = document.createElement('div');
+                left.style.minWidth = '0';
+                const t1 = document.createElement('div');
+                t1.style.fontWeight = '600';
+                t1.textContent = `${s.ip} · ${s.device}`;
+                const t2 = document.createElement('div');
+                t2.style.cssText = 'font-size:11px;color:var(--text-muted);font-family:var(--font-mono);';
+                t2.textContent = `Login ${s.created_at} · Aktiv ${s.last_seen}`;
+                left.append(t1, t2);
+                const bk = document.createElement('button');
+                bk.className = 'btn danger';
+                bk.style.cssText = 'height:24px;padding:0 8px;font-size:11px;';
+                bk.textContent = 'Trennen';
+                bk.addEventListener('click', async () => {
+                  const kr = await fetch(`${bridge.baseUrl}/bridge/auth/revoke`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: s.id })
+                  });
+                  if (kr.ok) { showToast(`${s.ip} getrennt`); openLanModal(); }
+                });
+                r.append(left, bk);
+                sList.appendChild(r);
+              }
+            }
+          } catch {}
+          sessWrap.appendChild(sList);
+          body.appendChild(sessWrap);
+
+          const foot = document.createElement('div');
+          foot.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--border);';
+          const info = document.createElement('span');
+          info.style.cssText = 'font-size:11.8px;color:var(--text-muted);';
+          info.textContent = `Modus: ${d.readonly ? 'Nur lesen (--lan-readonly)' : 'Schreiben erlaubt'} · Skripte: ${d.allow_tools ? 'erlaubt' : 'gesperrt'}`;
+          const bRev = document.createElement('button'); bRev.className = 'btn danger'; bRev.textContent = 'Alle abmelden';
+          bRev.disabled = !(d.session_count > 0);
+          bRev.addEventListener('click', async () => {
+            const rr = await fetch(`${bridge.baseUrl}/bridge/auth/revoke-all`, { method: 'POST' });
+            if (rr.ok) { showToast('Alle LAN-Sitzungen beendet'); openLanModal(); }
+          });
+          foot.append(info, bRev);
+          body.appendChild(foot);
+        } else {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin:0;font-size:13px;';
+          p.textContent = `Dieses Gerät ist im LAN über ${location.host} angemeldet. ${d.readonly ? 'Nur-Lese-Modus aktiv: Änderungen am Controller sind gesperrt.' : 'Schreibzugriff auf den Controller ist erlaubt.'} Lokale PC-Skripte sind ${d.allow_tools ? 'erlaubt' : 'gesperrt'}.`;
+          const bOut = document.createElement('button');
+          bOut.className = 'btn danger';
+          bOut.textContent = 'Dieses Gerät abmelden';
+          bOut.addEventListener('click', async () => {
+            await fetch(`${bridge.baseUrl}/bridge/auth/logout`, { method: 'POST' }).catch(() => {});
+            redirectToLanLogin();
+          });
+          body.append(p, bOut);
+        }
+      }
+
+      $('btnLanModal')?.addEventListener('click', openLanModal);
+      $('btnCloseLan')?.addEventListener('click', closeAllModals);
+
+      // ===== MOCK, BACKUP-RETENTION & SHORTCUTS =====
+      function updateMockAndShortcutUi(statusData) {
+        const isMock = Boolean(statusData?.mock_mode);
+        const isLb = Boolean(statusData?.is_loopback);
+        const isWin = Boolean(statusData?.is_windows);
+
+        const mb = $('btnMockBadge');
+        if (mb) mb.style.display = isMock ? 'inline-flex' : 'none';
+        const mc = $('mockControlCard');
+        if (mc) mc.style.display = (isMock && isLb) ? 'block' : 'none';
+        if (isMock) {
+          if ($('mockBoardSel') && statusData.mock_board) $('mockBoardSel').value = statusData.mock_board;
+          if ($('mockSlotsSel') && statusData.mock_slots) $('mockSlotsSel').value = String(statusData.mock_slots);
+          if ($('mockInfoBadge')) $('mockInfoBadge').textContent = `${statusData.mock_board || 'FlatboxRev4'} · ${statusData.mock_slots || 10} Slots`;
+        }
+        const wr = $('winShortcutsRow');
+        if (wr) wr.style.display = (isWin && isLb) ? 'block' : 'none';
+      }
+
+      $('btnMockBadge')?.addEventListener('click', () => activateTab('bridge'));
+      $('btnMockReset')?.addEventListener('click', async () => {
+        const board = $('mockBoardSel').value;
+        const slots = Number($('mockSlotsSel').value) || 10;
+        try {
+          const r = await fetch(`${bridge.baseUrl}/bridge/mock/reset`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ board, slots })
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || `HTTP ${r.status}`);
+          showToast(`Mock zurückgesetzt: ${d.board} (${d.slots} Slots)`);
+          await refreshLanStatus();
+          bridge.ping(true);
+        } catch (err) { showToast(`Mock-Fehler: ${err.message}`); }
+      });
+
+      document.querySelectorAll('[data-lnk]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            const r = await fetch(`${bridge.baseUrl}/bridge/shortcuts/install`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ where: btn.dataset.lnk })
+            });
+            const d = await r.json();
+            if (!r.ok || !d.ok) throw new Error(d.error || `HTTP ${r.status}`);
+            showToast(`${d.created.length} Windows-Verknüpfung(en) erstellt`);
+          } catch (err) { showToast(`Fehler: ${err.message}`); }
+          finally { btn.disabled = false; }
+        });
+      });
+
+      function fmtBytesHub(b) {
+        if (b < 1024) return `${b} B`;
+        if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+        return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function updateRetDeleteBtn() {
+        const cbs = document.querySelectorAll('#retTbody input[type="checkbox"]:checked');
+        const btn = $('btnRetDelete');
+        if (!btn) return;
+        btn.textContent = `Ausgewählte löschen (${cbs.length})`;
+        btn.disabled = cbs.length === 0;
+      }
+
+      async function runRetentionPreview() {
+        const badge = $('retBadge');
+        const sum = $('retSummary');
+        const wrap = $('retListWrap');
+        const tbody = $('retTbody');
+        badge.textContent = 'Prüfe…';
+        try {
+          const r = await fetch(`${bridge.baseUrl}/bridge/backups/retention`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              keep_per_group: Number($('retKeepN').value) || 0,
+              max_age_days: Number($('retMaxAge').value) || 0,
+              scope: $('retScope').value,
+              mode: $('retMode').value
+            })
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || `HTTP ${r.status}`);
+          tbody.textContent = '';
+          sum.textContent = `${d.total_count} Einträge (${fmtBytesHub(d.total_bytes)}) · Vorgemerkt zum Löschen: ${d.delete_count} (${fmtBytesHub(d.delete_bytes)})`;
+          badge.textContent = d.delete_count ? `${d.delete_count} zum Löschen` : 'Alles sauber';
+          badge.className = d.delete_count ? 'badge warn' : 'badge ok';
+
+          if (!d.items.length) {
+            wrap.style.display = 'none';
+            updateRetDeleteBtn();
+            return;
+          }
+          wrap.style.display = 'block';
+          for (const it of d.items) {
+            const tr = document.createElement('tr');
+            if (it.action === 'delete') tr.style.background = 'var(--warn-soft)';
+            const tdC = document.createElement('td');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = it.name;
+            cb.checked = it.action === 'delete';
+            cb.addEventListener('change', updateRetDeleteBtn);
+            tdC.appendChild(cb);
+            const tdN = document.createElement('td');
+            tdN.style.fontFamily = 'var(--font-mono)';
+            tdN.textContent = it.kind === 'dir' ? `${it.name}/` : it.name;
+            const tdG = document.createElement('td'); tdG.textContent = `${it.kind} · ${it.group}`;
+            const tdD = document.createElement('td'); tdD.style.fontFamily = 'var(--font-mono)'; tdD.textContent = it.mtime_iso;
+            const tdS = document.createElement('td'); tdS.style.cssText = 'text-align:right;font-family:var(--font-mono);'; tdS.textContent = fmtBytesHub(it.size_bytes);
+            const tdR = document.createElement('td'); tdR.style.textAlign = 'right';
+            const sp = document.createElement('span');
+            sp.className = it.action === 'delete' ? 'badge warn' : 'badge ok';
+            sp.textContent = it.action === 'delete' ? `Löschen (${it.reason})` : 'Behalten';
+            tdR.appendChild(sp);
+            tr.append(tdC, tdN, tdG, tdD, tdS, tdR);
+            tbody.appendChild(tr);
+          }
+          updateRetDeleteBtn();
+        } catch (err) {
+          badge.textContent = 'Fehler';
+          badge.className = 'badge warn';
+          sum.textContent = err.message;
+          wrap.style.display = 'none';
+        }
+      }
+
+      $('btnRetPreview')?.addEventListener('click', runRetentionPreview);
+      $('btnRetDelete')?.addEventListener('click', async () => {
+        const names = Array.from(document.querySelectorAll('#retTbody input[type="checkbox"]:checked')).map((c) => c.value);
+        if (!names.length) return;
+        if (!confirm(`${names.length} Backup-Eintrag/Einträge endgültig aus backups/ löschen?`)) return;
+        try {
+          const r = await fetch(`${bridge.baseUrl}/bridge/backups/delete`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ names })
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || `HTTP ${r.status}`);
+          showToast(`${d.deleted.length} gelöscht (${fmtBytesHub(d.freed_bytes)} frei)`);
+          await runRetentionPreview();
+        } catch (err) { showToast(`Löschen fehlgeschlagen: ${err.message}`); }
+      });
+
+      // ===== INIT =====
+      const urlTab = new URLSearchParams(location.search).get('tab');
+      if (urlTab && TOOLS.some((t) => t.id === urlTab)) cfg.activeTab = urlTab;
+      initBoards();
+      applyAppearance();
+      buildNavigation();
+      activateTab(cfg.activeTab);
+      updateGamepadPill();
+      renderBridgeState('OFFLINE', null, 'Initialisiere…');
+      bridge.startPolling(cfg.pollMs);
+      syncServiceWorker();
+      refreshLanStatus();
+    })();
+  </script>
+</body>
+</html>

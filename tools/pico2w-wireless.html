@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE Pico 2 W WLAN/BLE-Manager</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .topbar-brand span { color: var(--accent); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 31px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .btn.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.45); color: var(--ok); }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .input, .select {
+      height: 31px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .input.sm, .select.sm { height: 26px; padding: 0 7px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; border: 1px solid;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    pre.code-out {
+      margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11.8px;
+      line-height: 1.5; max-height: 440px; overflow: auto; white-space: pre;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg); transition: border-color 0.12s, background 0.12s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--bg-elev-2); font-size: 11.5px; color: var(--text-muted); position: sticky; top: 0; z-index: 2; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--font-mono); }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .target-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .target-card.active { border-color: var(--ok); background: var(--ok-soft); }
+    .pin-chip {
+      display: inline-flex; flex-direction: column; gap: 2px;
+      padding: 8px 10px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border); min-width: 120px;
+    }
+    .pin-chip.ok { border-color: rgba(46,204,113,0.4); }
+    .pin-chip.err { border-color: var(--err); background: var(--err-soft); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>Pico 2 W WLAN/BLE-Manager</span></div>
+    <div class="row">
+      <button class="btn" id="btnRefresh">Bridge-Status prüfen</button>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+    <div class="row">
+      <span class="badge accent" id="activeTargetBadge">Ziel: —</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="statusBanner"></div>
+
+    <div class="grid-2">
+      <!-- GESPEICHERTE ZIELE -->
+      <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <h3>Gespeicherte Controller-Ziele (USB &amp; WLAN)</h3>
+        <p class="sub" style="margin:0;">Wechselt das aktive Upstream-Ziel von <code>gp2040-bridge.py</code> (v2.2) zur Laufzeit – der gesamte Hub, das Makro-Studio und der Fleet-Manager sprechen danach automatisch das gewählte Ziel an.</p>
+        <div id="targetList" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <h3>Neues Ziel hinzufügen</h3>
+          <div class="grid-2" style="gap:8px;">
+            <div class="field"><label for="newLabel">Name</label><input class="input sm" id="newLabel" placeholder="z. B. Pico 2 W Wohnzimmer"></div>
+            <div class="field"><label for="newUrl">URL (nur lokal / LAN / .local)</label><input class="input sm" id="newUrl" placeholder="http://192.168.178.50"></div>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <select class="select sm" id="newKind">
+              <option value="WLAN">WLAN (CYW43439)</option>
+              <option value="USB">USB (RNDIS)</option>
+              <option value="mDNS">mDNS (.local)</option>
+            </select>
+            <button class="btn sm primary" id="btnAddTarget">+ Ziel speichern</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CYW43439 PIN-GUARD & CHECKLISTE -->
+      <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <h3>CYW43439 Pin-Guard (RP2350 / Pico 2 W) <span class="badge" id="pinGuardBadge">Prüfe…</span></h3>
+          <p class="sub">Diese 4 GPIOs sind intern fest mit dem Funkchip verbunden. Der Check prüft automatisch deine gespeicherte Belegung aus dem Pinout-Planer (Tab 7).</p>
+          <div class="row" id="pinChips"></div>
+          <div id="pinGuardNote" class="sub" style="margin-top:8px;"></div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;">
+          <h3>WLAN / BLE Build-Snippet (<code>BoardConfig.h</code>)</h3>
+          <p class="sub">Zugangsdaten werden <strong>nicht</strong> in <code>localStorage</code> gespeichert – nur lokal im Arbeitsspeicher für den Export.</p>
+          <div class="grid-2" style="gap:8px;">
+            <div class="field"><label for="wifiSsid">WLAN SSID</label><input class="input sm" id="wifiSsid" placeholder="MeinWLAN" autocomplete="off"></div>
+            <div class="field"><label for="wifiPass">WLAN Passwort</label><input class="input sm" id="wifiPass" type="password" placeholder="••••••••" autocomplete="off"></div>
+          </div>
+          <div class="row" style="margin:8px 0;">
+            <label class="chk"><input type="checkbox" id="chkWifi" checked> WLAN WebConfig</label>
+            <label class="chk"><input type="checkbox" id="chkBle" checked> BLE (BTstack)</label>
+            <label class="chk"><input type="checkbox" id="chkEeprom64" checked> 64 KB EEPROM</label>
+            <button class="btn sm" id="btnCopySnippet" style="margin-left:auto;">Kopieren</button>
+          </div>
+          <pre class="code-out" id="snippetOut" style="max-height:200px;"></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'gp2040_wireless_targets_v1';
+      const PINOUT_KEY = 'gp2040_pinout_planner_v1';
+      const RESERVED = [
+        [23, 'CYW43 Power (WL_ON)'],
+        [24, 'CYW43 SPI IO'],
+        [25, 'CYW43 SPI CS'],
+        [29, 'CYW43 SPI CLK']
+      ];
+      const $ = (id) => document.getElementById(id);
+
+      let bridgeBase = (() => {
+        const p = new URLSearchParams(location.search).get('bridge');
+        if (p) return p.replace(/\/+$/, '');
+        if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|::1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.local$/i.test(location.hostname)) return location.origin;
+        return 'http://127.0.0.1:8787';
+      })();
+
+      let activeTarget = '';
+      let bridgeVersion = '';
+      let targets = (() => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (Array.isArray(p) && p.length) return p;
+          }
+        } catch {}
+        return [
+          { id: 'usb', label: 'Standard USB (WebConfig)', url: 'http://192.168.7.1', kind: 'USB', fixed: true },
+          { id: 'mdns', label: 'mDNS Standard', url: 'http://gp2040-ce.local', kind: 'mDNS' }
+        ];
+      })();
+
+      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(targets)); } catch {} }
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function isLocalTargetUrl(u) {
+        try {
+          const parsed = new URL(u);
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+          const h = parsed.hostname.toLowerCase();
+          return h === 'localhost' || h === '127.0.0.1' || h.endsWith('.local') ||
+            /^192\.168\.\d{1,3}\.\d{1,3}$/.test(h) ||
+            /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h) ||
+            /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(h);
+        } catch { return false; }
+      }
+
+      async function refreshBridge() {
+        const sb = $('statusBanner'); sb.textContent = '';
+        try {
+          const r = await fetch(`${bridgeBase}/bridge/health`, { cache: 'no-store' });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const h = await r.json();
+          activeTarget = (h.target || '').replace(/\/+$/, '');
+          bridgeVersion = String(h.version || '');
+          $('activeTargetBadge').textContent = `Ziel: ${activeTarget || '—'}`;
+          $('activeTargetBadge').className = 'badge ok';
+          const sr = await fetch(`${bridgeBase}/bridge/status?force=1`, { cache: 'no-store' });
+          const st = await sr.json();
+          const b = document.createElement('div');
+          b.className = st.controller_reachable ? 'banner ok' : 'banner info';
+          b.textContent = st.controller_reachable
+            ? `Bridge v${bridgeVersion} aktiv · Verbunden mit ${activeTarget} (${st.board || 'GP2040-CE'} ${st.firmware || ''})`
+            : `Bridge v${bridgeVersion} aktiv · Ziel ${activeTarget} antwortet aktuell nicht.`;
+          sb.appendChild(b);
+        } catch (err) {
+          $('activeTargetBadge').textContent = 'Bridge offline';
+          $('activeTargetBadge').className = 'badge err';
+          const b = document.createElement('div'); b.className = 'banner warn';
+          b.textContent = `gp2040-bridge.py (v2.2) nicht erreichbar (${err.message}). Starte Start-Hub.cmd.`;
+          sb.appendChild(b);
+        }
+        renderTargets();
+      }
+
+      async function activateTarget(url) {
+        const clean = url.replace(/\/+$/, '');
+        try {
+          const r = await fetch(`${bridgeBase}/bridge/target`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ target: clean })
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || `HTTP ${r.status}`);
+          activeTarget = d.target;
+          toast(`Bridge-Ziel gewechselt: ${activeTarget}`);
+          try { window.parent?.postMessage({ type: 'gp2040:target-changed', target: activeTarget }, '*'); } catch {}
+          await refreshBridge();
+        } catch (err) {
+          toast(`Wechsel fehlgeschlagen: ${err.message}`);
+        }
+      }
+
+      function renderTargets() {
+        const host = $('targetList'); host.textContent = '';
+        for (const t of targets) {
+          const isAct = activeTarget && t.url.replace(/\/+$/, '') === activeTarget;
+          const card = document.createElement('div');
+          card.className = `target-card${isAct ? ' active' : ''}`;
+          const left = document.createElement('div');
+          const nm = document.createElement('div'); nm.style.fontWeight = '700'; nm.textContent = t.label;
+          const ur = document.createElement('div'); ur.className = 'mono'; ur.style.fontSize = '11.5px'; ur.style.color = 'var(--text-muted)';
+          ur.textContent = `${t.url} · ${t.kind}`;
+          left.append(nm, ur);
+
+          const right = document.createElement('div'); right.className = 'row';
+          if (isAct) {
+            const sp = document.createElement('span'); sp.className = 'badge ok'; sp.textContent = 'AKTIV';
+            right.appendChild(sp);
+          } else {
+            const ba = document.createElement('button'); ba.className = 'btn sm primary'; ba.textContent = 'Aktivieren';
+            ba.addEventListener('click', () => activateTarget(t.url));
+            right.appendChild(ba);
+          }
+          if (!t.fixed) {
+            const bd = document.createElement('button'); bd.className = 'btn sm danger'; bd.textContent = '✕';
+            bd.title = 'Entfernen';
+            bd.addEventListener('click', () => { targets = targets.filter(x => x.id !== t.id); save(); renderTargets(); });
+            right.appendChild(bd);
+          }
+          card.append(left, right);
+          host.appendChild(card);
+        }
+      }
+
+      function checkPinGuard() {
+        const host = $('pinChips'); host.textContent = '';
+        let pinout = null;
+        try { const raw = localStorage.getItem(PINOUT_KEY); if (raw) pinout = JSON.parse(raw); } catch {}
+        const conflicts = {};
+        if (pinout && pinout.pins) {
+          for (const [k, g] of Object.entries(pinout.pins)) {
+            if (Number(g) >= 0) conflicts[Number(g)] = (conflicts[Number(g)] || []).concat(k);
+          }
+          if (pinout.ledEnabled && pinout.ledPin >= 0) conflicts[pinout.ledPin] = (conflicts[pinout.ledPin] || []).concat('LED');
+          if (pinout.oledEnabled || pinout.pcfEnabled) {
+            if (pinout.i2cSda >= 0) conflicts[pinout.i2cSda] = (conflicts[pinout.i2cSda] || []).concat('SDA');
+            if (pinout.i2cScl >= 0) conflicts[pinout.i2cScl] = (conflicts[pinout.i2cScl] || []).concat('SCL');
+          }
+          if (pinout.usbEnabled && pinout.usbDplus >= 0) {
+            conflicts[pinout.usbDplus] = (conflicts[pinout.usbDplus] || []).concat('USB D+');
+            conflicts[pinout.usbDplus + 1] = (conflicts[pinout.usbDplus + 1] || []).concat('USB D-');
+          }
+        }
+        let hitCount = 0;
+        for (const [g, desc] of RESERVED) {
+          const hit = conflicts[g];
+          if (hit) hitCount++;
+          const c = document.createElement('div');
+          c.className = `pin-chip ${hit ? 'err' : 'ok'}`;
+          const t1 = document.createElement('strong'); t1.className = 'mono'; t1.textContent = `GP${g}`;
+          const t2 = document.createElement('span'); t2.style.fontSize = '11px'; t2.style.color = 'var(--text-muted)'; t2.textContent = desc;
+          const t3 = document.createElement('span'); t3.style.fontSize = '11px'; t3.style.fontWeight = '600';
+          t3.style.color = hit ? 'var(--err)' : 'var(--ok)';
+          t3.textContent = hit ? `KONFLIKT: ${hit.join(', ')}` : 'Frei / OK';
+          c.append(t1, t2, t3);
+          host.appendChild(c);
+        }
+        const b = $('pinGuardBadge');
+        if (!pinout) { b.className = 'badge'; b.textContent = 'Kein Pinout gespeichert'; $('pinGuardNote').textContent = 'Öffne einmal Tab 7 (Pinout-Planer), um deine Belegung automatisch zu prüfen.'; }
+        else if (hitCount) { b.className = 'badge err'; b.textContent = `${hitCount} Konflikt(e)`; $('pinGuardNote').textContent = `Geprüft gegen Pinout-Planer (${pinout.boardId}). Bitte belegte CYW43439-Pins umlegen!`; }
+        else { b.className = 'badge ok'; b.textContent = 'Keine Konflikte'; $('pinGuardNote').textContent = `Geprüft gegen Pinout-Planer (${pinout.boardId}): alle 4 Funkchip-Pins sind frei.`; }
+      }
+
+      function renderSnippet() {
+        const ssid = ($('wifiSsid').value || 'DEIN_WLAN').replace(/"/g, '\\"');
+        const pass = ($('wifiPass').value || 'DEIN_PASSWORT').replace(/"/g, '\\"');
+        const lines = [
+          '// --- Pico 2 W (RP2350 + CYW43439) ---',
+          '#define PICO_CYW43_SUPPORTED 1',
+          $('chkEeprom64').checked ? '#define EEPROM_SIZE          65536' : '// EEPROM_SIZE Standard (32768)',
+          '#define GPIO_PIN_23          GpioAction::RESERVED // CYW43 Power',
+          '#define GPIO_PIN_24          GpioAction::RESERVED // CYW43 SPI IO',
+          '#define GPIO_PIN_25          GpioAction::RESERVED // CYW43 SPI CS',
+          '#define GPIO_PIN_29          GpioAction::RESERVED // CYW43 SPI CLK'
+        ];
+        if ($('chkWifi').checked) {
+          lines.push('', '// WLAN WebConfig (Custom-Stack)', '#define WIFI_WEBCONFIG_ENABLED 1', `#define WIFI_SSID              "${ssid}"`, `#define WIFI_PASSWORD          "${pass}"`);
+        }
+        if ($('chkBle').checked) {
+          lines.push('', '// Bluetooth Low Energy (BTstack)', '#define BLE_ENABLED            1');
+        }
+        $('snippetOut').textContent = lines.join('\n');
+      }
+
+      $('btnAddTarget').addEventListener('click', () => {
+        const label = $('newLabel').value.trim();
+        let url = $('newUrl').value.trim();
+        if (!label || !url) { toast('Bitte Name und URL angeben.'); return; }
+        if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
+        url = url.replace(/\/+$/, '');
+        if (!isLocalTargetUrl(url)) { toast('Nur lokale/private IPs, localhost oder .local-Adressen erlaubt.'); return; }
+        targets.push({ id: 't_' + Date.now(), label, url, kind: $('newKind').value });
+        save(); $('newLabel').value = ''; $('newUrl').value = '';
+        renderTargets(); toast('Ziel gespeichert');
+      });
+      $('btnRefresh').addEventListener('click', refreshBridge);
+      ['wifiSsid', 'wifiPass', 'chkWifi', 'chkBle', 'chkEeprom64'].forEach(id => $(id).addEventListener('input', renderSnippet));
+      $('btnCopySnippet').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('snippetOut').textContent); toast('Snippet kopiert'); } catch {}
+      });
+      $('btnTheme').addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+      window.addEventListener('message', (ev) => {
+        const m = ev.data;
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'gp2040:bridge-config' && m.baseUrl) { bridgeBase = String(m.baseUrl).replace(/\/+$/, ''); refreshBridge(); }
+        if (m.type === 'gp2040:theme-change' && m.theme) document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+      });
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('in-iframe');
+      renderTargets(); checkPinGuard(); renderSnippet(); refreshBridge();
+    })();
+  </script>
+</body>
+</html>

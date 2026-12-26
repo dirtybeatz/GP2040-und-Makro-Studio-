@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE Web Configurator</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --busy: #38bdf8;
+      --busy-soft: rgba(56, 189, 248, 0.16);
+      --teal: #2dd4bf;
+      --purple: #a78bfa;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --topbar-h: 50px;
+      --sidebar-w: 224px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --busy: #0284c7;
+      --busy-soft: rgba(2, 132, 199, 0.12);
+      --teal: #0d9488;
+      --purple: #7c3aed;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.88em; }
+    .mono { font-family: var(--font-mono); }
+
+    .shell { display: flex; flex-direction: column; height: 100vh; }
+
+    /* Topbar */
+    .topbar {
+      height: var(--topbar-h); flex-shrink: 0;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 0 12px; z-index: 30;
+    }
+    html.in-iframe .brand { display: none; }
+    .brand { font-weight: 750; font-size: 14.5px; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .brand span { color: var(--accent); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 29px; padding: 0 10px; border-radius: 999px;
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12px; white-space: nowrap; max-width: 260px;
+    }
+    .pill-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+    .dot.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+    .dot.err { background: var(--err); box-shadow: 0 0 0 3px var(--err-soft); }
+    .dot.busy { background: var(--busy); box-shadow: 0 0 0 3px var(--busy-soft); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+    /* Body Layout */
+    .body-wrap { flex: 1; min-height: 0; display: flex; }
+
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      background: var(--bg-elev); border-right: 1px solid var(--border);
+      padding: 10px 8px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .nav-group {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-dim); padding: 10px 10px 4px;
+    }
+    .nav-group:first-child { padding-top: 2px; }
+    .nav-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; padding: 7px 10px; border-radius: var(--radius-sm);
+      color: var(--text-muted); font-size: 12.8px; font-weight: 500; text-align: left;
+      white-space: nowrap; transition: background 0.12s, color 0.12s;
+    }
+    .nav-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); display: none; flex-shrink: 0; }
+    .nav-btn.dirty .dirty-dot { display: inline-block; }
+    .nav-btn.loaded .loaded-mark { opacity: 0.5; font-size: 10px; }
+
+    .content { flex: 1; min-width: 0; overflow: auto; padding: 16px; }
+    .pane-wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Controls */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 30px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.2px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.ok { background: var(--ok); border-color: var(--ok); color: #052010; font-weight: 650; }
+    .btn.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.45); color: var(--warn); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .btn.danger:hover:not(:disabled) { background: rgba(255,92,108,0.28); }
+    .btn.sm { height: 25px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .input, .select {
+      height: 30px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text); min-width: 0;
+    }
+    .input.sm, .select.sm { height: 26px; padding: 0 7px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+      font-size: 10.8px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+    }
+    .sec-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .sec-head h1, .sec-head h2 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .card h3 { margin: 0 0 10px; font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 9px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border);
+      cursor: pointer; user-select: none; min-height: 36px;
+    }
+    .toggle-row:hover { border-color: var(--border-strong); }
+    .toggle-row span { font-size: 12.2px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+    .toggle-row input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .kpi-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .kpi-val { font-family: var(--font-mono); font-size: 16.5px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; border: 1px solid;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); }
+
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--bg-elev-2); font-size: 11px; color: var(--text-muted); position: sticky; top: 0; z-index: 2; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    tr.conflict td { background: var(--err-soft); }
+    td.diff-cell { background: var(--warn-soft); }
+
+    textarea.code-in {
+      width: 100%; min-height: 260px; padding: 10px;
+      background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-size: 11.8px; line-height: 1.48; resize: vertical;
+    }
+    .log-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 9px 10px; font-family: var(--font-mono); font-size: 11.5px;
+      max-height: 240px; overflow: auto; white-space: pre-wrap; color: var(--text-muted);
+    }
+    .log-box .ok { color: var(--ok); }
+    .log-box .err { color: var(--err); }
+    .log-box .warn { color: var(--warn); }
+
+    .color-pair {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .color-pair span { font-weight: 600; font-size: 12px; min-width: 44px; }
+    .color-pair input[type="color"] {
+      width: 34px; height: 24px; padding: 0; border: 1px solid var(--border-strong);
+      border-radius: 4px; background: transparent; cursor: pointer;
+    }
+
+    canvas.oled-mini {
+      image-rendering: pixelated; background: #000;
+      border: 1px solid var(--busy); border-radius: 4px; width: 256px; height: 128px;
+    }
+
+    .addon-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 11px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .addon-card.enabled { border-color: rgba(79,140,255,0.45); }
+    .addon-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 650; font-size: 12.5px; }
+
+    /* Reboot Dropdown */
+    .menu-wrap { position: relative; }
+    .menu-pop {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: 60;
+      min-width: 175px; background: var(--bg-elev); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); box-shadow: var(--shadow); padding: 4px;
+      display: none; flex-direction: column; gap: 2px;
+    }
+    .menu-pop.open { display: flex; }
+    .menu-item {
+      padding: 7px 10px; border-radius: 4px; text-align: left; font-size: 12.2px;
+      color: var(--text); width: 100%;
+    }
+    .menu-item:hover { background: var(--bg-hover); }
+    .menu-item.danger { color: var(--err); }
+
+    .kv { display: grid; grid-template-columns: 165px 1fr; gap: 5px 10px; font-size: 12.5px; }
+    .kv-k { color: var(--text-muted); }
+    .kv-v { font-family: var(--font-mono); word-break: break-all; }
+
+    .empty-state {
+      text-align: center; padding: 36px 18px; color: var(--text-muted);
+      background: var(--bg); border: 1px dashed var(--border-strong); border-radius: var(--radius);
+    }
+
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 120;
+      padding: 9px 14px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow); font-size: 12.5px;
+      opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) {
+      .body-wrap { flex-direction: column; }
+      .sidebar {
+        width: 100%; border-right: none; border-bottom: 1px solid var(--border);
+        flex-direction: row; overflow-x: auto; padding: 6px 8px; gap: 4px;
+      }
+      .nav-group { display: none; }
+      .nav-btn { width: auto; padding: 6px 10px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .hide-sm { display: none; }
+    }
+    /* Paket M: Global Search, Hotkey Pills, Diff Modal, Custom Schema, Header Builder */
+    .search-wrap { position: relative; flex: 1; max-width: 260px; min-width: 140px; }
+    .search-wrap input { width: 100%; padding-right: 28px; }
+    .search-kbd {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      font-family: var(--font-mono); font-size: 10px; color: var(--text-dim);
+      border: 1px solid var(--border-strong); border-radius: 3px; padding: 0 4px;
+      pointer-events: none; line-height: 15px;
+    }
+    .search-pop {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 80;
+      min-width: 290px; max-height: 360px; overflow: auto;
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); box-shadow: var(--shadow); padding: 4px;
+      display: none; flex-direction: column; gap: 2px;
+    }
+    .search-pop.open { display: flex; }
+    .search-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border-radius: 4px; text-align: left; width: 100%;
+    }
+    .search-item:hover, .search-item.active { background: var(--accent-soft); }
+    .search-item-main { display: flex; flex-direction: column; min-width: 0; }
+    .search-item-title { font-size: 12.2px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .search-item-key { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    @keyframes searchFlash {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(79, 140, 255, 0); }
+      20%, 60% { box-shadow: 0 0 0 3px var(--accent), 0 0 0 7px var(--accent-soft); }
+    }
+    .search-flash {
+      animation: searchFlash 2.2s ease;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Hotkey Editor */
+    .hk-list { display: flex; flex-direction: column; gap: 8px; }
+    .hk-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px 11px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .hk-card.active-hk { border-color: rgba(79, 140, 255, 0.35); }
+    .hk-card.dup-hk { border-color: var(--warn); background: var(--warn-soft); }
+    .hk-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; }
+    .hk-pills { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .hk-sep { width: 1px; height: 18px; background: var(--border-strong); margin: 0 2px; }
+    .hk-pill {
+      height: 24px; min-width: 28px; padding: 0 7px; border-radius: 999px;
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      color: var(--text-muted); font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      transition: background 0.1s, border-color 0.1s, color 0.1s;
+    }
+    .hk-pill:hover { border-color: var(--accent); color: var(--text); }
+    .hk-pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .hk-pill.dir.on { background: var(--teal); border-color: var(--teal); color: #04201c; }
+    .hk-pill.aux.on { background: var(--purple); border-color: var(--purple); color: #160a2e; }
+    .hk-summary { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .hk-capturing { background: var(--err) !important; border-color: var(--err) !important; color: #fff !important; animation: pulse 0.9s infinite; }
+
+    /* Save-Diff Modal */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.62);
+      display: none; align-items: flex-start; justify-content: center; padding: 7vh 14px 20px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 720px; background: var(--bg-elev);
+      border: 1px solid var(--border-strong); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+      max-height: 84vh;
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 15px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 14px;
+    }
+    .modal-body { padding: 14px 15px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+    .modal-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 10px 15px; border-top: 1px solid var(--border); background: var(--bg-elev-2);
+    }
+    .diff-old { color: var(--err); text-decoration: line-through; opacity: 0.85; font-family: var(--font-mono); font-size: 11.3px; word-break: break-all; }
+    .diff-new { color: var(--ok); font-weight: 600; font-family: var(--font-mono); font-size: 11.3px; word-break: break-all; }
+    .diff-sec-hdr {
+      background: var(--bg-elev-2); font-weight: 700; font-size: 11.5px; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+
+    /* Custom Schema Box */
+    .custom-box {
+      margin-top: 16px; padding: 12px; border-radius: var(--radius-sm);
+      border: 1px solid rgba(167, 139, 250, 0.45); background: rgba(167, 139, 250, 0.06);
+    }
+    .custom-box h3 { color: var(--purple); }
+    .field-desc { font-size: 10.5px; color: var(--text-dim); margin-top: 1px; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 14px; text-align: center; font-size: 12.2px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg); transition: border-color 0.12s, background 0.12s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+
+    @media (max-width: 860px) {
+      .search-wrap { max-width: 170px; min-width: 110px; }
+      .search-pop { left: auto; right: -40px; min-width: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="row" style="min-width:0;flex-wrap:nowrap;">
+        <div class="brand">GP2040-CE <span>Web Config</span></div>
+        <div class="pill" id="connPill" title="Verbindungsstatus">
+          <span class="dot" id="connDot"></span>
+          <span class="pill-txt" id="connTxt">Nicht verbunden</span>
+        </div>
+        <input class="input sm mono hide-sm" id="apiBaseInput" style="width:162px;" title="API-Basis-URL (leer = relativ /api/...)" placeholder="relativ (/api/...)">
+        <div class="search-wrap" id="globalSearchWrap">
+          <input class="input sm" id="globalSearchInput" type="search" placeholder="Feld suchen…" autocomplete="off" aria-label="Feld in allen Bereichen suchen">
+          <span class="search-kbd">/</span>
+          <div class="search-pop" id="globalSearchPop" role="listbox" aria-label="Suchergebnisse"></div>
+        </div>
+      </div>
+      <div class="row" style="flex-wrap:nowrap;">
+        <button class="btn sm primary" id="btnLoadAll">↻ Alles laden</button>
+        <button class="btn sm ok" id="btnSaveAll" disabled>Speichern <span id="dirtyCount">(0)</span></button>
+        <button class="btn sm hide-sm" id="btnQuickBackup">↓ Backup</button>
+        <div class="menu-wrap">
+          <button class="btn sm" id="btnRebootMenu">Reboot ▾</button>
+          <div class="menu-pop" id="rebootPop">
+            <button class="menu-item" data-reboot="0">Gamepad-Modus (0)</button>
+            <button class="menu-item" data-reboot="1">Web-Configurator (1)</button>
+            <button class="menu-item danger" data-reboot="2">BOOTSEL / Flash (2)</button>
+          </div>
+        </div>
+        <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+      </div>
+    </header>
+
+    <div class="body-wrap">
+      <nav class="sidebar" id="sidebar" aria-label="Konfigurationsbereiche"></nav>
+      <main class="content">
+        <div class="pane-wrap" id="paneHost"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="backdrop" id="diffBackdrop" role="dialog" aria-modal="true" aria-label="Änderungen prüfen">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="diffModalTitle">Änderungen vor dem Speichern prüfen</span>
+        <button class="btn sm" id="btnCloseDiff" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body" id="diffModalBody"></div>
+      <div class="modal-foot">
+        <div class="row">
+          <button class="btn sm" id="btnDiffAll">Alle</button>
+          <button class="btn sm" id="btnDiffNone">Keine</button>
+          <span class="badge accent" id="diffSelBadge">0 ausgewählt</span>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="btnCancelDiff">Abbrechen</button>
+          <button class="btn sm primary" id="btnConfirmDiff">Ausgewählte speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="restoreFileInput" accept=".json" hidden>
+  <input type="file" id="splashImgInput" accept="image/*" hidden>
+  <input type="file" id="schemaFileInput" accept=".json" hidden>
+  <input type="file" id="hdrHtmlInput" accept=".html,.htm" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ===== SECTION & ENDPOINT DEFINITIONS =====
+      const SECTIONS = [
+        { id: 'home',        group: 'System',        label: 'Übersicht' },
+        { id: 'gamepad',     group: 'Steuerung',     label: 'Gamepad',          get: 'getGamepadOptions',    set: 'setGamepadOptions' },
+        { id: 'pins',        group: 'Steuerung',     label: 'Pin-Mapping',      get: 'getPinMappings',       set: 'setPinMappings' },
+        { id: 'profiles',    group: 'Steuerung',     label: 'Profile (1–4)',    get: 'getProfileOptions',    set: 'setProfileOptions' },
+        { id: 'keyboard',    group: 'Steuerung',     label: 'Keyboard-Mode',    get: 'getKeyMappings',       set: 'setKeyMappings' },
+        { id: 'display',     group: 'Hardware',      label: 'Display & Splash', get: 'getDisplayOptions',    set: 'setDisplayOptions' },
+        { id: 'leds',        group: 'Hardware',      label: 'RGB-LEDs',         get: 'getLedOptions',        set: 'setLedOptions' },
+        { id: 'theme',       group: 'Hardware',      label: 'RGB-Theme',        get: 'getCustomTheme',       set: 'setCustomTheme' },
+        { id: 'peripherals', group: 'Hardware',      label: 'Peripherie',       get: 'getPeripheralOptions', set: 'setPeripheralOptions' },
+        { id: 'addons',      group: 'Erweiterungen', label: 'Add-ons',          get: 'getAddonsOptions',     set: 'setAddonsOptions' },
+        { id: 'macros',      group: 'Erweiterungen', label: 'Makros',           get: 'getMacroAddonOptions', set: 'setMacroAddonOptions' },
+        { id: 'backup',      group: 'Wartung',       label: 'Backup & API' }
+      ];
+
+      const CONFIG_SECTIONS = SECTIONS.filter(s => s.get && s.set);
+
+      const INPUT_MODES = [
+        [0, 'XInput (PC)'], [1, 'Nintendo Switch'], [2, 'PS3 / DirectInput'], [3, 'Keyboard'],
+        [4, 'PS4'], [5, 'Xbox One'], [6, 'MD Mini'], [7, 'Neo Geo Mini'],
+        [8, 'PC Engine Mini'], [9, 'Egret II Mini'], [10, 'Astro City Mini'],
+        [11, 'Original Xbox'], [12, 'PS Classic'], [13, 'Xbox 360'], [14, 'PS5']
+      ];
+      const DPAD_MODES = [[0, 'Digital (D-Pad)'], [1, 'Left Analog'], [2, 'Right Analog']];
+      const SOCD_MODES = [[0, 'Up Priority'], [1, 'Neutral'], [2, 'Last Win'], [3, 'First Win'], [4, 'Off (Ungefiltert)']];
+      const AUTH_MODES = [[0, 'Keine / Timeout'], [1, 'Key-Files (intern)'], [2, 'USB-Host Dongle']];
+      const PS4_TYPES = [[0, 'Standard Controller'], [7, 'Arcade Stick / Fightstick']];
+      const FLIP_MODES = [[0, 'Normal'], [1, '180° (Flip)'], [2, 'Spiegeln (H)'], [3, '180° + Spiegeln']];
+      const SPLASH_MODES = [[0, 'Static (Statisch)'], [1, 'Close In'], [2, 'Close In Custom'], [3, 'Disabled (Aus)']];
+      const SPLASH_CHOICES = [[0, 'GP2040-CE Main'], [1, 'Hex'], [2, 'Custom Splash']];
+      const LED_FORMATS = [[0, 'GRB (WS2812B)'], [1, 'RGB'], [2, 'GRBW'], [3, 'RGBW']];
+      const LED_LAYOUTS = [[0, 'Button Layout A (Stick)'], [1, 'Button Layout B (Hitbox)']];
+      const PLED_TYPES = [[-1, 'Aus'], [0, 'PWM (4 GPIOs)'], [1, 'RGB (Indizes)']];
+      const MACRO_TYPES = [[1, 'Press (Einmal)'], [2, 'Hold Repeat'], [3, 'Toggle (An/Aus)']];
+
+      const GPIO_ACTIONS = [
+        [0, '— (NONE)'], [-10, 'ASSIGNED_TO_ADDON'], [-5, 'RESERVED'],
+        [1, 'Up'], [2, 'Down'], [3, 'Left'], [4, 'Right'],
+        [5, 'B1 (A/✕)'], [6, 'B2 (B/◯)'], [7, 'B3 (X/□)'], [8, 'B4 (Y/△)'],
+        [9, 'L1'], [10, 'R1'], [11, 'L2'], [12, 'R2'],
+        [13, 'S1 (Share/Sel)'], [14, 'S2 (Options/Start)'], [15, 'L3'], [16, 'R3'],
+        [17, 'A1 (Home/PS)'], [18, 'A2 (Touchpad)'], [20, 'Fn (Hotkey)'],
+        [21, 'D-Pad Up'], [22, 'D-Pad Down'], [23, 'D-Pad Left'], [24, 'D-Pad Right'],
+        [25, 'Input Mode'], [31, 'Turbo'], [32, 'Macro Pin'],
+        [33, 'Macro 1'], [34, 'Macro 2'], [35, 'Macro 3'], [36, 'Macro 4'],
+        [37, 'Macro 5'], [38, 'Macro 6'], [39, 'Profile 1'], [40, 'Profile 2'], [41, 'Profile 3'], [42, 'Profile 4']
+      ];
+
+      const BTN_KEYS = ['Up','Down','Left','Right','B1','B2','B3','B4','L1','R1','L2','R2','S1','S2','L3','R3','A1','A2'];
+      const BTN_LABELS = {
+        Up:'Up ↑', Down:'Down ↓', Left:'Left ←', Right:'Right →',
+        B1:'B1 (A/✕)', B2:'B2 (B/◯)', B3:'B3 (X/□)', B4:'B4 (Y/△)',
+        L1:'L1', R1:'R1', L2:'L2', R2:'R2', S1:'S1', S2:'S2', L3:'L3', R3:'R3', A1:'A1', A2:'A2'
+      };
+      const BTN_MASKS = [
+        [0, 'Kein Button'],
+        [65536,'Up'], [131072,'Down'], [262144,'Left'], [524288,'Right'],
+        [1,'B1'], [2,'B2'], [4,'B3'], [8,'B4'], [16,'L1'], [32,'R1'], [64,'L2'], [128,'R2'],
+        [256,'S1'], [512,'S2'], [1024,'L3'], [2048,'R3'], [4096,'A1'], [8192,'A2']
+      ];
+
+      // USB HID Keyboard Usage IDs (common)
+      const HID_KEYS = (() => {
+        const list = [[0, '— (Kein Key)']];
+        for (let i = 0; i < 26; i++) list.push([4 + i, String.fromCharCode(65 + i)]);
+        for (let i = 0; i < 9; i++) list.push([30 + i, String(i + 1)]);
+        list.push([39, '0'], [40, 'Enter'], [41, 'Esc'], [42, 'Backspace'], [43, 'Tab'], [44, 'Space']);
+        list.push([45, '-'], [46, '='], [47, '['], [48, ']'], [49, '\\'], [51, ';'], [52, "'"], [54, ','], [55, '.'], [56, '/']);
+        for (let i = 0; i < 12; i++) list.push([58 + i, `F${i + 1}`]);
+        list.push([73, 'Insert'], [74, 'Home'], [75, 'PageUp'], [76, 'Delete'], [77, 'End'], [78, 'PageDown']);
+        list.push([79, 'ArrowRight'], [80, 'ArrowLeft'], [81, 'ArrowDown'], [82, 'ArrowUp']);
+        list.push([224, 'LCtrl'], [225, 'LShift'], [226, 'LAlt'], [227, 'LWin'], [228, 'RCtrl'], [229, 'RShift'], [230, 'RAlt']);
+        return list;
+      })();
+
+      const I2C0_SDA = new Set([0,4,8,12,16,20,24,28]);
+      const I2C0_SCL = new Set([1,5,9,13,17,21,25,29]);
+      const I2C1_SDA = new Set([2,6,10,14,18,22,26]);
+      const I2C1_SCL = new Set([3,7,11,15,19,23,27]);
+
+      const HOTKEY_ACTIONS = [
+        [0, 'Keine'], [1, 'D-Pad: Digital'], [2, 'D-Pad: Left Analog'], [3, 'D-Pad: Right Analog'],
+        [4, 'Home (A1)'], [5, 'Capture (A2)'], [6, 'SOCD: Up Priority'], [7, 'SOCD: Neutral'],
+        [8, 'SOCD: Last Win'], [9, 'Invert X'], [10, 'Invert Y'], [11, 'SOCD: First Win'],
+        [12, 'SOCD: Off'], [13, 'Load Profile 1'], [14, 'Load Profile 2'], [15, 'Load Profile 3'], [16, 'Load Profile 4'],
+        [17, 'L3'], [18, 'R3'], [19, 'Next Profile'], [20, 'Previous Profile'], [21, 'Reboot: Default'],
+        [22, 'Reboot: Safe'], [23, 'Reboot: WebConfig'], [24, 'Reboot: BOOTSEL'],
+        [25, 'Save Config'], [26, 'Macro 1'], [27, 'Macro 2'], [28, 'Macro 3'], [29, 'Macro 4'],
+        [30, 'Macro 5'], [31, 'Macro 6'], [32, 'Macro All']
+      ];
+
+      const HK_DPAD_BITS = [[1, '↑'], [2, '↓'], [4, '←'], [8, '→']];
+      const HK_BTN_BITS = [
+        [1,'B1'],[2,'B2'],[4,'B3'],[8,'B4'],
+        [16,'L1'],[32,'R1'],[64,'L2'],[128,'R2'],
+        [256,'S1'],[512,'S2'],[1024,'L3'],[2048,'R3'],
+        [4096,'A1'],[8192,'A2']
+      ];
+      const HK_AUX_BITS = [[1, 'Fn']];
+
+      const CUSTOM_SCHEMA_KEY = 'gp2040_webconfig_custom_schema_v1';
+      const EXAMPLE_CUSTOM_SCHEMA = {
+        name: 'GP2040-CE Custom (Beispiel)',
+        version: '1',
+        fields: [
+          { section: 'addons', key: 'sideSwapEnabled', label: 'Quick Side-Swap aktiv', type: 'boolean', numeric: true, default: 1, description: 'P1/P2 Richtungsspiegelung per Pin' },
+          { section: 'addons', key: 'sideSwapPin', label: 'Side-Swap GPIO Pin', type: 'gpio', default: 8, description: 'z. B. GP8 (Flatbox Slider) oder GP27 (Haute42)' },
+          { section: 'addons', key: 'sideSwapIsSlider', label: 'Side-Swap als Slider (Hold)', type: 'boolean', numeric: true, default: 1 },
+          { section: 'macros', key: 'flashBankIndex', label: 'Aktive Flash-ROM-Bank', type: 'select', default: 0, options: [[0, 'Bank 1 (Scorpion)'], [1, 'Bank 2 (Sub-Zero)'], [2, 'Bank 3 (Liu Kang)']], description: 'Hardcodierte Flash-Bank (0 B EEPROM)' },
+          { section: 'addons', key: 'bleEnabled', label: 'BLE (BTstack) aktiv', type: 'boolean', default: false, description: 'Nur Raspberry Pi Pico 2 W (RP2350)' }
+        ]
+      };
+
+      const FIELD_CATALOG = [
+        { secId: 'gamepad', key: 'inputMode', label: 'Input Mode', kw: 'xinput switch ps3 ps4 ps5 xbox keyboard dinput' },
+        { secId: 'gamepad', key: 'dpadMode', label: 'D-Pad Mode', kw: 'digital left right analog stick' },
+        { secId: 'gamepad', key: 'socdMode', label: 'SOCD Cleaning', kw: 'up priority neutral last first win turnier' },
+        { secId: 'gamepad', key: 'profileNumber', label: 'Aktives Profil', kw: 'profile 1 2 3 4' },
+        { secId: 'gamepad', key: 'debounceDelay', label: 'Debounce (ms)', kw: 'entprellen prellen bounce ms' },
+        { secId: 'gamepad', key: 'inputModeAuthType', label: 'PS4/PS5 Auth-Modus', kw: 'dongle key files timeout 8 min auth' },
+        { secId: 'gamepad', key: 'controllerType', label: 'PS4 Controller-Typ', kw: 'arcade stick fightstick standard' },
+        { secId: 'gamepad', key: 'invertXAxis', label: 'X-Achse invertieren', kw: 'invert axis' },
+        { secId: 'gamepad', key: 'invertYAxis', label: 'Y-Achse invertieren', kw: 'invert axis' },
+        { secId: 'gamepad', key: 'fourWayMode', label: '4-Way Mode', kw: 'diagonalen arcade' },
+        { secId: 'gamepad', key: 'lockHotkeys', label: 'Hotkeys sperren (Turnier)', kw: 'tournament lock' },
+        { secId: 'gamepad', key: 'switchTpShareForDs4', label: 'DS4: Touchpad ↔ Share', kw: 'touchpad share ps4' },
+        { secId: 'gamepad', key: 'hotkey01', label: 'Hotkey-Editor (hotkey01–16)', kw: 'shortcut kombination mask fn capture' },
+        { secId: 'pins', key: 'pin00', label: 'GPIO Pin-Mapping (GP00–GP29)', kw: 'gpio button belegung pin' },
+        { secId: 'profiles', key: 'alternativePinMappings', label: 'Profile (2–4)', kw: 'profil r3 melee fps mirror' },
+        { secId: 'keyboard', key: 'Up', label: 'Keyboard-Mode HID-Tasten', kw: 'tastatur hid wasd' },
+        { secId: 'display', key: 'enabled', label: 'Display aktivieren', kw: 'oled ssd1306 i2c' },
+        { secId: 'display', key: 'flipDisplay', label: 'Display Ausrichtung (Flip)', kw: '180 drehen spiegeln' },
+        { secId: 'display', key: 'invertDisplay', label: 'Display Farben invertieren', kw: 'invert oled' },
+        { secId: 'display', key: 'splashMode', label: 'Splash-Modus', kw: 'splash startbild' },
+        { secId: 'display', key: 'splashDuration', label: 'Splash-Dauer (ms)', kw: 'splash zeit' },
+        { secId: 'display', key: 'displaySaverTimeout', label: 'Bildschirmschoner (Min)', kw: 'screensaver timeout' },
+        { secId: 'display', key: 'splashSection', label: 'Splash-Screen 128×64 Upload', kw: 'png jpg bild oled' },
+        { secId: 'leds', key: 'dataPin', label: 'RGB Data-Pin (GPIO)', kw: 'led ws2812 neopixel pin' },
+        { secId: 'leds', key: 'ledFormat', label: 'LED Farbformat', kw: 'grb rgb grbw rgbw' },
+        { secId: 'leds', key: 'brightnessMaximum', label: 'Max. LED-Helligkeit', kw: 'brightness 0 255 strom' },
+        { secId: 'leds', key: 'brightnessSteps', label: 'Helligkeitsstufen', kw: 'brightness steps' },
+        { secId: 'leds', key: 'pledType', label: 'Player-LED-Typ', kw: 'pwm rgb player led' },
+        { secId: 'theme', key: 'enabled', label: 'Custom RGB-Theme', kw: 'farben color preset ruhe press' },
+        { secId: 'peripherals', key: 'i2c0', label: 'I2C0 Bus (SDA / SCL)', kw: 'i2c oled pcf8575 speed' },
+        { secId: 'peripherals', key: 'i2c1', label: 'I2C1 Bus (SDA / SCL)', kw: 'i2c oled pcf8575' },
+        { secId: 'peripherals', key: 'spi0', label: 'SPI0 Bus', kw: 'spi rx cs sck tx' },
+        { secId: 'peripherals', key: 'spi1', label: 'SPI1 Bus', kw: 'spi' },
+        { secId: 'peripherals', key: 'usb0', label: 'USB-Host (usb0 / PIO-USB / 5V)', kw: 'dplus dp dm 5v enable5v dongle passthrough' },
+        { secId: 'addons', key: 'addonSearch', label: 'Add-ons & Schalter', kw: 'turbo ddi dual directional buzzer wii snes rotary ps4 ps5 reverse focus tilt' },
+        { secId: 'macros', key: 'macroPin', label: 'Macro Button Pin', kw: 'makro trigger gpio' },
+        { secId: 'macros', key: 'macroBoardLedEnabled', label: 'Board-LED bei Makro', kw: 'makro led' },
+        { secId: 'backup', key: 'backupRestore', label: 'Backup & selektiver Restore', kw: 'json export import sichern' },
+        { secId: 'backup', key: 'customSchemaCard', label: 'Custom-Firmware-Schema-Import', kw: 'schema custom felder sideswap bank' },
+        { secId: 'backup', key: 'headerBuilderCard', label: 'C-Header-Export (gzip / Browser)', kw: 'gzip header minifizieren fsdata http firmware' },
+        { secId: 'backup', key: 'rawApiCard', label: 'Raw API-Konsole', kw: 'get post endpoint json' },
+        { secId: 'backup', key: 'resetCard', label: 'Werksreset (resetSettings)', kw: 'factory reset loeschen' }
+      ];
+
+      // ===== STATE =====
+      const $ = (id) => document.getElementById(id);
+      const clone = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+
+      function detectDefaultBase() {
+        const qp = new URLSearchParams(location.search).get('bridge');
+        if (qp) return qp.replace(/\/+$/, '');
+        if (location.protocol === 'http:') {
+          const h = location.hostname.toLowerCase();
+          const isLocal = h === '127.0.0.1' || h === 'localhost' || h.endsWith('.local') ||
+            /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
+          if (isLocal) return ''; // same-origin relative /api/...
+        }
+        return 'http://127.0.0.1:8787';
+      }
+
+      const app = {
+        baseUrl: detectDefaultBase(),
+        status: 'OFFLINE', // OFFLINE | ONLINE | BUSY | ERROR | DEMO
+        demoMode: false,
+        activeTab: 'home',
+        fw: null,
+        mem: null,
+        splash: null,
+        raw: {},     // sectionId -> last fetched object
+        draft: {},   // sectionId -> working copy
+        dirty: new Set(),
+        rawView: new Set(), // sections currently showing raw JSON textarea
+        pinFilterUsed: false,
+        addonSearch: '',
+        hkShowRaw: false,
+        hkHideEmpty: false,
+        hkCaptureKey: null,
+        hkCaptureRaf: null,
+        hkCaptureButtons: 0,
+        hkCaptureDpad: 0,
+        hkCaptureHadPress: false,
+        hkCaptureTimer: null,
+        highlightTarget: null,
+        searchMatches: [],
+        searchIdx: 0,
+        pendingDiffItems: [],
+        customSchema: (() => {
+          try {
+            const raw = localStorage.getItem(CUSTOM_SCHEMA_KEY);
+            return raw ? JSON.parse(raw) : null;
+          } catch { return null; }
+        })(),
+        hdrState: { fileName: '', rawText: '', minText: '', gzBytes: null, headerText: '', sha256: '', format: 'http', name: 'web_config_html_gz', route: '/custom.html', minify: true },
+        restoreData: null,
+        logs: [],
+        queue: Promise.resolve()
+      };
+
+      // ===== HELPERS =====
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function addLog(msg, tone = '') {
+        const ts = new Date().toTimeString().slice(0, 8);
+        app.logs.push({ ts, msg, tone });
+        if (app.logs.length > 200) app.logs.shift();
+        const box = $('apiLogBox');
+        if (box) renderLogBox(box);
+      }
+
+      function renderLogBox(box) {
+        box.textContent = '';
+        if (!app.logs.length) { box.textContent = 'Noch keine Einträge.'; return; }
+        const frag = document.createDocumentFragment();
+        for (const l of app.logs) {
+          const d = document.createElement('div');
+          if (l.tone) d.className = l.tone;
+          d.textContent = `[${l.ts}] ${l.msg}`;
+          frag.appendChild(d);
+        }
+        box.appendChild(frag);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function setStatus(st, label) {
+        app.status = st;
+        const dot = $('connDot');
+        const txt = $('connTxt');
+        dot.className = 'dot';
+        if (st === 'ONLINE') dot.classList.add('ok');
+        else if (st === 'BUSY') dot.classList.add('busy');
+        else if (st === 'DEMO') dot.classList.add('warn');
+        else if (st === 'ERROR') dot.classList.add('err');
+        txt.textContent = label || st;
+      }
+
+      function markDirty(secId, isDirty = true) {
+        if (isDirty) app.dirty.add(secId);
+        else app.dirty.delete(secId);
+        updateDirtyUi();
+      }
+
+      function updateDirtyUi() {
+        const n = app.dirty.size;
+        $('dirtyCount').textContent = `(${n})`;
+        $('btnSaveAll').disabled = n === 0;
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('dirty', app.dirty.has(b.dataset.sec));
+        });
+      }
+
+      function el(tag, attrs = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'class') node.className = v;
+          else if (k === 'style') node.style.cssText = v;
+          else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+          else if (k === 'checked' || k === 'disabled' || k === 'value' || k === 'selected') node[k] = v;
+          else if (v !== null && v !== undefined) node.setAttribute(k, String(v));
+        }
+        for (const c of children) {
+          if (c === null || c === undefined || c === false) continue;
+          node.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+        }
+        return node;
+      }
+
+      function makeSelect(options, value, onChange, cls = 'select sm') {
+        const s = el('select', { class: cls });
+        const hasVal = options.some(([ov]) => String(ov) === String(value));
+        if (!hasVal && value !== undefined && value !== null) {
+          s.appendChild(el('option', { value: String(value) }, `Wert: ${value}`));
+        }
+        for (const [ov, ol] of options) {
+          s.appendChild(el('option', { value: String(ov) }, ol));
+        }
+        s.value = String(value ?? (options[0] ? options[0][0] : ''));
+        s.addEventListener('change', () => onChange(s.value));
+        return s;
+      }
+
+      function makeField(label, control, fieldKey = '', desc = '') {
+        const attrs = { class: 'field' };
+        if (fieldKey) attrs['data-field-key'] = fieldKey;
+        return el('div', attrs, el('label', {}, label), control, desc ? el('span', { class: 'field-desc' }, desc) : null);
+      }
+
+      function makeToggle(label, checked, onChange, fieldKey = '') {
+        const cb = el('input', { type: 'checkbox', checked: Boolean(checked) });
+        cb.addEventListener('change', () => onChange(cb.checked));
+        const attrs = { class: 'toggle-row' };
+        if (fieldKey) attrs['data-field-key'] = fieldKey;
+        return el('label', attrs, el('span', { title: label }, label), cb);
+      }
+
+      function getByPath(obj, path) {
+        const parts = String(path).split('.');
+        let cur = obj;
+        for (const p of parts) {
+          if (cur === null || cur === undefined || typeof cur !== 'object') return undefined;
+          cur = cur[p];
+        }
+        return cur;
+      }
+
+      function setByPath(obj, path, val) {
+        const parts = String(path).split('.');
+        let cur = obj;
+        for (let i = 0; i < parts.length - 1; i++) {
+          const p = parts[i];
+          if (!cur[p] || typeof cur[p] !== 'object') {
+            cur[p] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+          }
+          cur = cur[p];
+        }
+        const last = parts[parts.length - 1];
+        if (val === undefined) delete cur[last];
+        else cur[last] = clone(val);
+      }
+
+      function makeGpioOptions(includeNone = true) {
+        const o = includeNone ? [[-1, '— (-1 aus)']] : [];
+        for (let g = 0; g < 30; g++) o.push([g, `GP${g}`]);
+        return o;
+      }
+
+      function numToHexColor(v) {
+        if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
+        const n = Math.max(0, Math.min(0xFFFFFF, Number(v) || 0));
+        return '#' + n.toString(16).padStart(6, '0');
+      }
+
+      function hexColorToNum(h) {
+        return parseInt(String(h || '#000000').replace('#', ''), 16) || 0;
+      }
+
+      function downloadJson(obj, filename) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      // ===== SEQUENTIAL API CLIENT (lwIP-safe) =====
+      function enqueue(task) {
+        app.queue = app.queue.then(task, task);
+        return app.queue;
+      }
+
+      function apiCall(endpoint, { method = 'GET', body = null, timeout = null } = {}) {
+        return enqueue(async () => {
+          const path = endpoint.startsWith('/') ? endpoint : `/api/${endpoint}`;
+          const url = `${app.baseUrl}${path}`;
+          const ms = timeout ?? (method === 'GET' ? (path.includes('getFirmwareVersion') ? 1800 : 12000) : 20000);
+          const t0 = performance.now();
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), ms);
+          try {
+            const res = await fetch(url, {
+              method,
+              headers: body !== null ? { 'Content-Type': 'application/json' } : {},
+              body: body !== null ? (typeof body === 'string' ? body : JSON.stringify(body)) : null,
+              signal: ctrl.signal,
+              cache: 'no-store'
+            });
+            const text = await res.text();
+            const dt = Math.round(performance.now() - t0);
+            if (!res.ok) {
+              addLog(`${method} ${path} -> HTTP ${res.status} (${dt} ms)`, 'err');
+              throw new Error(`HTTP ${res.status}`);
+            }
+            addLog(`${method} ${path} -> OK (${dt} ms)`, 'ok');
+            await new Promise(r => setTimeout(r, 60)); // lwIP Atempause
+            if (!text.trim()) return {}; try { return JSON.parse(text); } catch { return { raw: text }; }
+          } catch (err) {
+            if (err.name === 'AbortError') {
+              addLog(`${method} ${path} -> Timeout (${ms} ms)`, 'err');
+              throw new Error(`Timeout (${ms} ms)`);
+            }
+            if (!String(err.message).startsWith('HTTP ')) {
+              addLog(`${method} ${path} -> ${err.message}`, 'err');
+            }
+            throw err;
+          } finally {
+            clearTimeout(tid);
+          }
+        });
+      }
+
+      // ===== DEMO DATA =====
+      function loadDemoData() {
+        app.demoMode = true;
+        app.fw = { boardConfig: 'FlatboxRev4', boardConfigLabel: 'Flatbox Ultra (Demo)', version: 'v0.7.11-demo', boardConfigFileName: 'FlatboxRev4' };
+        app.mem = { totalFlash: 2097152, usedFlash: 642048, staticAllocs: 41200, totalHeap: 204800, usedHeap: 88400 };
+        app.raw = {
+          gamepad: {
+            inputMode: 4, dpadMode: 0, socdMode: 1, invertXAxis: false, invertYAxis: false,
+            switchTpShareForDs4: true, lockHotkeys: false, fourWayMode: false, profileNumber: 1,
+            debounceDelay: 5, inputModeAuthType: 2, controllerType: 7,
+            hotkey01: { auxMask: 0, buttonsMask: 768, dpadMask: 2, action: 1 },
+            hotkey02: { auxMask: 0, buttonsMask: 768, dpadMask: 4, action: 2 },
+            hotkey03: { auxMask: 0, buttonsMask: 768, dpadMask: 8, action: 3 },
+            hotkey04: { auxMask: 0, buttonsMask: 768, dpadMask: 1, action: 4 },
+            hotkey05: { auxMask: 0, buttonsMask: 768, dpadMask: 0, action: 0 }
+          },
+          pins: (() => {
+            const p = {};
+            for (let g = 0; g < 30; g++) p[`pin${String(g).padStart(2,'0')}`] = 0;
+            Object.assign(p, { pin00:-10, pin01:-10, pin02:1, pin03:2, pin04:3, pin05:4, pin06:5, pin07:6, pin08:-10, pin09:12, pin10:11, pin11:7, pin12:8, pin13:10, pin14:9, pin15:-10, pin16:13, pin17:14, pin18:15, pin19:16, pin20:17, pin21:18, pin28:-10, pin29:-10 });
+            return p;
+          })(),
+          profiles: {
+            alternativePinMappings: [
+              { pin02:1, pin03:2, pin04:3, pin05:4, pin06:5, pin07:6, pin19:0, profileLabel: 'FPS (ohne R3)', enabled: true },
+              { pin02:1, pin03:2, pin04:4, pin05:3, pin06:5, pin07:6, profileLabel: 'P2 Mirror', enabled: false },
+              { profileLabel: 'Profil 4', enabled: false }
+            ]
+          },
+          keyboard: { Up:26, Down:22, Left:4, Right:7, B1:29, B2:27, B3:6, B4:25, L1:20, R1:8, L2:21, R2:23, S1:43, S2:40, L3:0, R3:0, A1:41, A2:0 },
+          display: { enabled:true, flipDisplay:0, invertDisplay:false, buttonLayout:1, buttonLayoutRight:1, splashMode:0, splashChoice:0, splashDuration:3000, displaySaverTimeout:0, turnOffWhenSuspended:false, inputMode:true, turboMode:true, dpadMode:true, socdMode:true, macroMode:true, profileMode:true },
+          leds: { dataPin:15, ledFormat:0, ledLayout:1, ledsPerButton:1, brightnessMaximum:112, brightnessSteps:5, turnOffWhenSuspended:false, pledType:1, pledColor:65280, indexUp:0, indexDown:1, indexLeft:2, indexRight:3, indexB1:4, indexB2:5, indexB3:6, indexB4:7, indexL1:8, indexR1:9, indexL2:10, indexR2:11, indexS1:-1, indexS2:-1, indexL3:-1, indexR3:-1, indexA1:-1, indexA2:-1 },
+          theme: (() => {
+            const t = { enabled: true };
+            for (const k of BTN_KEYS) t[k] = { u: 0x1e3a8a, d: 0x38bdf8 };
+            for (const k of ['Up','Down','Left','Right']) t[k] = { u: 0x0f766e, d: 0x2dd4bf };
+            return t;
+          })(),
+          peripherals: {
+            peripheral: {
+              i2c0: { enabled:true, sda:0, scl:1, speed:400000 },
+              i2c1: { enabled:false, sda:-1, scl:-1, speed:400000 },
+              spi0: { enabled:false, rx:-1, cs:-1, sck:-1, tx:-1 },
+              spi1: { enabled:false, rx:-1, cs:-1, sck:-1, tx:-1 },
+              usb0: { enabled:true, dp:28, enable5v:false, order:0 }
+            }
+          },
+          addons: {
+            TurboInputEnabled: 1, turboShotCount: 15,
+            DualDirectionalInputEnabled: 1, ddiDpadMode: 0, ddiCombineMode: 0,
+            BootselButtonAddonEnabled: 1,
+            BuzzerSpeakerAddonEnabled: 0, buzzerVolume: 100,
+            ReverseInputEnabled: 0, FocusModeAddonEnabled: 0,
+            PS4ModeAddonEnabled: 1, PS5ModeAddonEnabled: 0,
+            InputHistoryAddonEnabled: 0, TiltInputEnabled: 0,
+            WiiExtensionAddonEnabled: 0, SNESpadAddonEnabled: 0,
+            RotaryEncoderAddonEnabled: 0, ReactiveLEDAddonEnabled: 0
+          },
+          macros: {
+            macroPin: -1, macroBoardLedEnabled: true,
+            macroList: [
+              { enabled:true, exclusive:true, interruptible:false, showFrames:true, macroType:1, useMacroTriggerButton:true, macroTriggerPin:-1, macroTriggerButton:32, macroLabel:'Scorpion BnB', macroInputs:[{buttonMask:2,duration:49998,waitDuration:66664},{buttonMask:131072,duration:33332,waitDuration:33332},{buttonMask:262145,duration:49998,waitDuration:0}] },
+              { enabled:true, exclusive:true, interruptible:true, showFrames:true, macroType:1, useMacroTriggerButton:true, macroTriggerPin:-1, macroTriggerButton:16, macroLabel:'Sub-Zero Slide', macroInputs:[{buttonMask:262144,duration:33332,waitDuration:0},{buttonMask:524296,duration:49998,waitDuration:0}] },
+              { enabled:false, exclusive:true, interruptible:true, showFrames:true, macroType:1, useMacroTriggerButton:true, macroTriggerPin:-1, macroTriggerButton:0, macroLabel:'', macroInputs:[] }
+            ]
+          }
+        };
+        app.draft = clone(app.raw);
+        app.splash = new Array(1024).fill(0);
+        app.dirty.clear();
+        setStatus('DEMO', 'Demo-Modus (offline)');
+        addLog('Demo-Daten geladen (Änderungen werden nur lokal im Browser simuliert).', 'warn');
+        renderSidebar();
+        updateDirtyUi();
+        renderActivePane();
+        toast('Demo-Modus aktiviert');
+      }
+
+      // ===== LOAD / SAVE =====
+      async function loadSection(secId, silent = false) {
+        const sec = SECTIONS.find(s => s.id === secId);
+        if (!sec || !sec.get) return;
+        if (app.demoMode) {
+          app.draft[secId] = clone(app.raw[secId]);
+          markDirty(secId, false);
+          renderActivePane();
+          return;
+        }
+        try {
+          const data = await apiCall(sec.get);
+          app.raw[secId] = clone(data);
+          app.draft[secId] = clone(data);
+          markDirty(secId, false);
+          if (secId === 'display') {
+            try {
+              const sp = await apiCall('getSplashImage');
+              app.splash = sp.splashImage || (Array.isArray(sp) ? sp : null);
+            } catch {}
+          }
+          renderSidebar();
+          if (app.activeTab === secId) renderActivePane();
+          if (!silent) toast(`${sec.label} geladen`);
+        } catch (err) {
+          if (!silent) toast(`${sec.label}: ${err.message}`);
+          throw err;
+        }
+      }
+
+      async function saveSection(secId) {
+        const sec = SECTIONS.find(s => s.id === secId);
+        if (!sec || !sec.set || !app.draft[secId]) return;
+        if (app.rawView.has(secId)) {
+          const ta = $(`raw-ta-${secId}`);
+          if (ta) {
+            try { app.draft[secId] = JSON.parse(ta.value); }
+            catch (err) { toast(`Ungültiges JSON in ${sec.label}: ${err.message}`); return; }
+          }
+        }
+        if (app.demoMode) {
+          app.raw[secId] = clone(app.draft[secId]);
+          markDirty(secId, false);
+          renderActivePane();
+          toast(`${sec.label} im Demo-Modus gespeichert`);
+          return;
+        }
+        setStatus('BUSY', `Speichere ${sec.label}…`);
+        try {
+          await apiCall(sec.set, { method: 'POST', body: app.draft[secId] });
+          app.raw[secId] = clone(app.draft[secId]);
+          markDirty(secId, false);
+          setStatus('ONLINE', `${app.fw?.boardConfig || 'GP2040-CE'} · ${app.fw?.version || ''}`.trim());
+          renderActivePane();
+          toast(`${sec.label} gespeichert`);
+        } catch (err) {
+          setStatus('ERROR', `Fehler: ${err.message}`);
+          toast(`Speichern fehlgeschlagen: ${err.message}`);
+        }
+      }
+
+      // ===== SAVE-DIFF (Vorher/Nachher vor dem Speichern) =====
+      function formatHotkeyCombo(obj) {
+        if (!obj || typeof obj !== 'object') return '—';
+        const parts = [];
+        for (const [bit, lbl] of HK_AUX_BITS) if ((obj.auxMask || 0) & bit) parts.push(lbl);
+        for (const [bit, lbl] of HK_BTN_BITS) if ((obj.buttonsMask || 0) & bit) parts.push(lbl);
+        for (const [bit, lbl] of HK_DPAD_BITS) if ((obj.dpadMask || 0) & bit) parts.push(lbl);
+        return parts.length ? parts.join(' + ') : 'Keine Tasten';
+      }
+
+      function formatDiffValue(path, val) {
+        if (val === undefined) return '(entfernt)';
+        if (val === null) return 'null';
+        if (typeof val === 'boolean') return val ? 'AN (true)' : 'AUS (false)';
+        if (typeof val === 'number') return String(val);
+        if (typeof val === 'string') return JSON.stringify(val);
+        if (/^hotkey\d+$/i.test(path) && typeof val === 'object') {
+          const act = (HOTKEY_ACTIONS.find(a => a[0] === Number(val.action)) || [0, `#${val.action}`])[1];
+          return `${formatHotkeyCombo(val)} → ${act}`;
+        }
+        if (/^macroList\.\d+$/.test(path) && typeof val === 'object') {
+          const n = Array.isArray(val.macroInputs) ? val.macroInputs.length : 0;
+          return `${val.enabled ? 'AN' : 'AUS'} · "${val.macroLabel || 'Unbenannt'}" (${n} Steps)`;
+        }
+        if (val && typeof val === 'object' && 'u' in val && 'd' in val && Object.keys(val).length === 2) {
+          return `${numToHexColor(val.u)} / ${numToHexColor(val.d)}`;
+        }
+        if (Array.isArray(val)) return `[Array: ${val.length}]`;
+        const s = JSON.stringify(val);
+        return s.length > 90 ? s.slice(0, 87) + '…' : s;
+      }
+
+      function isAtomicDiffPath(secId, path, a, b) {
+        if (secId === 'gamepad' && /^hotkey\d+$/i.test(path)) return true;
+        if (secId === 'macros' && /^macroList\.\d+$/.test(path)) return true;
+        if (secId === 'theme' && BTN_KEYS.includes(path)) return true;
+        if (Array.isArray(a) || Array.isArray(b)) {
+          if (secId === 'macros' && path === 'macroList') return false;
+          if (secId === 'profiles' && path === 'alternativePinMappings') return false;
+          return true;
+        }
+        return false;
+      }
+
+      function collectSectionDiffs(secId, rawObj, draftObj, prefix = '', out = []) {
+        if (JSON.stringify(rawObj) === JSON.stringify(draftObj)) return out;
+        if (prefix && isAtomicDiffPath(secId, prefix, rawObj, draftObj)) {
+          out.push({ path: prefix, oldVal: rawObj, newVal: draftObj });
+          return out;
+        }
+        const aIsObj = rawObj !== null && typeof rawObj === 'object';
+        const bIsObj = draftObj !== null && typeof draftObj === 'object';
+        if (!aIsObj || !bIsObj || Array.isArray(rawObj) !== Array.isArray(draftObj)) {
+          out.push({ path: prefix || '(root)', oldVal: rawObj, newVal: draftObj });
+          return out;
+        }
+        if (Array.isArray(draftObj)) {
+          const maxLen = Math.max(rawObj.length, draftObj.length);
+          for (let i = 0; i < maxLen; i++) {
+            const p = prefix ? `${prefix}.${i}` : String(i);
+            collectSectionDiffs(secId, rawObj[i], draftObj[i], p, out);
+          }
+          return out;
+        }
+        const keys = Array.from(new Set([...Object.keys(rawObj), ...Object.keys(draftObj)])).sort();
+        for (const k of keys) {
+          const p = prefix ? `${prefix}.${k}` : k;
+          collectSectionDiffs(secId, rawObj[k], draftObj[k], p, out);
+        }
+        return out;
+      }
+
+      function updateDiffSelBadge() {
+        const cnt = app.pendingDiffItems.filter(it => it.selected).length;
+        $('diffSelBadge').textContent = `${cnt} ausgewählt`;
+        $('btnConfirmDiff').disabled = cnt === 0;
+      }
+
+      function openSaveDiffModal(secIds) {
+        const list = (Array.isArray(secIds) ? secIds : [secIds]).filter(id => app.draft[id]);
+        if (!list.length) return;
+
+        // Raw-JSON-Editoren vor dem Diff synchronisieren
+        for (const id of list) {
+          if (app.rawView.has(id)) {
+            const ta = $(`raw-ta-${id}`);
+            if (ta) {
+              try { app.draft[id] = JSON.parse(ta.value); }
+              catch (err) {
+                const sec = SECTIONS.find(s => s.id === id);
+                toast(`Ungültiges JSON in ${sec ? sec.label : id}: ${err.message}`);
+                return;
+              }
+            }
+          }
+        }
+
+        const items = [];
+        for (const id of list) {
+          const sec = SECTIONS.find(s => s.id === id);
+          const diffs = collectSectionDiffs(id, app.raw[id] || {}, app.draft[id] || {});
+          if (!diffs.length) {
+            markDirty(id, false);
+          } else {
+            for (const d of diffs) {
+              items.push({ secId: id, secLabel: sec ? sec.label : id, path: d.path, oldVal: d.oldVal, newVal: d.newVal, selected: true });
+            }
+          }
+        }
+
+        if (!items.length) {
+          toast('Keine tatsächlichen Änderungen vorhanden.');
+          renderActivePane();
+          return;
+        }
+
+        app.pendingDiffItems = items;
+        const secCount = new Set(items.map(i => i.secId)).size;
+        $('diffModalTitle').textContent = `Änderungen prüfen (${items.length} Feld${items.length === 1 ? '' : 'er'} · ${secCount} Bereich${secCount === 1 ? '' : 'e'})`;
+
+        const body = $('diffModalBody');
+        body.textContent = '';
+        body.appendChild(el('p', { class: 'sub', style: 'margin:0;' },
+          'Nur die angehakten Felder werden ans Board gesendet. Abgewählte Änderungen bleiben als ungespeicherter Entwurf erhalten.'
+        ));
+
+        const tb = el('tbody');
+        let lastSec = '';
+        items.forEach((it) => {
+          if (it.secId !== lastSec) {
+            lastSec = it.secId;
+            const sec = SECTIONS.find(s => s.id === lastSec);
+            tb.appendChild(el('tr', {},
+              el('td', { colspan: 4, class: 'diff-sec-hdr' }, `${it.secLabel} (${sec?.set ? '/api/' + sec.set : ''})`)
+            ));
+          }
+          const cb = el('input', { type: 'checkbox', checked: it.selected });
+          cb.addEventListener('change', () => { it.selected = cb.checked; updateDiffSelBadge(); });
+          tb.appendChild(el('tr', {},
+            el('td', { style: 'width:28px;' }, cb),
+            el('td', { class: 'mono', style: 'font-size:11.3px;font-weight:600;white-space:nowrap;' }, it.path),
+            el('td', {}, el('span', { class: 'diff-old' }, formatDiffValue(it.path, it.oldVal))),
+            el('td', {}, el('span', { class: 'diff-new' }, formatDiffValue(it.path, it.newVal)))
+          ));
+        });
+
+        body.appendChild(el('div', { class: 'table-wrap' },
+          el('table', { class: 'tbl' },
+            el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', {}, 'Feld'), el('th', {}, 'Vorher'), el('th', {}, 'Nachher'))),
+            tb
+          )
+        ));
+        updateDiffSelBadge();
+        $('diffBackdrop').classList.add('open');
+      }
+
+      async function executeSaveDiff() {
+        const chosen = app.pendingDiffItems.filter(it => it.selected);
+        if (!chosen.length) return;
+        const bySec = new Map();
+        for (const it of chosen) {
+          if (!bySec.has(it.secId)) bySec.set(it.secId, []);
+          bySec.get(it.secId).push(it);
+        }
+
+        $('btnConfirmDiff').disabled = true;
+        let savedSecs = 0;
+        let savedFields = 0;
+
+        for (const [secId, secItems] of bySec.entries()) {
+          const sec = SECTIONS.find(s => s.id === secId);
+          if (!sec || !sec.set) continue;
+          const payload = clone(app.raw[secId] || {});
+          for (const it of secItems) {
+            if (it.path === '(root)') {
+              Object.keys(payload).forEach(k => delete payload[k]);
+              Object.assign(payload, clone(it.newVal));
+            } else {
+              setByPath(payload, it.path, it.newVal);
+            }
+          }
+          if (app.demoMode) {
+            app.raw[secId] = clone(payload);
+            savedSecs++;
+            savedFields += secItems.length;
+            const rem = collectSectionDiffs(secId, app.raw[secId], app.draft[secId]);
+            markDirty(secId, rem.length > 0);
+            continue;
+          }
+          setStatus('BUSY', `Speichere ${sec.label}…`);
+          try {
+            await apiCall(sec.set, { method: 'POST', body: payload });
+            app.raw[secId] = clone(payload);
+            savedSecs++;
+            savedFields += secItems.length;
+            const rem = collectSectionDiffs(secId, app.raw[secId], app.draft[secId]);
+            markDirty(secId, rem.length > 0);
+          } catch (err) {
+            setStatus('ERROR', `Fehler: ${err.message}`);
+            toast(`Fehler bei ${sec.label}: ${err.message}`);
+            $('btnConfirmDiff').disabled = false;
+            return;
+          }
+        }
+
+        $('diffBackdrop').classList.remove('open');
+        app.pendingDiffItems = [];
+        if (!app.demoMode) {
+          setStatus('ONLINE', `${app.fw?.boardConfig || 'GP2040-CE'} · ${app.fw?.version || ''}`.trim());
+        }
+        renderActivePane();
+        toast(`${savedFields} Feld${savedFields === 1 ? '' : 'er'} in ${savedSecs} Bereich${savedSecs === 1 ? '' : 'en'} gespeichert${app.demoMode ? ' (Demo)' : ''}`);
+      }
+
+      async function saveAllDirty() {
+        const list = Array.from(app.dirty);
+        if (!list.length) return;
+        openSaveDiffModal(list);
+      }
+
+      async function loadAll() {
+        app.demoMode = false;
+        const rawBase = $('apiBaseInput').value.trim().replace(/\/+$/, '');
+        app.baseUrl = rawBase;
+        $('btnLoadAll').disabled = true;
+        setStatus('BUSY', 'Verbinde…');
+        try {
+          app.fw = await apiCall('getFirmwareVersion');
+          try { app.mem = await apiCall('getMemoryReport'); } catch { app.mem = null; }
+          let ok = 0;
+          for (const s of CONFIG_SECTIONS) {
+            setStatus('BUSY', `Lade ${s.label}…`);
+            try {
+              await loadSection(s.id, true);
+              ok++;
+            } catch {}
+          }
+          const lbl = `${app.fw?.boardConfigLabel || app.fw?.boardConfig || 'GP2040-CE'}${app.fw?.version ? ' · ' + app.fw.version : ''}`;
+          setStatus('ONLINE', lbl);
+          toast(`Verbunden (${ok}/${CONFIG_SECTIONS.length} Bereiche geladen)`);
+        } catch (err) {
+          setStatus('OFFLINE', 'Nicht erreichbar');
+          toast(`Controller nicht erreichbar (${err.message}). Tipp: Start-Hub.cmd oder Demo-Modus.`);
+        } finally {
+          $('btnLoadAll').disabled = false;
+          renderSidebar();
+          updateDirtyUi();
+          renderActivePane();
+        }
+      }
+
+      async function doBackupDownload() {
+        const out = {
+          _meta: { exportedAt: new Date().toISOString(), source: app.baseUrl || 'relative', demo: app.demoMode },
+          getFirmwareVersion: app.fw || {},
+          getMemoryReport: app.mem || {}
+        };
+        for (const s of CONFIG_SECTIONS) {
+          if (app.draft[s.id]) out[s.get] = clone(app.draft[s.id]);
+        }
+        if (app.splash) out.getSplashImage = { splashImage: app.splash };
+        const board = (app.fw?.boardConfig || 'GP2040').replace(/[^a-zA-Z0-9_-]/g, '');
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        downloadJson(out, `gp2040_${board}_${stamp}.json`);
+        toast('Komplett-Backup heruntergeladen');
+      }
+
+      async function doReboot(mode) {
+        $('rebootPop').classList.remove('open');
+        const names = { 0: 'Gamepad-Modus', 1: 'Web-Configurator', 2: 'BOOTSEL (Flash)' };
+        if (mode === 2 && !confirm('Controller wirklich in den BOOTSEL-Modus neu starten?')) return;
+        if (app.demoMode) { toast(`Demo: Reboot (${names[mode]}) simuliert`); return; }
+        setStatus('BUSY', `Reboot (${names[mode]})…`);
+        try { await apiCall('reboot', { method: 'POST', body: { bootMode: mode }, timeout: 3000 }); } catch {}
+        toast(`Reboot (${names[mode]}) gesendet`);
+        setStatus('OFFLINE', 'Neustart ausgelöst');
+      }
+
+      // ===== SIDEBAR =====
+      function renderSidebar() {
+        const nav = $('sidebar');
+        nav.textContent = '';
+        let lastGroup = '';
+        for (const s of SECTIONS) {
+          if (s.group !== lastGroup) {
+            nav.appendChild(el('div', { class: 'nav-group' }, s.group));
+            lastGroup = s.group;
+          }
+          const isLoaded = Boolean(app.draft[s.id]);
+          const btn = el('button', {
+            class: `nav-btn${app.activeTab === s.id ? ' active' : ''}${app.dirty.has(s.id) ? ' dirty' : ''}`,
+            'data-sec': s.id,
+            onclick: () => { stopHotkeyCapture(false); app.activeTab = s.id; renderSidebar(); renderActivePane(); }
+          },
+            el('span', { class: 'nav-left' }, s.label),
+            el('span', { class: 'row', style: 'gap:4px;' },
+              el('span', { class: 'dirty-dot', title: 'Ungespeicherte Änderungen' }),
+              s.get && isLoaded ? el('span', { style: 'font-size:10px;opacity:0.45;' }, '●') : null
+            )
+          );
+          nav.appendChild(btn);
+        }
+      }
+
+      // ===== SECTION WRAPPER =====
+      function sectionHeader(sec, extraButtons = []) {
+        const isDirty = app.dirty.has(sec.id);
+        const isRaw = app.rawView.has(sec.id);
+        return el('div', { class: 'sec-head' },
+          el('h1', {},
+            sec.label,
+            sec.get ? el('span', { class: 'badge' }, `/api/${sec.get}`) : null,
+            isDirty ? el('span', { class: 'badge warn' }, 'Ungespeichert') : null
+          ),
+          el('div', { class: 'row' },
+            ...extraButtons,
+            sec.get ? el('button', { class: 'btn sm', onclick: () => loadSection(sec.id) }, '↻ Laden') : null,
+            sec.get && isDirty ? el('button', { class: 'btn sm', onclick: () => { app.draft[sec.id] = clone(app.raw[sec.id]); markDirty(sec.id, false); renderActivePane(); } }, 'Verwerfen') : null,
+            sec.get && app.draft[sec.id] ? el('button', { class: `btn sm${isRaw ? ' active' : ''}`, onclick: () => {
+              if (isRaw) {
+                const ta = $(`raw-ta-${sec.id}`);
+                try { app.draft[sec.id] = JSON.parse(ta.value); app.rawView.delete(sec.id); renderActivePane(); }
+                catch (e) { toast(`JSON-Fehler: ${e.message}`); }
+              } else { app.rawView.add(sec.id); renderActivePane(); }
+            } }, 'Raw JSON') : null,
+            sec.set ? el('button', { class: 'btn sm primary', disabled: !app.draft[sec.id], onclick: () => openSaveDiffModal([sec.id]) }, 'Speichern') : null
+          )
+        );
+      }
+
+      function renderNotLoaded(sec) {
+        return el('div', { class: 'empty-state' },
+          el('p', { style: 'margin:0 0 10px;' }, `Noch keine Daten für "${sec.label}" geladen.`),
+          el('div', { class: 'row', style: 'justify-content:center;' },
+            el('button', { class: 'btn primary', onclick: () => loadSection(sec.id) }, `↻ ${sec.label} laden`),
+            el('button', { class: 'btn', onclick: loadDemoData }, 'Demo-Daten testen')
+          )
+        );
+      }
+
+      function renderRawEditor(sec) {
+        const ta = el('textarea', { class: 'code-in', id: `raw-ta-${sec.id}` });
+        ta.value = JSON.stringify(app.draft[sec.id], null, 2);
+        ta.addEventListener('input', () => markDirty(sec.id, true));
+        return el('div', {},
+          el('p', { class: 'sub' }, `Direkter JSON-Editor für POST /api/${sec.set}. Alle unveränderten Felder bleiben erhalten.`),
+          ta
+        );
+      }
+
+      // ===== RENDER PANES =====
+      function renderActivePane() {
+        const host = $('paneHost');
+        host.textContent = '';
+        const sec = SECTIONS.find(s => s.id === app.activeTab) || SECTIONS[0];
+
+        if (sec.id === 'home') { renderHome(host, sec); applyPendingHighlight(); return; }
+        if (sec.id === 'backup') { renderBackup(host, sec); applyPendingHighlight(); return; }
+
+        const card = el('div', { class: 'card' });
+        card.appendChild(sectionHeader(sec));
+
+        if (!app.draft[sec.id]) {
+          card.appendChild(renderNotLoaded(sec));
+          host.appendChild(card);
+          return;
+        }
+        if (app.rawView.has(sec.id)) {
+          card.appendChild(renderRawEditor(sec));
+          host.appendChild(card);
+          return;
+        }
+
+        const renderers = {
+          gamepad: renderGamepad,
+          pins: renderPins,
+          profiles: renderProfiles,
+          keyboard: renderKeyboard,
+          display: renderDisplay,
+          leds: renderLeds,
+          theme: renderTheme,
+          peripherals: renderPeripherals,
+          addons: renderAddons,
+          macros: renderMacros
+        };
+        renderers[sec.id](card, app.draft[sec.id], sec);
+        renderCustomFieldsBox(card, sec.id, app.draft[sec.id]);
+        host.appendChild(card);
+        applyPendingHighlight();
+      }
+
+      // 1. HOME
+      function renderHome(host, sec) {
+        const top = el('div', { class: 'card' }, sectionHeader(sec, [
+          el('button', { class: 'btn sm', onclick: loadDemoData }, 'Demo-Modus'),
+          el('button', { class: 'btn sm', onclick: doBackupDownload, disabled: Object.keys(app.draft).length === 0 }, '↓ Komplett-Backup'),
+          el('button', { class: 'btn sm', onclick: () => { $('restoreFileInput').value = ''; $('restoreFileInput').click(); } }, 'Backup laden…')
+        ]));
+
+        if (!app.fw) {
+          top.appendChild(el('div', { class: 'banner info', style: 'margin-bottom:12px;' },
+            el('span', {}, 'Halte beim Anstecken deines Controllers S2 (Start/Options) gedrückt, um in den Web-Configurator-Modus zu booten. Klicke dann oben auf „↻ Alles laden“ (oder teste offline im Demo-Modus).'),
+            el('button', { class: 'btn sm primary', onclick: loadAll }, 'Jetzt verbinden')
+          ));
+        }
+
+        const loadedCount = CONFIG_SECTIONS.filter(s => app.draft[s.id]).length;
+        const usedFlash = app.mem?.usedFlash;
+        const totalFlash = app.mem?.totalFlash;
+        top.appendChild(el('div', { class: 'grid-4' },
+          el('div', { class: 'kpi' },
+            el('div', { class: 'kpi-lbl' }, 'Board'),
+            el('div', { class: 'kpi-val', style: 'font-size:14.5px;' }, app.fw?.boardConfigLabel || app.fw?.boardConfig || '—'),
+            el('div', { class: 'kpi-sub' }, app.fw?.boardConfigFileName || 'Nicht verbunden')
+          ),
+          el('div', { class: 'kpi' },
+            el('div', { class: 'kpi-lbl' }, 'Firmware'),
+            el('div', { class: 'kpi-val', style: 'font-size:14.5px;' }, app.fw?.version || '—'),
+            el('div', { class: 'kpi-sub' }, app.baseUrl ? app.baseUrl : 'relativ (/api/...)')
+          ),
+          el('div', { class: 'kpi' },
+            el('div', { class: 'kpi-lbl' }, 'Bereiche geladen'),
+            el('div', { class: 'kpi-val' }, `${loadedCount} / ${CONFIG_SECTIONS.length}`),
+            el('div', { class: 'kpi-sub' }, `${app.dirty.size} ungespeichert`)
+          ),
+          el('div', { class: 'kpi' },
+            el('div', { class: 'kpi-lbl' }, 'Flash / Heap'),
+            el('div', { class: 'kpi-val', style: 'font-size:14.5px;' }, usedFlash ? `${(usedFlash/1024).toFixed(0)} KB` : '—'),
+            el('div', { class: 'kpi-sub' }, totalFlash ? `von ${(totalFlash/1024).toFixed(0)} KB` : 'Kein Report')
+          )
+        ));
+        host.appendChild(top);
+
+        const grid = el('div', { class: 'grid-2' });
+        const devCard = el('div', { class: 'card' }, el('h3', {}, 'Geräte- & Speicherdaten'));
+        const kv = el('div', { class: 'kv' });
+        const addKv = (k, v) => kv.append(el('div', { class: 'kv-k' }, k), el('div', { class: 'kv-v' }, v ?? '—'));
+        if (app.fw) {
+          for (const [k, v] of Object.entries(app.fw)) addKv(k, typeof v === 'object' ? JSON.stringify(v) : v);
+        } else addKv('Status', 'Nicht verbunden');
+        if (app.mem) {
+          for (const [k, v] of Object.entries(app.mem)) addKv(k, typeof v === 'number' ? `${v.toLocaleString('de-DE')} B` : v);
+        }
+        devCard.appendChild(kv);
+
+        const logCard = el('div', { class: 'card' },
+          el('h3', {}, 'API-Protokoll', el('button', { class: 'btn sm', onclick: () => { app.logs = []; renderActivePane(); } }, 'Leeren'))
+        );
+        const lb = el('div', { class: 'log-box', id: 'apiLogBox' });
+        renderLogBox(lb);
+        logCard.appendChild(lb);
+
+        grid.append(devCard, logCard);
+        host.appendChild(grid);
+      }
+
+      // 2. GAMEPAD
+      function stopHotkeyCapture(apply = false) {
+        if (app.hkCaptureRaf) { cancelAnimationFrame(app.hkCaptureRaf); app.hkCaptureRaf = null; }
+        if (app.hkCaptureTimer) { clearTimeout(app.hkCaptureTimer); app.hkCaptureTimer = null; }
+        const hk = app.hkCaptureKey;
+        app.hkCaptureKey = null;
+        if (apply && hk && app.draft.gamepad && app.hkCaptureHadPress) {
+          const obj = app.draft.gamepad[hk] || { auxMask: 0, buttonsMask: 0, dpadMask: 0, action: 0 };
+          app.draft.gamepad[hk] = obj;
+          obj.buttonsMask = app.hkCaptureButtons;
+          obj.dpadMask = app.hkCaptureDpad;
+          markDirty('gamepad');
+          toast(`${hk} aufgenommen: ${formatHotkeyCombo(obj)}`);
+        }
+        app.hkCaptureButtons = 0;
+        app.hkCaptureDpad = 0;
+        app.hkCaptureHadPress = false;
+        if (app.activeTab === 'gamepad') renderActivePane();
+      }
+
+      function startHotkeyCapture(hk) {
+        if (app.hkCaptureKey === hk) {
+          stopHotkeyCapture(app.hkCaptureHadPress);
+          return;
+        }
+        stopHotkeyCapture(false);
+        if (typeof navigator.getGamepads !== 'function') {
+          toast('Gamepad API in diesem Browser nicht verfügbar.');
+          return;
+        }
+        app.hkCaptureKey = hk;
+        app.hkCaptureButtons = 0;
+        app.hkCaptureDpad = 0;
+        app.hkCaptureHadPress = false;
+        renderActivePane();
+        toast(`Kombination für ${hk} am Controller drücken & loslassen (Esc bricht ab)…`);
+
+        app.hkCaptureTimer = setTimeout(() => {
+          if (app.hkCaptureKey === hk) {
+            stopHotkeyCapture(app.hkCaptureHadPress);
+            if (!app.hkCaptureHadPress) toast('Aufnahme beendet (keine Eingabe erkannt).');
+          }
+        }, 6000);
+
+        const step = () => {
+          if (app.hkCaptureKey !== hk) return;
+          const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+          let curBtn = 0, curDpad = 0;
+          for (const p of pads) {
+            if (!p || !p.connected) continue;
+            for (let i = 0; i < Math.min(12, p.buttons.length); i++) {
+              if (p.buttons[i].pressed || p.buttons[i].value > 0.5) curBtn |= (1 << i);
+            }
+            if (p.buttons[12]?.pressed) curDpad |= 1;
+            if (p.buttons[13]?.pressed) curDpad |= 2;
+            if (p.buttons[14]?.pressed) curDpad |= 4;
+            if (p.buttons[15]?.pressed) curDpad |= 8;
+            if (p.buttons[16]?.pressed) curBtn |= 4096;
+            if (p.buttons[17]?.pressed) curBtn |= 8192;
+            if (p.axes.length >= 2) {
+              if (p.axes[1] < -0.6) curDpad |= 1;
+              if (p.axes[1] > 0.6) curDpad |= 2;
+              if (p.axes[0] < -0.6) curDpad |= 4;
+              if (p.axes[0] > 0.6) curDpad |= 8;
+            }
+          }
+          if (curBtn || curDpad) {
+            app.hkCaptureHadPress = true;
+            app.hkCaptureButtons |= curBtn;
+            app.hkCaptureDpad |= curDpad;
+          } else if (app.hkCaptureHadPress) {
+            stopHotkeyCapture(true);
+            return;
+          }
+          app.hkCaptureRaf = requestAnimationFrame(step);
+        };
+        app.hkCaptureRaf = requestAnimationFrame(step);
+      }
+
+      function renderGamepad(card, d) {
+        const set = (k, v) => { d[k] = v; markDirty('gamepad'); };
+        const g1 = el('div', { class: 'grid-3' },
+          makeField('Input Mode', makeSelect(INPUT_MODES, d.inputMode, v => set('inputMode', Number(v))), 'inputMode'),
+          makeField('D-Pad Mode', makeSelect(DPAD_MODES, d.dpadMode, v => set('dpadMode', Number(v))), 'dpadMode'),
+          makeField('SOCD Cleaning', makeSelect(SOCD_MODES, d.socdMode, v => set('socdMode', Number(v))), 'socdMode'),
+          makeField('Aktives Profil', makeSelect([[1,'Profil 1'],[2,'Profil 2'],[3,'Profil 3'],[4,'Profil 4']], d.profileNumber ?? 1, v => set('profileNumber', Number(v))), 'profileNumber'),
+          makeField('Debounce (ms)', el('input', { class: 'input sm mono', type: 'number', min: 0, max: 50, value: d.debounceDelay ?? 0, oninput: e => set('debounceDelay', Number(e.target.value) || 0) }), 'debounceDelay'),
+          'inputModeAuthType' in d ? makeField('PS4/PS5 Auth-Modus', makeSelect(AUTH_MODES, d.inputModeAuthType, v => set('inputModeAuthType', Number(v))), 'inputModeAuthType') : null,
+          'controllerType' in d ? makeField('PS4 Controller-Typ', makeSelect(PS4_TYPES, d.controllerType, v => set('controllerType', Number(v))), 'controllerType') : null
+        );
+        card.appendChild(g1);
+
+        const toggles = el('div', { class: 'grid-auto', style: 'margin-top:12px;' },
+          makeToggle('X-Achse invertieren', d.invertXAxis, v => set('invertXAxis', v), 'invertXAxis'),
+          makeToggle('Y-Achse invertieren', d.invertYAxis, v => set('invertYAxis', v), 'invertYAxis'),
+          makeToggle('4-Way Mode (keine Diagonalen)', d.fourWayMode, v => set('fourWayMode', v), 'fourWayMode'),
+          makeToggle('Hotkeys sperren (Turnier)', d.lockHotkeys, v => set('lockHotkeys', v), 'lockHotkeys'),
+          'switchTpShareForDs4' in d ? makeToggle('DS4: Touchpad ↔ Share tauschen', d.switchTpShareForDs4, v => set('switchTpShareForDs4', v), 'switchTpShareForDs4') : null
+        );
+        card.appendChild(toggles);
+
+        // Klickbarer Hotkey-Editor (hotkey01..hotkey16)
+        const hkKeys = Object.keys(d).filter(k => /^hotkey\d+$/i.test(k)).sort((a, b) => Number(a.slice(6)) - Number(b.slice(6)));
+        const comboCounts = {};
+        for (const hk of hkKeys) {
+          const o = d[hk] || {};
+          const hasMask = (o.auxMask || 0) | (o.buttonsMask || 0) | (o.dpadMask || 0);
+          if (Number(o.action) > 0 && hasMask) {
+            const sig = `${o.auxMask || 0}:${o.buttonsMask || 0}:${o.dpadMask || 0}`;
+            comboCounts[sig] = (comboCounts[sig] || []).concat(hk);
+          }
+        }
+        const dupEntries = Object.entries(comboCounts).filter(([, list]) => list.length > 1);
+
+        card.appendChild(el('div', { style: 'margin-top:16px;padding-top:12px;border-top:1px solid var(--border);' },
+          el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:8px;' },
+            el('h3', { style: 'margin:0;' },
+              `Hotkey-Editor (${hkKeys.length})`,
+              dupEntries.length ? el('span', { class: 'badge warn' }, `${dupEntries.length} Konflikt${dupEntries.length === 1 ? '' : 'e'}`) : el('span', { class: 'badge ok' }, 'Keine Konflikte')
+            ),
+            el('div', { class: 'row' },
+              el('label', { class: 'row', style: 'font-size:11.5px;cursor:pointer;' },
+                el('input', { type: 'checkbox', checked: app.hkHideEmpty, onchange: e => { app.hkHideEmpty = e.target.checked; renderActivePane(); } }),
+                'Leere ausblenden'
+              ),
+              el('label', { class: 'row', style: 'font-size:11.5px;cursor:pointer;' },
+                el('input', { type: 'checkbox', checked: app.hkShowRaw, onchange: e => { app.hkShowRaw = e.target.checked; renderActivePane(); } }),
+                'Zahlen-Masks'
+              ),
+              hkKeys.length < 16 ? el('button', { class: 'btn sm', onclick: () => {
+                for (let i = 1; i <= 16; i++) {
+                  const k = `hotkey${String(i).padStart(2, '0')}`;
+                  if (!(k in d)) { d[k] = { auxMask: 0, buttonsMask: 0, dpadMask: 0, action: 0 }; markDirty('gamepad'); renderActivePane(); return; }
+                }
+              } }, '+ Slot') : null
+            )
+          )
+        ));
+
+        if (dupEntries.length) {
+          card.appendChild(el('div', { class: 'banner warn', style: 'margin-bottom:8px;' },
+            `Doppelte Hotkey-Kombination(en): ${dupEntries.map(([, list]) => list.join(' = ')).join(' | ')}`
+          ));
+        }
+
+        const listEl = el('div', { class: 'hk-list' });
+        for (const hk of hkKeys) {
+          const obj = d[hk] || { auxMask: 0, buttonsMask: 0, dpadMask: 0, action: 0 };
+          d[hk] = obj;
+          const isActive = Number(obj.action) > 0;
+          const hasMask = Boolean((obj.auxMask || 0) | (obj.buttonsMask || 0) | (obj.dpadMask || 0));
+          if (app.hkHideEmpty && !isActive && !hasMask) continue;
+
+          const sig = `${obj.auxMask || 0}:${obj.buttonsMask || 0}:${obj.dpadMask || 0}`;
+          const isDup = isActive && hasMask && (comboCounts[sig]?.length || 0) > 1;
+          const isCap = app.hkCaptureKey === hk;
+
+          const pills = el('div', { class: 'hk-pills' });
+          const addPill = (field, bit, lbl, extraCls = '') => {
+            const on = Boolean((obj[field] || 0) & bit);
+            pills.appendChild(el('button', {
+              type: 'button',
+              class: `hk-pill ${extraCls}${on ? ' on' : ''}`,
+              title: `${lbl} (${field} & ${bit})`,
+              onclick: () => { obj[field] = (obj[field] || 0) ^ bit; markDirty('gamepad'); renderActivePane(); }
+            }, lbl));
+          };
+          for (const [b, l] of HK_AUX_BITS) addPill('auxMask', b, l, 'aux');
+          pills.appendChild(el('span', { class: 'hk-sep' }));
+          for (const [b, l] of HK_DPAD_BITS) addPill('dpadMask', b, l, 'dir');
+          pills.appendChild(el('span', { class: 'hk-sep' }));
+          for (const [b, l] of HK_BTN_BITS) addPill('buttonsMask', b, l, '');
+
+          const topRow = el('div', { class: 'hk-top' },
+            el('div', { class: 'row' },
+              el('span', { class: 'mono', style: 'font-weight:750;min-width:66px;' }, hk),
+              makeSelect(HOTKEY_ACTIONS, obj.action, v => { obj.action = Number(v); markDirty('gamepad'); renderActivePane(); }),
+              el('span', { class: 'hk-summary' }, formatHotkeyCombo(obj)),
+              isDup ? el('span', { class: 'badge warn' }, 'Konflikt') : null
+            ),
+            el('div', { class: 'row' },
+              el('button', {
+                type: 'button',
+                class: `btn sm${isCap ? ' hk-capturing' : ''}`,
+                title: 'Kombination direkt am angeschlossenen Controller drücken (Fn bleibt separat)',
+                onclick: () => startHotkeyCapture(hk)
+              }, isCap ? '● Warte auf Pad…' : '● Aufnehmen'),
+              el('button', {
+                type: 'button',
+                class: 'btn sm',
+                title: 'Hotkey leeren',
+                onclick: () => { obj.auxMask = 0; obj.buttonsMask = 0; obj.dpadMask = 0; obj.action = 0; markDirty('gamepad'); renderActivePane(); }
+              }, 'Leeren')
+            )
+          );
+
+          const hkCard = el('div', { class: `hk-card${isActive ? ' active-hk' : ''}${isDup ? ' dup-hk' : ''}`, 'data-field-key': hk }, topRow, pills);
+
+          if (app.hkShowRaw) {
+            hkCard.appendChild(el('div', { class: 'row', style: 'padding-top:4px;border-top:1px dashed var(--border);font-size:11.5px;' },
+              el('span', { class: 'mono', style: 'color:var(--text-dim);' }, 'auxMask:'),
+              el('input', { class: 'input sm mono', type: 'number', value: obj.auxMask ?? 0, style: 'width:74px;', onchange: e => { obj.auxMask = Number(e.target.value) || 0; markDirty('gamepad'); renderActivePane(); } }),
+              el('span', { class: 'mono', style: 'color:var(--text-dim);' }, 'buttonsMask:'),
+              el('input', { class: 'input sm mono', type: 'number', value: obj.buttonsMask ?? 0, style: 'width:92px;', onchange: e => { obj.buttonsMask = Number(e.target.value) || 0; markDirty('gamepad'); renderActivePane(); } }),
+              el('span', { class: 'mono', style: 'color:var(--text-dim);' }, 'dpadMask:'),
+              el('input', { class: 'input sm mono', type: 'number', value: obj.dpadMask ?? 0, style: 'width:74px;', onchange: e => { obj.dpadMask = Number(e.target.value) || 0; markDirty('gamepad'); renderActivePane(); } })
+            ));
+          }
+          listEl.appendChild(hkCard);
+        }
+        card.appendChild(listEl);
+      }
+
+      // 3. PINS
+      function renderPins(card, d) {
+        const isV07 = Object.keys(d).some(k => /^pin\d{2}$/.test(k));
+        if (!isV07) {
+          card.appendChild(el('p', { class: 'sub' }, 'Legacy-Pin-Mapping erkannt (Button → GPIO).'));
+          const grid = el('div', { class: 'grid-auto' });
+          const gpioOpts = makeGpioOptions(true);
+          for (const k of BTN_KEYS) {
+            if (!(k in d)) continue;
+            grid.appendChild(makeField(BTN_LABELS[k] || k, makeSelect(gpioOpts, d[k], v => { d[k] = Number(v); markDirty('pins'); })));
+          }
+          card.appendChild(grid);
+          return;
+        }
+
+        const counts = {};
+        for (let g = 0; g < 30; g++) {
+          const v = Number(d[`pin${String(g).padStart(2,'0')}`] ?? 0);
+          if (v > 0) counts[v] = (counts[v] || 0) + 1;
+        }
+        const dupes = Object.entries(counts).filter(([, c]) => c > 1);
+        if (dupes.length) {
+          card.appendChild(el('div', { class: 'banner warn', style: 'margin-bottom:10px;' },
+            `Hinweis: ${dupes.length} Aktion(en) sind mehreren GPIOs zugewiesen (z. B. Dual-Buttons).`
+          ));
+        }
+
+        const bar = el('div', { class: 'row', style: 'margin-bottom:10px;' },
+          el('label', { class: 'row', style: 'font-size:12px;cursor:pointer;' },
+            el('input', { type: 'checkbox', checked: app.pinFilterUsed, onchange: e => { app.pinFilterUsed = e.target.checked; renderActivePane(); } }),
+            'Nur belegte GPIOs anzeigen'
+          )
+        );
+        card.appendChild(bar);
+
+        const grid = el('div', { class: 'grid-auto' });
+        for (let g = 0; g < 30; g++) {
+          const k = `pin${String(g).padStart(2,'0')}`;
+          const v = Number(d[k] ?? 0);
+          if (app.pinFilterUsed && v === 0) continue;
+          const isDupe = v > 0 && counts[v] > 1;
+          const box = el('div', { class: 'field', style: isDupe ? 'padding:6px;border:1px solid var(--warn);border-radius:6px;background:var(--warn-soft);' : '' },
+            el('label', { class: 'mono' }, `GP${String(g).padStart(2,'0')}`),
+            makeSelect(GPIO_ACTIONS, v, nv => { d[k] = Number(nv); markDirty('pins'); renderActivePane(); })
+          );
+          grid.appendChild(box);
+        }
+        card.appendChild(grid);
+      }
+
+      // 4. PROFILES (2-4)
+      function renderProfiles(card, d) {
+        if (!Array.isArray(d.alternativePinMappings)) d.alternativePinMappings = [{}, {}, {}];
+        while (d.alternativePinMappings.length < 3) d.alternativePinMappings.push({});
+        const p1 = app.draft.pins || {};
+
+        const heads = el('div', { class: 'grid-3', style: 'margin-bottom:12px;' });
+        [0, 1, 2].forEach(i => {
+          const ap = d.alternativePinMappings[i];
+          heads.appendChild(el('div', { class: 'addon-card' + (ap.enabled ? ' enabled' : '') },
+            el('div', { class: 'addon-head' },
+              `Profil ${i + 2}`,
+              el('input', { type: 'checkbox', checked: Boolean(ap.enabled), onchange: e => { ap.enabled = e.target.checked; markDirty('profiles'); renderActivePane(); } })
+            ),
+            el('input', { class: 'input sm', placeholder: `Profil ${i + 2}`, value: ap.profileLabel || '', oninput: e => { ap.profileLabel = e.target.value; markDirty('profiles'); } }),
+            el('div', { class: 'row' },
+              el('button', { class: 'btn sm', onclick: () => {
+                for (let g = 0; g < 30; g++) { const k = `pin${String(g).padStart(2,'0')}`; if (k in p1) ap[k] = p1[k]; }
+                markDirty('profiles'); renderActivePane(); toast(`P1 → Profil ${i + 2} kopiert`);
+              } }, 'Von P1'),
+              el('button', { class: 'btn sm', onclick: () => {
+                for (let g = 0; g < 30; g++) { const k = `pin${String(g).padStart(2,'0')}`; if (Number(ap[k]) === 16) ap[k] = 0; }
+                markDirty('profiles'); renderActivePane(); toast(`R3 in Profil ${i + 2} aus`);
+              } }, 'R3 aus')
+            )
+          ));
+        });
+        card.appendChild(heads);
+
+        const tw = el('div', { class: 'table-wrap', style: 'max-height:380px;' });
+        const tb = el('tbody');
+        for (let g = 0; g < 30; g++) {
+          const k = `pin${String(g).padStart(2,'0')}`;
+          const v1 = Number(p1[k] ?? 0);
+          const vals = [0,1,2].map(i => Number(d.alternativePinMappings[i][k] ?? 0));
+          if (v1 === 0 && vals.every(x => x === 0)) continue;
+          const tr = el('tr', {},
+            el('td', { class: 'mono', style: 'font-weight:700;' }, `GP${String(g).padStart(2,'0')}`),
+            el('td', { style: 'font-size:11.5px;color:var(--text-muted);' }, (GPIO_ACTIONS.find(a => a[0] === v1) || [0, `#${v1}`])[1])
+          );
+          [0, 1, 2].forEach(i => {
+            const v = vals[i];
+            const td = el('td', { class: v !== v1 ? 'diff-cell' : '' },
+              makeSelect(GPIO_ACTIONS, v, nv => { d.alternativePinMappings[i][k] = Number(nv); markDirty('profiles'); renderActivePane(); })
+            );
+            tr.appendChild(td);
+          });
+          tb.appendChild(tr);
+        }
+        tw.appendChild(el('table', { class: 'tbl' },
+          el('thead', {}, el('tr', {}, el('th', {}, 'GPIO'), el('th', {}, 'P1 (Basis)'), el('th', {}, 'Profil 2'), el('th', {}, 'Profil 3'), el('th', {}, 'Profil 4'))),
+          tb
+        ));
+        card.appendChild(tw);
+      }
+
+      // 5. KEYBOARD
+      function renderKeyboard(card, d) {
+        card.appendChild(el('p', { class: 'sub' }, 'USB-HID-Tastencodes für den Keyboard-Input-Mode (Input Mode = 3).'));
+        const grid = el('div', { class: 'grid-auto' });
+        for (const k of BTN_KEYS) {
+          grid.appendChild(makeField(BTN_LABELS[k] || k, makeSelect(HID_KEYS, d[k] ?? 0, v => { d[k] = Number(v); markDirty('keyboard'); })));
+        }
+        card.appendChild(grid);
+      }
+
+      // 6. DISPLAY & SPLASH
+      function drawSplashCanvas(canvas, bytes) {
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 128, 64);
+        if (!Array.isArray(bytes) || bytes.length < 1024) return;
+        ctx.fillStyle = '#38bdf8';
+        for (let page = 0; page < 8; page++) {
+          for (let x = 0; x < 128; x++) {
+            const b = Number(bytes[page * 128 + x]) || 0;
+            for (let bit = 0; bit < 8; bit++) {
+              if (b & (1 << bit)) ctx.fillRect(x, page * 8 + bit, 1, 1);
+            }
+          }
+        }
+      }
+
+      function renderDisplay(card, d) {
+        const set = (k, v) => { d[k] = v; markDirty('display'); };
+        card.appendChild(el('div', { class: 'grid-3' },
+          makeField('Ausrichtung (Flip)', makeSelect(FLIP_MODES, d.flipDisplay ?? 0, v => set('flipDisplay', Number(v)))),
+          makeField('Splash-Modus', makeSelect(SPLASH_MODES, d.splashMode ?? 0, v => set('splashMode', Number(v)))),
+          makeField('Splash-Auswahl', makeSelect(SPLASH_CHOICES, d.splashChoice ?? 0, v => set('splashChoice', Number(v)))),
+          makeField('Splash-Dauer (ms)', el('input', { class: 'input sm mono', type: 'number', min: 0, max: 60000, value: d.splashDuration ?? 3000, oninput: e => set('splashDuration', Number(e.target.value) || 0) })),
+          makeField('Bildschirmschoner (Min, 0=aus)', el('input', { class: 'input sm mono', type: 'number', min: 0, max: 240, value: d.displaySaverTimeout ?? 0, oninput: e => set('displaySaverTimeout', Number(e.target.value) || 0) }), 'displaySaverTimeout'),
+          makeField('Button-Layout Links (ID)', el('input', { class: 'input sm mono', type: 'number', value: d.buttonLayout ?? 0, oninput: e => set('buttonLayout', Number(e.target.value) || 0) })),
+          makeField('Button-Layout Rechts (ID)', el('input', { class: 'input sm mono', type: 'number', value: d.buttonLayoutRight ?? 0, oninput: e => set('buttonLayoutRight', Number(e.target.value) || 0) }))
+        ));
+
+        card.appendChild(el('div', { class: 'grid-auto', style: 'margin-top:12px;' },
+          makeToggle('Display aktivieren', d.enabled, v => set('enabled', v), 'enabled'),
+          makeToggle('Farben invertieren', d.invertDisplay, v => set('invertDisplay', v)),
+          makeToggle('Aus bei USB-Suspend', d.turnOffWhenSuspended, v => set('turnOffWhenSuspended', v)),
+          'inputMode' in d ? makeToggle('Statuszeile: Input Mode', d.inputMode, v => set('inputMode', v)) : null,
+          'turboMode' in d ? makeToggle('Statuszeile: Turbo', d.turboMode, v => set('turboMode', v)) : null,
+          'dpadMode' in d ? makeToggle('Statuszeile: D-Pad', d.dpadMode, v => set('dpadMode', v)) : null,
+          'socdMode' in d ? makeToggle('Statuszeile: SOCD', d.socdMode, v => set('socdMode', v)) : null,
+          'macroMode' in d ? makeToggle('Statuszeile: Makro', d.macroMode, v => set('macroMode', v)) : null,
+          'profileMode' in d ? makeToggle('Statuszeile: Profil', d.profileMode, v => set('profileMode', v)) : null
+        ));
+
+        // Splash Preview
+        const cv = el('canvas', { class: 'oled-mini', width: 128, height: 64 });
+        drawSplashCanvas(cv, app.splash);
+        card.appendChild(el('div', { style: 'margin-top:16px;padding-top:12px;border-top:1px solid var(--border);' },
+          el('h3', { 'data-field-key': 'splashSection' }, 'Splash-Screen (128×64 · /api/setSplashImage)'),
+          el('div', { class: 'row', style: 'align-items:flex-start;gap:14px;' },
+            cv,
+            el('div', { class: 'row', style: 'flex-direction:column;align-items:flex-start;' },
+              el('button', { class: 'btn sm', onclick: async () => {
+                if (app.demoMode) { toast('Demo: leeres Splash'); return; }
+                try { const sp = await apiCall('getSplashImage'); app.splash = sp.splashImage || sp; renderActivePane(); toast('Splash geladen'); }
+                catch (e) { toast(e.message); }
+              } }, '↓ Splash vom Board lesen'),
+              el('button', { class: 'btn sm', onclick: () => { $('splashImgInput').value = ''; $('splashImgInput').click(); } }, 'Bild (PNG/JPG) importieren…'),
+              el('button', { class: 'btn sm primary', disabled: !app.splash, onclick: async () => {
+                if (app.demoMode) { toast('Demo: Splash gespeichert'); return; }
+                try { await apiCall('setSplashImage', { method: 'POST', body: { splashImage: app.splash } }); toast('Splash auf Board gespeichert'); }
+                catch (e) { toast(e.message); }
+              } }, '↑ Splash ans Board senden'),
+              el('button', { class: 'btn sm', onclick: () => { try { window.parent?.postMessage({ type: 'gp2040:open-tab', tab: 'oled' }, '*'); } catch {} } }, 'Vollständigen OLED-Editor öffnen →')
+            )
+          )
+        ));
+      }
+
+      // 7. LEDS
+      function renderLeds(card, d) {
+        const set = (k, v) => { d[k] = v; markDirty('leds'); };
+        const gpioOpts = makeGpioOptions(true);
+        card.appendChild(el('div', { class: 'grid-3' },
+          makeField('Data-Pin (GPIO)', makeSelect(gpioOpts, d.dataPin ?? -1, v => set('dataPin', Number(v))), 'dataPin'),
+          makeField('Farbformat', makeSelect(LED_FORMATS, d.ledFormat ?? 0, v => set('ledFormat', Number(v)))),
+          makeField('LED-Layout', makeSelect(LED_LAYOUTS, d.ledLayout ?? 0, v => set('ledLayout', Number(v)))),
+          makeField('LEDs pro Button', el('input', { class: 'input sm mono', type: 'number', min: 1, max: 8, value: d.ledsPerButton ?? 1, oninput: e => set('ledsPerButton', Number(e.target.value) || 1) })),
+          makeField(`Max. Helligkeit (${d.brightnessMaximum ?? 128} / 255)`, el('input', { type: 'range', min: 0, max: 255, value: d.brightnessMaximum ?? 128, oninput: e => { set('brightnessMaximum', Number(e.target.value)); e.target.previousSibling.textContent = `Max. Helligkeit (${e.target.value} / 255)`; } }), 'brightnessMaximum'),
+          makeField('Helligkeitsstufen', el('input', { class: 'input sm mono', type: 'number', min: 1, max: 20, value: d.brightnessSteps ?? 5, oninput: e => set('brightnessSteps', Number(e.target.value) || 5) })),
+          'pledType' in d ? makeField('Player-LED-Typ', makeSelect(PLED_TYPES, d.pledType, v => set('pledType', Number(v)))) : null,
+          'pledColor' in d ? makeField('Player-LED-Farbe', el('input', { type: 'color', value: numToHexColor(d.pledColor), style: 'height:26px;width:72px;', oninput: e => set('pledColor', hexColorToNum(e.target.value)) })) : null
+        ));
+        card.appendChild(el('div', { class: 'grid-auto', style: 'margin-top:10px;' },
+          makeToggle('Aus bei USB-Suspend', d.turnOffWhenSuspended, v => set('turnOffWhenSuspended', v))
+        ));
+
+        const idxKeys = BTN_KEYS.map(k => `index${k}`).filter(k => k in d);
+        if (idxKeys.length) {
+          card.appendChild(el('h3', { style: 'margin-top:14px;' }, 'LED-Reihenfolge / Indizes (-1 = keine LED)'));
+          const ig = el('div', { class: 'grid-auto' });
+          for (const ik of idxKeys) {
+            ig.appendChild(makeField(ik.replace('index', ''), el('input', { class: 'input sm mono', type: 'number', min: -1, max: 127, value: d[ik] ?? -1, oninput: e => set(ik, Number(e.target.value)) })));
+          }
+          card.appendChild(ig);
+        }
+      }
+
+      // 8. CUSTOM THEME
+      function renderTheme(card, d) {
+        const applyPreset = (dpadU, dpadD, btnU, btnD) => {
+          d.enabled = true;
+          for (const k of BTN_KEYS) {
+            const isDir = ['Up','Down','Left','Right'].includes(k);
+            d[k] = { u: isDir ? dpadU : btnU, d: isDir ? dpadD : btnD };
+          }
+          markDirty('theme'); renderActivePane();
+        };
+        card.appendChild(el('div', { class: 'row', style: 'margin-bottom:12px;justify-content:space-between;' },
+          makeToggle('Custom RGB-Theme aktivieren', d.enabled, v => { d.enabled = v; markDirty('theme'); }),
+          el('div', { class: 'row' },
+            el('button', { class: 'btn sm', onclick: () => applyPreset(0x0f766e, 0x2dd4bf, 0x1e3a8a, 0x38bdf8) }, 'Cyan / Blau'),
+            el('button', { class: 'btn sm', onclick: () => applyPreset(0x831843, 0xf472b6, 0x4c1d95, 0xa78bfa) }, 'Neon Pink'),
+            el('button', { class: 'btn sm', onclick: () => applyPreset(0x7c2d12, 0xfb923c, 0x713f12, 0xfacc15) }, 'Scorpion Gold'),
+            el('button', { class: 'btn sm', onclick: () => applyPreset(0x475569, 0xffffff, 0x334155, 0xffffff) }, 'Weiß'),
+            el('button', { class: 'btn sm', onclick: () => applyPreset(0x000000, 0x38bdf8, 0x000000, 0x4f8cff) }, 'Nur Press')
+          )
+        ));
+        card.appendChild(el('p', { class: 'sub' }, 'Links = Ruhefarbe (u), Rechts = Gedrückt-Farbe (d).'));
+
+        const grid = el('div', { class: 'grid-auto' });
+        for (const k of BTN_KEYS) {
+          if (!d[k] || typeof d[k] !== 'object') d[k] = { u: 0, d: 0 };
+          const cu = el('input', { type: 'color', value: numToHexColor(d[k].u), title: `${k} Ruhe` });
+          const cd = el('input', { type: 'color', value: numToHexColor(d[k].d), title: `${k} Gedrückt` });
+          cu.addEventListener('input', () => { d[k].u = hexColorToNum(cu.value); markDirty('theme'); });
+          cd.addEventListener('input', () => { d[k].d = hexColorToNum(cd.value); markDirty('theme'); });
+          grid.appendChild(el('div', { class: 'color-pair' }, el('span', {}, k), el('div', { class: 'row', style: 'gap:4px;' }, cu, cd)));
+        }
+        card.appendChild(grid);
+      }
+
+      // 9. PERIPHERALS
+      function renderPeripherals(card, d) {
+        const root = d.peripheral && typeof d.peripheral === 'object' ? d.peripheral : d;
+        const gpioOpts = makeGpioOptions(true);
+        const grid = el('div', { class: 'grid-2' });
+
+        for (const bus of ['i2c0', 'i2c1']) {
+          const b = root[bus];
+          if (!b) continue;
+          const valid = !b.enabled || (bus === 'i2c0' ? (I2C0_SDA.has(b.sda) && I2C0_SCL.has(b.scl)) : (I2C1_SDA.has(b.sda) && I2C1_SCL.has(b.scl)));
+          grid.appendChild(el('div', { class: 'addon-card' + (b.enabled ? ' enabled' : ''), 'data-field-key': bus, style: !valid ? 'border-color:var(--err);' : '' },
+            el('div', { class: 'addon-head' },
+              `${bus.toUpperCase()}`,
+              el('input', { type: 'checkbox', checked: Boolean(b.enabled), onchange: e => { b.enabled = e.target.checked; markDirty('peripherals'); renderActivePane(); } })
+            ),
+            el('div', { class: 'grid-3' },
+              makeField('SDA', makeSelect(gpioOpts, b.sda ?? -1, v => { b.sda = Number(v); markDirty('peripherals'); renderActivePane(); })),
+              makeField('SCL', makeSelect(gpioOpts, b.scl ?? -1, v => { b.scl = Number(v); markDirty('peripherals'); renderActivePane(); })),
+              makeField('Speed', makeSelect([[100000,'100 kHz'],[400000,'400 kHz'],[800000,'800 kHz']], b.speed ?? 400000, v => { b.speed = Number(v); markDirty('peripherals'); }))
+            ),
+            !valid ? el('span', { style: 'font-size:11px;color:var(--err);' }, `Ungültiges ${bus.toUpperCase()}-Pin-Paar!`) : null
+          ));
+        }
+
+        for (const bus of ['spi0', 'spi1']) {
+          const b = root[bus];
+          if (!b) continue;
+          grid.appendChild(el('div', { class: 'addon-card' + (b.enabled ? ' enabled' : '') },
+            el('div', { class: 'addon-head' },
+              `${bus.toUpperCase()}`,
+              el('input', { type: 'checkbox', checked: Boolean(b.enabled), onchange: e => { b.enabled = e.target.checked; markDirty('peripherals'); renderActivePane(); } })
+            ),
+            el('div', { class: 'grid-4' },
+              makeField('RX', makeSelect(gpioOpts, b.rx ?? -1, v => { b.rx = Number(v); markDirty('peripherals'); })),
+              makeField('CS', makeSelect(gpioOpts, b.cs ?? -1, v => { b.cs = Number(v); markDirty('peripherals'); })),
+              makeField('SCK', makeSelect(gpioOpts, b.sck ?? -1, v => { b.sck = Number(v); markDirty('peripherals'); })),
+              makeField('TX', makeSelect(gpioOpts, b.tx ?? -1, v => { b.tx = Number(v); markDirty('peripherals'); }))
+            )
+          ));
+        }
+
+        if (root.usb0) {
+          const u = root.usb0;
+          grid.appendChild(el('div', { class: 'addon-card' + (u.enabled ? ' enabled' : ''), 'data-field-key': 'usb0' },
+            el('div', { class: 'addon-head' },
+              'USB-Host (usb0 / PIO-USB)',
+              el('input', { type: 'checkbox', checked: Boolean(u.enabled), onchange: e => { u.enabled = e.target.checked; markDirty('peripherals'); renderActivePane(); } })
+            ),
+            el('div', { class: 'grid-3' },
+              makeField('D+ Pin', makeSelect(gpioOpts, u.dp ?? -1, v => { u.dp = Number(v); markDirty('peripherals'); renderActivePane(); })),
+              makeField('D- (auto)', el('input', { class: 'input sm mono', value: u.dp >= 0 && u.dp < 29 ? `GP${u.dp + 1}` : '—', disabled: true })),
+              makeField('Order', makeSelect([[0,'D+ / D-'],[1,'D- / D+']], u.order ?? 0, v => { u.order = Number(v); markDirty('peripherals'); }))
+            ),
+            'enable5v' in u ? makeToggle('5 V Enable-Pin', u.enable5v, v => { u.enable5v = v; markDirty('peripherals'); }) : null
+          ));
+        }
+        card.appendChild(grid);
+      }
+
+      // 10. ADD-ONS (Dynamic + search)
+      function renderAddons(card, d) {
+        const search = el('input', { class: 'input sm', placeholder: 'Add-on oder Option filtern (z. B. Turbo, PS4, Dual, Buzzer)…', style: 'width:100%;max-width:380px;', value: app.addonSearch });
+        search.addEventListener('input', () => { app.addonSearch = search.value; renderAddonGrid(); });
+        card.appendChild(el('div', { class: 'row', style: 'margin-bottom:10px;justify-content:space-between;' },
+          search,
+          el('span', { class: 'badge' }, `${Object.keys(d).length} Felder`)
+        ));
+
+        const host = el('div');
+        card.appendChild(host);
+
+        function renderAddonGrid() {
+          host.textContent = '';
+          const q = app.addonSearch.trim().toLowerCase();
+          const customKeys = new Set(getCustomFieldsForSection('addons').map(f => f.key));
+          const keys = Object.keys(d).filter(k => !customKeys.has(k)).sort();
+          const enabledKeys = keys.filter(k => /Enabled$/.test(k) && (!q || k.toLowerCase().includes(q)));
+          const otherKeys = keys.filter(k => !/Enabled$/.test(k) && (!q || k.toLowerCase().includes(q)));
+
+          if (enabledKeys.length) {
+            host.appendChild(el('h3', {}, 'Add-on-Schalter'));
+            const g = el('div', { class: 'grid-auto', style: 'margin-bottom:14px;' });
+            for (const k of enabledKeys) {
+              const isNum = typeof d[k] === 'number';
+              const clean = k.replace(/AddonEnabled$|InputEnabled$|Enabled$/, '');
+              g.appendChild(makeToggle(clean || k, Boolean(d[k]), v => { d[k] = isNum ? (v ? 1 : 0) : v; markDirty('addons'); }, k));
+            }
+            host.appendChild(g);
+          }
+
+          if (otherKeys.length) {
+            host.appendChild(el('h3', {}, 'Add-on-Parameter'));
+            const g = el('div', { class: 'grid-auto' });
+            for (const k of otherKeys) {
+              const val = d[k];
+              if (typeof val === 'boolean') {
+                g.appendChild(makeToggle(k, val, v => { d[k] = v; markDirty('addons'); }, k));
+              } else if (typeof val === 'number') {
+                g.appendChild(makeField(k, el('input', { class: 'input sm mono', type: 'number', value: val, oninput: e => { d[k] = Number(e.target.value) || 0; markDirty('addons'); } }), k));
+              } else if (typeof val === 'string') {
+                g.appendChild(makeField(k, el('input', { class: 'input sm', value: val, oninput: e => { d[k] = e.target.value; markDirty('addons'); } }), k));
+              } else {
+                const ta = el('input', { class: 'input sm mono', value: JSON.stringify(val), title: 'JSON-Wert (für große Objekte Raw JSON oben nutzen)' });
+                ta.addEventListener('change', () => {
+                  try { d[k] = JSON.parse(ta.value); markDirty('addons'); ta.style.borderColor = ''; }
+                  catch { ta.style.borderColor = 'var(--err)'; toast(`Ungültiges JSON in ${k}`); }
+                });
+                g.appendChild(makeField(k, ta));
+              }
+            }
+            host.appendChild(g);
+          }
+        }
+        renderAddonGrid();
+      }
+
+      // 11. MACROS
+      function renderMacros(card, d) {
+        const gpioOpts = makeGpioOptions(true);
+        card.appendChild(el('div', { class: 'row', style: 'margin-bottom:12px;justify-content:space-between;' },
+          el('div', { class: 'row' },
+            makeField('Macro Button Pin', makeSelect(gpioOpts, d.macroPin ?? -1, v => { d.macroPin = Number(v); markDirty('macros'); }), 'macroPin'),
+            'macroBoardLedEnabled' in d ? el('div', { style: 'padding-top:16px;' }, makeToggle('Board-LED bei Makro', d.macroBoardLedEnabled, v => { d.macroBoardLedEnabled = v; markDirty('macros'); })) : null
+          ),
+          el('button', { class: 'btn sm primary', onclick: () => { try { window.parent?.postMessage({ type: 'gp2040:open-tab', tab: 'macro' }, '*'); } catch {} } }, 'Vollständiges Makro-Studio öffnen →')
+        ));
+
+        const list = Array.isArray(d.macroList) ? d.macroList : [];
+        const tw = el('div', { class: 'table-wrap' });
+        const tb = el('tbody');
+        list.forEach((m, i) => {
+          const steps = Array.isArray(m.macroInputs) ? m.macroInputs : [];
+          const totalUs = steps.reduce((a, l) => a + (l.duration || 0) + (l.waitDuration || 0), 0);
+          const frames = Math.round(totalUs / 16666);
+          tb.appendChild(el('tr', {},
+            el('td', { class: 'mono', style: 'font-weight:700;' }, `#${i + 1}`),
+            el('td', {}, el('input', { type: 'checkbox', checked: Boolean(m.enabled), onchange: e => { m.enabled = e.target.checked; markDirty('macros'); } })),
+            el('td', {}, el('input', { class: 'input sm', value: m.macroLabel || '', placeholder: `Slot ${i + 1}`, style: 'min-width:130px;', oninput: e => { m.macroLabel = e.target.value; markDirty('macros'); } })),
+            el('td', {}, makeSelect(MACRO_TYPES, m.macroType ?? 1, v => { m.macroType = Number(v); markDirty('macros'); })),
+            el('td', {}, makeSelect(BTN_MASKS, m.macroTriggerButton ?? 0, v => { m.macroTriggerButton = Number(v); markDirty('macros'); })),
+            el('td', { style: 'text-align:center;' }, el('input', { type: 'checkbox', checked: Boolean(m.interruptible), title: 'Interruptible', onchange: e => { m.interruptible = e.target.checked; markDirty('macros'); } })),
+            el('td', { style: 'text-align:center;' }, el('input', { type: 'checkbox', checked: Boolean(m.exclusive), title: 'Exclusive', onchange: e => { m.exclusive = e.target.checked; markDirty('macros'); } })),
+            el('td', { class: 'mono', style: 'white-space:nowrap;' }, `${steps.length} · ${frames}f`),
+            el('td', {}, el('button', { class: 'btn sm', title: 'Left ↔ Right spiegeln', onclick: () => {
+              const L = 262144, R = 524288;
+              steps.forEach(l => { const hl = (l.buttonMask & L) !== 0, hr = (l.buttonMask & R) !== 0; if (hl !== hr) l.buttonMask ^= (L | R); });
+              markDirty('macros'); toast(`Slot #${i + 1} P1/P2 gespiegelt`);
+            } }, '⇄'))
+          ));
+        });
+        tw.appendChild(el('table', { class: 'tbl' },
+          el('thead', {}, el('tr', {},
+            el('th', {}, 'Slot'), el('th', {}, 'An'), el('th', {}, 'Label'), el('th', {}, 'Modus'),
+            el('th', {}, 'Trigger-Btn'), el('th', {}, 'Int.'), el('th', {}, 'Excl.'), el('th', {}, 'Steps'), el('th', {}, 'P1/P2')
+          )),
+          tb
+        ));
+        card.appendChild(tw);
+      }
+
+      // 12. BACKUP, RESTORE, RESET & RAW API
+      function renderBackup(host, sec) {
+        const c1 = el('div', { class: 'card', 'data-field-key': 'backupRestore' }, sectionHeader(sec));
+        c1.appendChild(el('div', { class: 'row', style: 'margin-bottom:12px;' },
+          el('button', { class: 'btn primary', onclick: doBackupDownload, disabled: Object.keys(app.draft).length === 0 }, '↓ Komplett-Backup (.json)'),
+          el('button', { class: 'btn', onclick: () => { $('restoreFileInput').value = ''; $('restoreFileInput').click(); } }, 'Backup-Datei für Restore wählen…')
+        ));
+
+        if (app.restoreData) {
+          const ALIAS = {
+            gamepad: ['getGamepadOptions', 'gamepadOptions'],
+            pins: ['getPinMappings', 'pinMappings'],
+            profiles: ['getProfileOptions', 'profileOptions'],
+            keyboard: ['getKeyMappings', 'keyMappings'],
+            display: ['getDisplayOptions', 'displayOptions'],
+            leds: ['getLedOptions', 'ledOptions'],
+            theme: ['getCustomTheme', 'customTheme'],
+            peripherals: ['getPeripheralOptions', 'peripheralOptions'],
+            addons: ['getAddonsOptions', 'addonOptions'],
+            macros: ['getMacroAddonOptions', 'macroOptions']
+          };
+          const pickData = (id) => {
+            for (const k of (ALIAS[id] || [])) if (app.restoreData[k]) return app.restoreData[k];
+            return null;
+          };
+          const found = CONFIG_SECTIONS.filter(s => pickData(s.id) !== null);
+          const box = el('div', { class: 'addon-card enabled', style: 'margin-bottom:12px;' },
+            el('div', { class: 'addon-head' }, `Geladenes Backup (${found.length} Bereiche erkannt)`),
+            el('div', { class: 'grid-auto', id: 'restoreChecks' },
+              ...found.map(s => {
+                const t = makeToggle(s.label, true, () => {});
+                t.querySelector('input').dataset.sec = s.id;
+                return t;
+              })
+            ),
+            el('div', { class: 'row', style: 'margin-top:6px;' },
+              el('button', { class: 'btn sm primary', onclick: async () => {
+                const chosen = Array.from(document.querySelectorAll('#restoreChecks input:checked')).map(i => i.dataset.sec);
+                for (const id of chosen) {
+                  app.draft[id] = clone(pickData(id));
+                  markDirty(id, true);
+                  await saveSection(id);
+                }
+                toast(`${chosen.length} Bereich(e) wiederhergestellt`);
+              } }, 'Ausgewählte direkt ans Board schreiben'),
+              el('button', { class: 'btn sm', onclick: () => {
+                const chosen = Array.from(document.querySelectorAll('#restoreChecks input:checked')).map(i => i.dataset.sec);
+                for (const id of chosen) {
+                  app.draft[id] = clone(pickData(id));
+                  markDirty(id, true);
+                }
+                toast(`${chosen.length} Bereich(e) in Entwürfe geladen (noch nicht gesendet)`);
+              } }, 'Nur in Entwürfe laden')
+            )
+          );
+          c1.appendChild(box);
+        }
+        host.appendChild(c1);
+
+        // Custom-Firmware-Schema-Import
+        const schemaCard = el('div', { class: 'card', 'data-field-key': 'customSchemaCard' },
+          el('h3', {},
+            'Custom-Firmware-Schema (eigene Felder)',
+            el('span', { class: `badge ${app.customSchema ? 'accent' : ''}` },
+              app.customSchema ? `${(app.customSchema.fields || []).length} Felder aktiv` : 'Keins geladen'
+            )
+          ),
+          el('p', { class: 'sub' }, 'Lädt eine JSON-Definition für eigene Firmware-Felder (z. B. sideSwapPin, flashBankIndex, bleEnabled) und blendet sie im jeweiligen Bereich als echte Schalter, Dropdowns oder GPIO-Felder ein.')
+        );
+        const schemaTa = el('textarea', { class: 'code-in', style: 'min-height:140px;', placeholder: '{"name":"Custom","fields":[{"section":"addons","key":"sideSwapPin","label":"Side-Swap Pin","type":"gpio","default":8}]}' });
+        schemaTa.value = app.customSchema ? JSON.stringify(app.customSchema, null, 2) : '';
+        schemaCard.append(
+          el('div', { class: 'row', style: 'margin-bottom:8px;' },
+            el('button', { class: 'btn sm', onclick: () => { $('schemaFileInput').value = ''; $('schemaFileInput').click(); } }, 'JSON-Datei laden…'),
+            el('button', { class: 'btn sm', onclick: () => { schemaTa.value = JSON.stringify(EXAMPLE_CUSTOM_SCHEMA, null, 2); toast('Beispiel-Schema eingefügt — jetzt „Übernehmen“ klicken'); } }, 'Beispiel einfügen'),
+            el('button', { class: 'btn sm primary', onclick: () => applyCustomSchemaText(schemaTa.value) }, 'Übernehmen'),
+            el('button', { class: 'btn sm', disabled: !app.customSchema, onclick: () => downloadJson(app.customSchema, 'gp2040-custom-schema.json') }, '↓ Export'),
+            el('button', { class: 'btn sm danger', disabled: !app.customSchema, onclick: () => {
+              app.customSchema = null;
+              try { localStorage.removeItem(CUSTOM_SCHEMA_KEY); } catch {}
+              renderActivePane();
+              toast('Custom-Schema entfernt');
+            } }, 'Entfernen')
+          ),
+          schemaTa
+        );
+        host.appendChild(schemaCard);
+
+        // Browser-UI für den C-Header-Export (gzip)
+        const hs = app.hdrState;
+        const hdrCard = el('div', { class: 'card', 'data-field-key': 'headerBuilderCard' },
+          el('h3', {},
+            'C-Header-Export (gzip im Browser)',
+            el('span', { class: 'badge' }, typeof CompressionStream !== 'undefined' ? 'CompressionStream OK' : 'Nicht unterstützt')
+          ),
+          el('p', { class: 'sub' }, 'Browser-Gegenstück zu build_webconfig_header.py: minifiziert eine HTML-Datei konservativ, komprimiert reproduzierbar per gzip (mtime=0) und erzeugt einen GP2040-CE C/C++-Header.')
+        );
+        const dz = el('div', { class: 'dropzone', style: 'margin-bottom:10px;' },
+          hs.fileName ? `Geladen: ${hs.fileName} (${(hs.rawText.length / 1024).toFixed(1)} KB) — neue Datei ablegen oder klicken` : 'web-config.html (oder andere .html) hier ablegen oder klicken'
+        );
+        dz.addEventListener('click', () => { $('hdrHtmlInput').value = ''; $('hdrHtmlInput').click(); });
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+        dz.addEventListener('drop', async e => {
+          e.preventDefault(); dz.classList.remove('over');
+          const f = e.dataTransfer?.files?.[0];
+          if (f) { hs.fileName = f.name; hs.rawText = await f.text(); await generateBrowserHeader(); }
+        });
+
+        const hdrControls = el('div', { class: 'row', style: 'margin-bottom:10px;align-items:flex-end;' },
+          makeField('Format', makeSelect([['http', 'http (Header + gzip · empfohlen)'], ['raw', 'raw (nur gzip-Bytes)'], ['fsdata', 'fsdata (lwIP-Eintrag)']], hs.format, v => { hs.format = v; renderActivePane(); })),
+          makeField('C-Symbol', el('input', { class: 'input sm mono', value: hs.name, style: 'width:185px;', oninput: e => { hs.name = e.target.value; } })),
+          hs.format === 'fsdata' ? makeField('Route', el('input', { class: 'input sm mono', value: hs.route, style: 'width:140px;', oninput: e => { hs.route = e.target.value; } })) : null,
+          el('div', { style: 'padding-top:16px;' }, makeToggle('Minifizieren', hs.minify, v => { hs.minify = v; })),
+          el('button', { class: 'btn sm', onclick: async () => {
+            if (location.protocol !== 'http:' && location.protocol !== 'https:') { toast('Bei file:// bitte die Datei oben per Drag-and-Drop wählen.'); return; }
+            try {
+              const r = await fetch('./web-config.html', { cache: 'no-store' });
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              hs.fileName = 'web-config.html';
+              hs.rawText = await r.text();
+              await generateBrowserHeader();
+            } catch (e) { toast(`Laden fehlgeschlagen: ${e.message}`); }
+          } }, 'Aktuelle web-config.html'),
+          el('button', { class: 'btn sm primary', disabled: !hs.rawText || typeof CompressionStream === 'undefined', onclick: generateBrowserHeader }, 'Generieren')
+        );
+        hdrCard.append(dz, hdrControls);
+
+        if (hs.gzBytes) {
+          const rawB = new TextEncoder().encode(hs.rawText).length;
+          const minB = new TextEncoder().encode(hs.minText).length;
+          const gzB = hs.gzBytes.length;
+          const pct = ((1 - gzB / Math.max(1, rawB)) * 100).toFixed(1);
+          const previewLines = hs.headerText.split('\n');
+          const previewText = previewLines.length > 36 ? previewLines.slice(0, 36).join('\n') + `\n// … (${previewLines.length - 36} weitere Zeilen — per Kopieren/Download vollständig)` : hs.headerText;
+          hdrCard.append(
+            el('div', { class: 'grid-4', style: 'margin-bottom:8px;' },
+              el('div', { class: 'kpi' }, el('div', { class: 'kpi-lbl' }, 'Original'), el('div', { class: 'kpi-val' }, `${(rawB/1024).toFixed(1)} KB`), el('div', { class: 'kpi-sub' }, `${rawB.toLocaleString('de-DE')} B`)),
+              el('div', { class: 'kpi' }, el('div', { class: 'kpi-lbl' }, 'Minifiziert'), el('div', { class: 'kpi-val' }, `${(minB/1024).toFixed(1)} KB`), el('div', { class: 'kpi-sub' }, `${minB.toLocaleString('de-DE')} B`)),
+              el('div', { class: 'kpi' }, el('div', { class: 'kpi-lbl' }, 'Gzip (Flash)'), el('div', { class: 'kpi-val', style: 'color:var(--ok);' }, `${(gzB/1024).toFixed(1)} KB`), el('div', { class: 'kpi-sub' }, `-${pct} % (${gzB.toLocaleString('de-DE')} B)`)),
+              el('div', { class: 'kpi' }, el('div', { class: 'kpi-lbl' }, 'SHA-256 (gz)'), el('div', { class: 'kpi-val', style: 'font-size:12px;' }, hs.sha256 ? hs.sha256.slice(0, 12) + '…' : '—'), el('div', { class: 'kpi-sub' }, hs.format))
+            ),
+            el('div', { class: 'row', style: 'margin-bottom:8px;' },
+              el('button', { class: 'btn sm', onclick: async () => { try { await navigator.clipboard.writeText(hs.headerText); toast('Header kopiert'); } catch { toast('Kopieren blockiert'); } } }, 'Header kopieren'),
+              el('button', { class: 'btn sm primary', onclick: () => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([hs.headerText], { type: 'text/plain;charset=utf-8' }));
+                a.download = `${sanitizeCIdent(hs.name)}.h`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              } }, `↓ ${sanitizeCIdent(hs.name)}.h`),
+              el('button', { class: 'btn sm', onclick: () => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([hs.gzBytes], { type: 'application/gzip' }));
+                a.download = `${hs.fileName || 'web-config.html'}.gz`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              } }, '↓ .html.gz')
+            ),
+            el('textarea', { class: 'code-in', style: 'min-height:170px;', readonly: true, value: previewText })
+          );
+        }
+        host.appendChild(hdrCard);
+
+        // Raw API console
+        const apiCard = el('div', { class: 'card', 'data-field-key': 'rawApiCard' }, el('h3', {}, 'Raw API-Konsole (für eigene / neue Endpunkte)'));
+        const mSel = makeSelect([['GET','GET'],['POST','POST']], 'GET', () => {}, 'select sm mono');
+        const pInp = el('input', { class: 'input sm mono', value: '/api/getFirmwareVersion', style: 'flex:1;min-width:220px;' });
+        const bodyTa = el('textarea', { class: 'code-in', style: 'min-height:110px;', placeholder: 'Optionaler POST JSON-Body…' });
+        const outPre = el('textarea', { class: 'code-in', style: 'min-height:160px;', readonly: true, placeholder: 'Antwort…' });
+        apiCard.append(
+          el('div', { class: 'row', style: 'margin-bottom:8px;' },
+            mSel, pInp,
+            el('button', { class: 'btn sm primary', onclick: async () => {
+              if (app.demoMode) { outPre.value = 'Demo-Modus: keine echten HTTP-Anfragen.'; return; }
+              try {
+                const res = await apiCall(pInp.value.trim(), { method: mSel.value, body: mSel.value === 'POST' ? bodyTa.value : null });
+                outPre.value = JSON.stringify(res, null, 2);
+              } catch (e) { outPre.value = `Fehler: ${e.message}`; }
+            } }, 'Senden')
+          ),
+          el('div', { class: 'grid-2' }, makeField('Request-Body (POST)', bodyTa), makeField('Antwort', outPre))
+        );
+        host.appendChild(apiCard);
+
+        // Factory Reset
+        const rstCard = el('div', { class: 'card', 'data-field-key': 'resetCard', style: 'border-color:rgba(255,92,108,0.45);' },
+          el('h3', { style: 'color:var(--err);' }, 'Gefahrenzone: Werksreset (/api/resetSettings)'),
+          el('p', { class: 'sub' }, 'Setzt alle GP2040-CE-Einstellungen im EEPROM auf Werkseinstellungen zurück. Vorher unbedingt ein Backup speichern!'),
+          el('button', { class: 'btn danger', onclick: async () => {
+            const ans = prompt('Tippe RESET ein, um den Werksreset auszulösen:');
+            if (ans !== 'RESET') return;
+            if (app.demoMode) { toast('Demo: Werksreset simuliert'); return; }
+            try { await apiCall('resetSettings'); toast('Werksreset ausgelöst — Controller startet neu'); setStatus('OFFLINE', 'Reset ausgelöst'); }
+            catch (e) { toast(`Reset fehlgeschlagen: ${e.message}`); }
+          } }, 'Werksreset ausführen')
+        );
+        host.appendChild(rstCard);
+      }
+
+      // ===== CUSTOM-FIRMWARE-SCHEMA =====
+      function getCustomFieldsForSection(secId) {
+        const fields = app.customSchema && Array.isArray(app.customSchema.fields) ? app.customSchema.fields : [];
+        return fields.filter(f => f && f.section === secId && typeof f.key === 'string' && f.key.trim());
+      }
+
+      function applyCustomSchemaText(rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          if (!parsed || !Array.isArray(parsed.fields)) throw new Error('Erwartet ein JSON-Objekt mit "fields"-Array.');
+          const validSecs = new Set(CONFIG_SECTIONS.map(s => s.id));
+          const cleanFields = [];
+          for (const f of parsed.fields) {
+            if (!f || typeof f.key !== 'string' || !f.key.trim()) continue;
+            if (!validSecs.has(f.section)) throw new Error(`Unbekannte section "${f.section}" bei Feld "${f.key}".`);
+            cleanFields.push(f);
+          }
+          app.customSchema = { name: String(parsed.name || 'Custom-Schema'), version: String(parsed.version || '1'), fields: cleanFields };
+          try { localStorage.setItem(CUSTOM_SCHEMA_KEY, JSON.stringify(app.customSchema)); } catch {}
+          renderActivePane();
+          toast(`Custom-Schema gespeichert (${cleanFields.length} Felder)`);
+        } catch (err) {
+          toast(`Schema-Fehler: ${err.message}`);
+        }
+      }
+
+      function renderCustomFieldsBox(card, secId, d) {
+        const fields = getCustomFieldsForSection(secId);
+        if (!fields.length) return;
+        const gpioOpts = makeGpioOptions(true);
+        const grid = el('div', { class: 'grid-auto' });
+        for (const f of fields) {
+          const lbl = f.label || f.key;
+          const desc = f.description || '';
+          const cur = getByPath(d, f.key);
+          const val = cur !== undefined ? cur : f.default;
+          const onSet = (nv) => { setByPath(d, f.key, nv); markDirty(secId); };
+
+          if (f.type === 'boolean') {
+            const isNum = Boolean(f.numeric) || typeof cur === 'number';
+            grid.appendChild(makeToggle(lbl, Boolean(val), v => onSet(isNum ? (v ? 1 : 0) : v), f.key));
+          } else if (f.type === 'gpio') {
+            grid.appendChild(makeField(lbl, makeSelect(gpioOpts, val ?? -1, v => onSet(Number(v))), f.key, desc));
+          } else if (f.type === 'select' && Array.isArray(f.options)) {
+            const opts = f.options.map(o => Array.isArray(o) ? o : [o, String(o)]);
+            const isNum = opts.some(([ov]) => typeof ov === 'number');
+            grid.appendChild(makeField(lbl, makeSelect(opts, val, v => onSet(isNum ? Number(v) : v)), f.key, desc));
+          } else if (f.type === 'range') {
+            const inp = el('input', { type: 'range', min: f.min ?? 0, max: f.max ?? 100, step: f.step ?? 1, value: val ?? (f.min ?? 0) });
+            const fld = makeField(`${lbl} (${inp.value})`, inp, f.key, desc);
+            inp.addEventListener('input', () => { onSet(Number(inp.value)); fld.firstChild.textContent = `${lbl} (${inp.value})`; });
+            grid.appendChild(fld);
+          } else if (f.type === 'color') {
+            grid.appendChild(makeField(lbl, el('input', { type: 'color', value: numToHexColor(val), style: 'height:26px;width:72px;', oninput: e => onSet(hexColorToNum(e.target.value)) }), f.key, desc));
+          } else if (f.type === 'number') {
+            grid.appendChild(makeField(lbl, el('input', { class: 'input sm mono', type: 'number', min: f.min, max: f.max, step: f.step ?? 1, value: val ?? 0, oninput: e => onSet(Number(e.target.value) || 0) }), f.key, desc));
+          } else {
+            grid.appendChild(makeField(lbl, el('input', { class: 'input sm', value: val ?? '', oninput: e => onSet(e.target.value) }), f.key, desc));
+          }
+        }
+        card.appendChild(el('div', { class: 'custom-box' },
+          el('h3', {}, `Custom-Firmware-Felder (${app.customSchema.name || 'Schema'})`, el('span', { class: 'badge accent' }, `${fields.length}`)),
+          grid
+        ));
+      }
+
+      // ===== BEREICHSÜBERGREIFENDE FELD-SUCHE =====
+      function buildSearchIndex() {
+        const items = FIELD_CATALOG.map(it => ({ ...it }));
+        const seen = new Set(items.map(i => `${i.secId}:${i.key}`));
+        const push = (secId, key, label, kw = '') => {
+          const id = `${secId}:${key}`;
+          if (seen.has(id)) return;
+          seen.add(id);
+          items.push({ secId, key, label, kw });
+        };
+        if (app.customSchema && Array.isArray(app.customSchema.fields)) {
+          for (const f of app.customSchema.fields) {
+            if (f?.section && f?.key) push(f.section, f.key, `${f.label || f.key} (Custom)`, f.description || '');
+          }
+        }
+        if (app.draft.addons) {
+          for (const k of Object.keys(app.draft.addons)) push('addons', k, k, 'addon');
+        }
+        if (app.draft.macros && Array.isArray(app.draft.macros.macroList)) {
+          app.draft.macros.macroList.forEach((m, i) => {
+            if (m?.macroLabel) push('macros', 'macroPin', `Makro #${i + 1}: ${m.macroLabel}`, 'macro slot');
+          });
+        }
+        if (app.draft.gamepad) {
+          for (const k of Object.keys(app.draft.gamepad).filter(x => /^hotkey\d+$/i.test(x))) {
+            push('gamepad', k, `Hotkey ${k}`, formatHotkeyCombo(app.draft.gamepad[k]));
+          }
+        }
+        return items;
+      }
+
+      function closeGlobalSearch() {
+        $('globalSearchPop').classList.remove('open');
+      }
+
+      function renderGlobalSearch(query) {
+        const q = String(query || '').trim().toLowerCase();
+        const pop = $('globalSearchPop');
+        if (!q) { closeGlobalSearch(); return; }
+        const secMap = new Map(SECTIONS.map(s => [s.id, s.label]));
+        app.searchMatches = buildSearchIndex().filter(it =>
+          `${it.label} ${it.key} ${it.kw} ${secMap.get(it.secId) || ''}`.toLowerCase().includes(q)
+        ).slice(0, 14);
+        if (app.searchIdx >= app.searchMatches.length) app.searchIdx = 0;
+
+        pop.textContent = '';
+        if (!app.searchMatches.length) {
+          pop.appendChild(el('div', { style: 'padding:10px;text-align:center;color:var(--text-muted);font-size:12px;' }, 'Keine passenden Felder.'));
+        } else {
+          app.searchMatches.forEach((it, idx) => {
+            const btn = el('button', {
+              type: 'button',
+              class: `search-item${idx === app.searchIdx ? ' active' : ''}`,
+              onclick: () => jumpToSearchResult(it)
+            },
+              el('div', { class: 'search-item-main' },
+                el('span', { class: 'search-item-title' }, it.label),
+                el('span', { class: 'search-item-key' }, it.key)
+              ),
+              el('span', { class: 'badge' }, secMap.get(it.secId) || it.secId)
+            );
+            pop.appendChild(btn);
+          });
+        }
+        pop.classList.add('open');
+      }
+
+      function jumpToSearchResult(it) {
+        closeGlobalSearch();
+        $('globalSearchInput').blur();
+        stopHotkeyCapture(false);
+        app.rawView.delete(it.secId);
+        if (it.secId === 'addons' && it.key !== 'addonSearch') app.addonSearch = '';
+        app.activeTab = it.secId;
+        app.highlightTarget = { secId: it.secId, key: it.key, label: it.label };
+        renderSidebar();
+        renderActivePane();
+      }
+
+      function applyPendingHighlight() {
+        const ht = app.highlightTarget;
+        if (!ht || ht.secId !== app.activeTab) return;
+        app.highlightTarget = null;
+        requestAnimationFrame(() => {
+          const host = $('paneHost');
+          let target = host.querySelector(`[data-field-key="${CSS.escape(ht.key)}"]`);
+          if (!target) {
+            const low = (ht.label || '').toLowerCase();
+            target = Array.from(host.querySelectorAll('.field, .toggle-row, h3')).find(n => (n.textContent || '').toLowerCase().includes(low));
+          }
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target.classList.remove('search-flash');
+            void target.offsetWidth;
+            target.classList.add('search-flash');
+          }
+        });
+      }
+
+      // ===== BROWSER C-HEADER-BUILDER (GZIP) =====
+      function sanitizeCIdent(name) {
+        let s = String(name || 'web_config_html_gz').replace(/[^A-Za-z0-9_]/g, '_');
+        if (!s || /^\d/.test(s)) s = '_' + s;
+        return s;
+      }
+
+      function minifyCssSafe(css) {
+        const strs = [];
+        let s = css.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, m => { strs.push(m); return `\x00CS${strs.length - 1}\x00`; });
+        s = s.replace(/\/\*[\s\S]*?\*\//g, '');
+        s = s.replace(/\s+/g, ' ').replace(/\s*([{}:;,>~])\s*/g, '$1').replace(/;}/g, '}');
+        strs.forEach((st, i) => { s = s.replace(`\x00CS${i}\x00`, st); });
+        return s.trim();
+      }
+
+      function minifyJsSafe(js) {
+        const out = [];
+        let i = 0, n = js.length, st = 'code', bDepth = 0, lastSig = '';
+        const tStack = [];
+        const isRegexCtx = () => {
+          if (!lastSig || '=(:,[!&|?{};~^%*/+-<>'.includes(lastSig)) return true;
+          const tail = out.slice(-16).join('').trimEnd();
+          return /(?:^|[^A-Za-z0-9_$])(return|throw|case|delete|void|typeof|in|of|instanceof|new|do|else|yield|await)$/.test(tail);
+        };
+        while (i < n) {
+          const ch = js[i], nx = js[i + 1] || '';
+          if (st === 'lc') { if (ch === '\n') { st = 'code'; out.push('\n'); } i++; continue; }
+          if (st === 'bc') { if (ch === '*' && nx === '/') { st = 'code'; out.push(' '); i += 2; continue; } if (ch === '\n') out.push('\n'); i++; continue; }
+          if (st === 'sq' || st === 'dq') {
+            out.push(ch);
+            if (ch === '\\' && i + 1 < n) { out.push(nx); i += 2; continue; }
+            if ((st === 'sq' && ch === "'") || (st === 'dq' && ch === '"')) { st = 'code'; lastSig = ch; }
+            i++; continue;
+          }
+          if (st === 'tpl') {
+            out.push(ch);
+            if (ch === '\\' && i + 1 < n) { out.push(nx); i += 2; continue; }
+            if (ch === '`') { st = 'code'; lastSig = '`'; i++; continue; }
+            if (ch === '$' && nx === '{') { out.push('{'); bDepth++; tStack.push(bDepth); st = 'code'; lastSig = '{'; i += 2; continue; }
+            i++; continue;
+          }
+          if (ch === '/' && nx === '/') { st = 'lc'; i += 2; continue; }
+          if (ch === '/' && nx === '*') { st = 'bc'; i += 2; continue; }
+          if (ch === "'" || ch === '"' || ch === '`') { st = ch === "'" ? 'sq' : (ch === '"' ? 'dq' : 'tpl'); out.push(ch); i++; continue; }
+          if (ch === '/' && isRegexCtx()) {
+            out.push(ch); i++; let inCls = false;
+            while (i < n) {
+              const rc = js[i]; out.push(rc);
+              if (rc === '\\' && i + 1 < n) { out.push(js[i + 1]); i += 2; continue; }
+              if (rc === '[') inCls = true; else if (rc === ']') inCls = false;
+              else if (rc === '/' && !inCls) { i++; break; }
+              i++;
+            }
+            lastSig = '/'; continue;
+          }
+          if (ch === '{') { bDepth++; lastSig = '{'; }
+          else if (ch === '}') {
+            if (tStack.length && bDepth === tStack[tStack.length - 1]) { tStack.pop(); bDepth--; st = 'tpl'; }
+            else { bDepth = Math.max(0, bDepth - 1); lastSig = '}'; }
+          } else if (!/\s/.test(ch)) lastSig = ch;
+          out.push(ch); i++;
+        }
+        return out.join('').split('\n').map(l => l.trimEnd()).filter(l => l.trim().length > 0).join('\n');
+      }
+
+      function minifyHtmlSafe(html) {
+        const blocks = [];
+        let work = html.replace(/\r\n?/g, '\n').replace(/(<(?:script|style|pre|textarea)\b[^>]*>)([\s\S]*?)(<\/(?:script|style|pre|textarea)\s*>)/gi, (_, op, body, cl) => {
+          const tag = op.slice(1).split(/\s|>/)[0].toLowerCase();
+          if (tag === 'style') body = minifyCssSafe(body);
+          else if (tag === 'script' && !/src=|application\/json/i.test(op)) body = minifyJsSafe(body);
+          blocks.push(op + body + cl);
+          return `\x00HB${blocks.length - 1}\x00`;
+        });
+        work = work.replace(/<!--(?!\[if\b)[\s\S]*?-->/g, '').replace(/>\s*\n+\s*</g, '><').replace(/\n+\s*/g, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+        blocks.forEach((b, i) => { work = work.replace(`\x00HB${i}\x00`, b); });
+        return work;
+      }
+
+      async function gzipBytesDeterministic(rawBytes) {
+        const cs = new CompressionStream('gzip');
+        const w = cs.writable.getWriter();
+        w.write(rawBytes);
+        w.close();
+        const buf = await new Response(cs.readable).arrayBuffer();
+        const arr = new Uint8Array(buf);
+        if (arr.length >= 8 && arr[0] === 0x1f && arr[1] === 0x8b) {
+          arr[4] = arr[5] = arr[6] = arr[7] = 0; // mtime = 0
+        }
+        return arr;
+      }
+
+      function formatCBytes(arr, cols = 16) {
+        const lines = [];
+        for (let i = 0; i < arr.length; i += cols) {
+          const part = Array.from(arr.slice(i, i + cols), b => '0x' + b.toString(16).padStart(2, '0')).join(', ');
+          lines.push('    ' + part + (i + cols < arr.length ? ',' : ''));
+        }
+        return lines.join('\n');
+      }
+
+      async function generateBrowserHeader() {
+        const hs = app.hdrState;
+        if (!hs.rawText || typeof CompressionStream === 'undefined') return;
+        try {
+          hs.minText = hs.minify ? minifyHtmlSafe(hs.rawText) : hs.rawText;
+          const minBytes = new TextEncoder().encode(hs.minText);
+          hs.gzBytes = await gzipBytesDeterministic(minBytes);
+          try {
+            if (crypto?.subtle) {
+              const dig = await crypto.subtle.digest('SHA-256', hs.gzBytes);
+              hs.sha256 = Array.from(new Uint8Array(dig), b => b.toString(16).padStart(2, '0')).join('');
+            }
+          } catch { hs.sha256 = ''; }
+
+          const ident = sanitizeCIdent(hs.name);
+          const guard = `GP2040_${ident.toUpperCase()}_H_`;
+          const gzLen = hs.gzBytes.length;
+          const rawLen = new TextEncoder().encode(hs.rawText).length;
+          const httpStr = `HTTP/1.0 200 OK\r\nServer: GP2040-CE\r\nContent-Type: text/html; charset=utf-8\r\nContent-Encoding: gzip\r\nContent-Length: ${gzLen}\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n`;
+          const httpBytes = new TextEncoder().encode(httpStr);
+
+          const out = [
+            '/*',
+            ` * Generiert im GP2040-CE Web Configurator (gzip, mtime=0)`,
+            ` * Quelle: ${hs.fileName} | Format: ${hs.format}`,
+            ` * Original: ${rawLen} B | Minifiziert: ${minBytes.length} B | Gzip: ${gzLen} B`,
+            hs.sha256 ? ` * SHA-256 (gz): ${hs.sha256}` : ' * SHA-256 (gz): n/a',
+            ' */',
+            `#ifndef ${guard}`,
+            `#define ${guard}`,
+            '',
+            '#include <stddef.h>',
+            ''
+          ];
+          if (hs.format === 'http') {
+            const comb = new Uint8Array(httpBytes.length + gzLen);
+            comb.set(httpBytes, 0); comb.set(hs.gzBytes, httpBytes.length);
+            out.push(`static const unsigned char ${ident}[] = {`, formatCBytes(comb), '};', `static const size_t ${ident}_len = sizeof(${ident});`, `static const size_t ${ident}_header_len = ${httpBytes.length}u;`, `static const size_t ${ident}_body_len = ${gzLen}u;`);
+          } else if (hs.format === 'fsdata') {
+            const rt = (hs.route.startsWith('/') ? hs.route : '/' + hs.route) + '\x00';
+            const rtBytes = new TextEncoder().encode(rt);
+            const comb = new Uint8Array(rtBytes.length + httpBytes.length + gzLen);
+            comb.set(rtBytes, 0); comb.set(httpBytes, rtBytes.length); comb.set(hs.gzBytes, rtBytes.length + httpBytes.length);
+            out.push(`static const unsigned char data_${ident}[] = {`, formatCBytes(comb), '};', `// Route-Offset: ${rtBytes.length} Bytes`);
+          } else {
+            out.push(`static const unsigned char ${ident}[] = {`, formatCBytes(hs.gzBytes), '};', `static const size_t ${ident}_len = sizeof(${ident});`, `static const size_t ${ident}_raw_len = ${minBytes.length}u;`);
+          }
+          out.push('', `#endif /* ${guard} */`, '');
+          hs.headerText = out.join('\n');
+          renderActivePane();
+          toast(`Header erstellt (${(gzLen / 1024).toFixed(1)} KB gzip)`);
+        } catch (err) {
+          toast(`Header-Export fehlgeschlagen: ${err.message}`);
+        }
+      }
+
+      // ===== FILE INPUTS (Paket M) =====
+      $('schemaFileInput').addEventListener('change', async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        applyCustomSchemaText(await f.text());
+      });
+      $('hdrHtmlInput').addEventListener('change', async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        app.hdrState.fileName = f.name;
+        app.hdrState.rawText = await f.text();
+        await generateBrowserHeader();
+      });
+
+      // Diff Modal events
+      $('btnCloseDiff').addEventListener('click', () => $('diffBackdrop').classList.remove('open'));
+      $('btnCancelDiff').addEventListener('click', () => $('diffBackdrop').classList.remove('open'));
+      $('diffBackdrop').addEventListener('click', e => { if (e.target === $('diffBackdrop')) $('diffBackdrop').classList.remove('open'); });
+      $('btnDiffAll').addEventListener('click', () => {
+        app.pendingDiffItems.forEach(i => { i.selected = true; });
+        document.querySelectorAll('#diffModalBody input[type="checkbox"]').forEach(c => { c.checked = true; });
+        updateDiffSelBadge();
+      });
+      $('btnDiffNone').addEventListener('click', () => {
+        app.pendingDiffItems.forEach(i => { i.selected = false; });
+        document.querySelectorAll('#diffModalBody input[type="checkbox"]').forEach(c => { c.checked = false; });
+        updateDiffSelBadge();
+      });
+      $('btnConfirmDiff').addEventListener('click', executeSaveDiff);
+
+      // Global Search events
+      $('globalSearchInput').addEventListener('input', e => { app.searchIdx = 0; renderGlobalSearch(e.target.value); });
+      $('globalSearchInput').addEventListener('focus', e => { if (e.target.value.trim()) renderGlobalSearch(e.target.value); });
+      $('globalSearchInput').addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' && app.searchMatches.length) { e.preventDefault(); app.searchIdx = (app.searchIdx + 1) % app.searchMatches.length; renderGlobalSearch(e.target.value); }
+        else if (e.key === 'ArrowUp' && app.searchMatches.length) { e.preventDefault(); app.searchIdx = (app.searchIdx - 1 + app.searchMatches.length) % app.searchMatches.length; renderGlobalSearch(e.target.value); }
+        else if (e.key === 'Enter' && app.searchMatches[app.searchIdx]) { e.preventDefault(); jumpToSearchResult(app.searchMatches[app.searchIdx]); }
+        else if (e.key === 'Escape') { closeGlobalSearch(); e.target.blur(); }
+      });
+      document.addEventListener('click', e => { if (!e.target.closest('#globalSearchWrap')) closeGlobalSearch(); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (app.hkCaptureKey) { stopHotkeyCapture(false); toast('Hotkey-Aufnahme abgebrochen'); }
+          $('diffBackdrop').classList.remove('open');
+          closeGlobalSearch();
+          return;
+        }
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const tag = (e.target.tagName || '').toLowerCase();
+          if (tag !== 'input' && tag !== 'textarea' && tag !== 'select' && !e.target.isContentEditable) {
+            e.preventDefault();
+            $('globalSearchInput').focus();
+            $('globalSearchInput').select();
+          }
+        }
+      });
+
+      // ===== FILE INPUTS =====
+      $('restoreFileInput').addEventListener('change', async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try {
+          const parsed = JSON.parse(await f.text());
+          app.restoreData = parsed;
+          app.activeTab = 'backup';
+          renderSidebar(); renderActivePane();
+          toast(`Backup "${f.name}" geladen`);
+        } catch (err) { toast(`Ungültiges JSON: ${err.message}`); }
+      });
+
+      $('splashImgInput').addEventListener('change', e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const url = URL.createObjectURL(f);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const off = document.createElement('canvas'); off.width = 128; off.height = 64;
+          const ctx = off.getContext('2d');
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 128, 64);
+          const s = Math.min(128 / img.width, 64 / img.height);
+          ctx.drawImage(img, (128 - img.width * s) / 2, (64 - img.height * s) / 2, img.width * s, img.height * s);
+          const d = ctx.getImageData(0, 0, 128, 64).data;
+          const out = new Array(1024).fill(0);
+          for (let page = 0; page < 8; page++) {
+            for (let x = 0; x < 128; x++) {
+              let b = 0;
+              for (let bit = 0; bit < 8; bit++) {
+                const i = ((page * 8 + bit) * 128 + x) * 4;
+                if (0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2] >= 128) b |= (1 << bit);
+              }
+              out[page * 128 + x] = b;
+            }
+          }
+          app.splash = out;
+          renderActivePane();
+          toast(`Bild "${f.name}" konvertiert — jetzt „↑ Splash ans Board senden“ klicken`);
+        };
+        img.src = url;
+      });
+
+      // ===== GLOBAL EVENTS =====
+      $('btnLoadAll').addEventListener('click', loadAll);
+      $('btnSaveAll').addEventListener('click', saveAllDirty);
+      $('btnQuickBackup').addEventListener('click', doBackupDownload);
+      $('btnRebootMenu').addEventListener('click', e => { e.stopPropagation(); $('rebootPop').classList.toggle('open'); });
+      document.querySelectorAll('[data-reboot]').forEach(b => b.addEventListener('click', () => doReboot(Number(b.dataset.reboot))));
+      document.addEventListener('click', () => $('rebootPop').classList.remove('open'));
+      $('btnTheme').addEventListener('click', () => {
+        document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      });
+      $('apiBaseInput').addEventListener('change', () => {
+        app.baseUrl = $('apiBaseInput').value.trim().replace(/\/+$/, '');
+      });
+
+      window.addEventListener('message', ev => {
+        const m = ev.data;
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'gp2040:bridge-config' && typeof m.baseUrl === 'string') {
+          const clean = m.baseUrl.replace(/\/+$/, '');
+          app.baseUrl = (location.protocol === 'http:' && clean === location.origin) ? '' : clean;
+          $('apiBaseInput').value = app.baseUrl;
+        } else if (m.type === 'gp2040:theme-change' && m.theme) {
+          document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+        }
+      });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (app.dirty.size > 0 && !app.demoMode) { e.preventDefault(); e.returnValue = ''; }
+      });
+
+      // ===== INIT =====
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') {
+        document.documentElement.classList.add('in-iframe');
+      }
+      $('apiBaseInput').value = app.baseUrl;
+      renderSidebar();
+      updateDirtyUi();
+      renderActivePane();
+
+      // Auto-load quietly when hosted directly on localhost/controller
+      if (location.protocol === 'http:' && app.baseUrl === '') {
+        loadAll();
+      }
+    })();
+  </script>
+</body>
+</html>

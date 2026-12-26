@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GP2040-CE Profil- &amp; Key-Mapping-Matrix</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --bg-elev: #151a24;
+      --bg-elev-2: #1c2331;
+      --bg-hover: #232c3d;
+      --border: #283246;
+      --border-strong: #374561;
+      --text: #e6ebf5;
+      --text-muted: #93a0b8;
+      --text-dim: #6c7890;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.15);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --err: #ff5c6c;
+      --err-soft: rgba(255, 92, 108, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f6;
+      --bg-hover: #e4e9f2;
+      --border: #d5dce8;
+      --border-strong: #b8c4d8;
+      --text: #151b26;
+      --text-muted: #4b566b;
+      --text-dim: #6f7c94;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 1px solid transparent; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    }
+    html.in-iframe .topbar-brand { display: none; }
+    html.in-iframe .topbar { padding: 8px 12px; }
+    .topbar-brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .topbar-brand span { color: var(--accent); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    html.in-iframe .wrap { padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 31px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .btn.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.45); color: var(--ok); }
+    .btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .input, .select {
+      height: 31px; padding: 0 9px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+    .input.sm, .select.sm { height: 26px; padding: 0 7px; font-size: 12px; }
+    .select option { background: var(--bg-elev); color: var(--text); }
+    .input:focus, .select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+      background: var(--bg-elev-2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); color: var(--warn); }
+    .badge.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); color: var(--err); }
+    .badge.accent { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); color: var(--accent); }
+    .banner {
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 12.5px; border: 1px solid;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.ok { background: var(--ok-soft); border-color: rgba(46,204,113,0.4); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); border-color: rgba(245,166,35,0.4); }
+    .banner.err { background: var(--err-soft); border-color: rgba(255,92,108,0.45); }
+    .banner.info { background: var(--accent-soft); border-color: rgba(79,140,255,0.4); }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    pre.code-out {
+      margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 11.8px;
+      line-height: 1.5; max-height: 440px; overflow: auto; white-space: pre;
+    }
+    textarea.code-in {
+      width: 100%; min-height: 180px; padding: 10px; background: var(--bg);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-size: 11.8px; line-height: 1.45; resize: vertical;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+      padding: 12px; text-align: center; font-size: 12px; color: var(--text-muted);
+      cursor: pointer; background: var(--bg); transition: border-color 0.12s, background 0.12s;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--bg-elev-2); font-size: 11.5px; color: var(--text-muted); position: sticky; top: 0; z-index: 2; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--font-mono); }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 99;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    td.diff-cell { background: var(--warn-soft); }
+    td.diff-cell select { border-color: rgba(245,166,35,0.6); }
+    .prof-head { display: flex; flex-direction: column; gap: 4px; min-width: 155px; }
+    .prof-head-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .prof-head input { width: 100%; height: 24px; font-size: 11.5px; }
+    .pin-col { width: 78px; font-family: var(--font-mono); font-weight: 700; white-space: nowrap; }
+    dialog {
+      background: var(--bg-elev); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); width: min(680px, 94vw); padding: 0;
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.65); }
+    .m-head { padding: 11px 14px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .m-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 70vh; overflow: auto; }
+    .m-foot { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">GP2040-CE <span>Profil-Matrix (1–4)</span></div>
+    <div class="row">
+      <button class="btn" id="btnLivePull" title="Liest getPinMappings + getProfileOptions">↓ Live lesen</button>
+      <button class="btn primary" id="btnLivePush" title="Schreibt Profile 2–4 über setProfileOptions (Diff-Vorschau)">↑ Profile senden</button>
+      <button class="btn" id="btnImportJson">JSON laden</button>
+      <button class="btn" id="btnExportJson">↓ JSON</button>
+      <input type="file" id="jsonFile" accept=".json" hidden>
+      <button class="btn sm" id="btnTheme" title="Dark/Light Mode">◐</button>
+    </div>
+    <div class="row">
+      <span class="badge accent" id="diffBadge">0 Abweichungen</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>
+        <span>Schnell-Aktionen &amp; Filter</span>
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="chkOnlyUsed" checked> Nur belegte Pins zeigen</label>
+          <label class="chk"><input type="checkbox" id="chkOnlyDiff"> Nur Abweichungen zu P1</label>
+        </div>
+      </h2>
+      <div class="row">
+        <select class="select sm" id="targetProf" aria-label="Zielprofil">
+          <option value="1">Ziel: Profil 2</option>
+          <option value="2">Ziel: Profil 3</option>
+          <option value="3">Ziel: Profil 4</option>
+          <option value="0">Ziel: Profil 1 (Basis)</option>
+        </select>
+        <button class="btn sm" id="btnCopyFromP1">Von Profil 1 kopieren</button>
+        <button class="btn sm" id="btnFpsNoR3" title="Entfernt R3 (Melee) im gewählten Zielprofil">FPS: R3 (Melee) aus</button>
+        <button class="btn sm" id="btnSwapLR">Left ↔ Right spiegeln</button>
+        <button class="btn sm danger" id="btnClearTarget">Zielprofil leeren</button>
+        <button class="btn sm" id="btnResetDemo" style="margin-left:auto;">Beispiel-Belegung</button>
+      </div>
+      <p class="sub" style="margin:8px 0 0;">GP2040-CE speichert <strong>Profil 1</strong> in <code>getPinMappings</code> und die <strong>Profile 2–4</strong> in <code>getProfileOptions</code> (<code>core.alternativePinMappings</code>). Abweichungen von Profil 1 sind gelb markiert. Optional: beim Senden wird auch Profil 1 nur auf Wunsch aktualisiert.</p>
+    </section>
+
+    <section class="card" style="padding:0;overflow:hidden;">
+      <div class="table-wrap" style="border:none;max-height:70vh;">
+        <table class="tbl" id="matrixTable"></table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="pushModal">
+    <div class="m-head">
+      <span>Profile ans Board senden (Vorschau)</span>
+      <button class="btn sm" id="btnClosePush">✕</button>
+    </div>
+    <div class="m-body">
+      <div id="pushSummary" class="banner info"></div>
+      <label class="chk"><input type="checkbox" id="chkPushP1"> Profil 1 zusätzlich über <code>/api/setPinMappings</code> schreiben</label>
+      <pre class="code-out" id="pushPreview" style="max-height:300px;"></pre>
+    </div>
+    <div class="m-foot">
+      <button class="btn" id="btnCancelPush">Abbrechen</button>
+      <button class="btn primary" id="btnConfirmPush">Jetzt senden</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'gp2040_profile_matrix_v1';
+
+      const ACTIONS = [
+        [0, '— (NONE)'],
+        [-10, 'ASSIGNED_TO_ADDON'],
+        [1, 'Up'], [2, 'Down'], [3, 'Left'], [4, 'Right'],
+        [5, 'B1 (A/✕)'], [6, 'B2 (B/◯)'], [7, 'B3 (X/□)'], [8, 'B4 (Y/△)'],
+        [9, 'L1'], [10, 'R1'], [11, 'L2'], [12, 'R2'],
+        [13, 'S1 (Share)'], [14, 'S2 (Options)'], [15, 'L3'], [16, 'R3 (Melee)'],
+        [17, 'A1 (Home)'], [18, 'A2 (TP)'],
+        [20, 'Fn (Hotkey)'], [21, 'D-Pad Up'], [22, 'D-Pad Down'], [23, 'D-Pad Left'], [24, 'D-Pad Right'],
+        [25, 'Input Mode'], [31, 'Turbo'], [32, 'Macro Pin'],
+        [33, 'Macro 1'], [34, 'Macro 2'], [35, 'Macro 3'], [36, 'Macro 4'],
+        [37, 'Macro 5'], [38, 'Macro 6']
+      ];
+      const ACTION_MAP = new Map(ACTIONS);
+      const $ = (id) => document.getElementById(id);
+
+      let bridgeBase = (() => {
+        const p = new URLSearchParams(location.search).get('bridge');
+        if (p) return p.replace(/\/+$/, '');
+        if (location.protocol === 'http:' && /^(127\.0\.0\.1|localhost|::1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)|\.local$/i.test(location.hostname)) return location.origin;
+        return 'http://127.0.0.1:8787';
+      })();
+
+      function emptyPins() {
+        const o = {};
+        for (let g = 0; g < 30; g++) o[`pin${String(g).padStart(2, '0')}`] = 0;
+        return o;
+      }
+
+      function makeDemoState() {
+        const p1 = emptyPins();
+        const demo = { pin00:-10, pin01:-10, pin02:1, pin03:2, pin04:3, pin05:4, pin06:5, pin07:6, pin09:12, pin10:11, pin11:7, pin12:8, pin13:10, pin14:9, pin15:-10, pin16:13, pin17:14, pin18:15, pin19:16, pin20:17, pin21:18 };
+        Object.assign(p1, demo);
+        const p2 = { ...p1, pin19: 0 }; // FPS: R3 aus
+        const p3 = { ...p1, pin04: 4, pin05: 3 }; // P2 gespiegelt
+        const p4 = emptyPins();
+        return {
+          profiles: [
+            { label: 'Fighting (Standard)', enabled: true, pins: p1 },
+            { label: 'FPS (ohne R3)', enabled: true, pins: p2 },
+            { label: 'Gespiegelt (P2)', enabled: false, pins: p3 },
+            { label: 'Profil 4', enabled: false, pins: p4 }
+          ],
+          rawProfileOptions: null,
+          rawPinMappings: null
+        };
+      }
+
+      let state = (() => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && Array.isArray(p.profiles) && p.profiles.length === 4) return p;
+          }
+        } catch {}
+        return makeDemoState();
+      })();
+
+      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+      let toastT = null;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function actionLabel(val) {
+        return ACTION_MAP.has(val) ? ACTION_MAP.get(val) : `Action #${val}`;
+      }
+
+      function render() {
+        const tbl = $('matrixTable');
+        tbl.textContent = '';
+        const onlyUsed = $('chkOnlyUsed').checked;
+        const onlyDiff = $('chkOnlyDiff').checked;
+
+        const thead = document.createElement('thead');
+        const hr = document.createElement('tr');
+        const thPin = document.createElement('th');
+        thPin.className = 'pin-col';
+        thPin.textContent = 'GPIO';
+        hr.appendChild(thPin);
+
+        state.profiles.forEach((prof, pi) => {
+          const th = document.createElement('th');
+          const box = document.createElement('div');
+          box.className = 'prof-head';
+          const top = document.createElement('div');
+          top.className = 'prof-head-top';
+          const title = document.createElement('span');
+          title.textContent = pi === 0 ? 'Profil 1 (Basis)' : `Profil ${pi + 1}`;
+          top.appendChild(title);
+          if (pi > 0) {
+            const chk = document.createElement('label');
+            chk.className = 'chk';
+            chk.style.fontSize = '11px';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = Boolean(prof.enabled);
+            cb.addEventListener('change', () => { prof.enabled = cb.checked; save(); });
+            chk.append(cb, document.createTextNode('Aktiv'));
+            top.appendChild(chk);
+          } else {
+            const sp = document.createElement('span');
+            sp.className = 'badge ok';
+            sp.textContent = 'Immer an';
+            top.appendChild(sp);
+          }
+          const inp = document.createElement('input');
+          inp.className = 'input sm';
+          inp.maxLength = 24;
+          inp.value = prof.label || '';
+          inp.placeholder = `Profil ${pi + 1}`;
+          inp.addEventListener('input', () => { prof.label = inp.value; save(); });
+          box.append(top, inp);
+          th.appendChild(box);
+          hr.appendChild(th);
+        });
+        thead.appendChild(hr);
+        tbl.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        let totalDiffs = 0;
+        let visibleRows = 0;
+
+        for (let g = 0; g < 30; g++) {
+          const key = `pin${String(g).padStart(2, '0')}`;
+          const vals = state.profiles.map(p => Number(p.pins[key] ?? 0));
+          const anyUsed = vals.some(v => v !== 0);
+          const anyDiff = vals.slice(1).some(v => v !== vals[0]);
+          totalDiffs += vals.slice(1).filter(v => v !== vals[0]).length;
+
+          if (onlyUsed && !anyUsed) continue;
+          if (onlyDiff && !anyDiff) continue;
+          visibleRows++;
+
+          const tr = document.createElement('tr');
+          const tdPin = document.createElement('td');
+          tdPin.className = 'pin-col';
+          tdPin.textContent = `GP${String(g).padStart(2, '0')}`;
+          tr.appendChild(tdPin);
+
+          vals.forEach((v, pi) => {
+            const td = document.createElement('td');
+            if (pi > 0 && v !== vals[0]) td.className = 'diff-cell';
+            const sel = document.createElement('select');
+            sel.className = 'select sm';
+            sel.style.width = '100%';
+            if (!ACTION_MAP.has(v)) {
+              const extra = document.createElement('option');
+              extra.value = String(v);
+              extra.textContent = actionLabel(v);
+              sel.appendChild(extra);
+            }
+            for (const [av, al] of ACTIONS) {
+              const o = document.createElement('option');
+              o.value = String(av);
+              o.textContent = al;
+              sel.appendChild(o);
+            }
+            sel.value = String(v);
+            sel.addEventListener('change', () => {
+              state.profiles[pi].pins[key] = Number(sel.value);
+              save();
+              render();
+            });
+            td.appendChild(sel);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        }
+
+        if (visibleRows === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 5;
+          td.style.cssText = 'text-align:center;padding:24px;color:var(--text-muted);';
+          td.textContent = 'Keine Pins passen zum aktuellen Filter.';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        }
+
+        tbl.appendChild(tbody);
+        const db = $('diffBadge');
+        db.textContent = `${totalDiffs} Abweichung${totalDiffs === 1 ? '' : 'en'}`;
+        db.className = totalDiffs > 0 ? 'badge warn' : 'badge ok';
+      }
+
+      function extractPinMap(obj) {
+        const out = emptyPins();
+        if (!obj || typeof obj !== 'object') return out;
+        for (let g = 0; g < 30; g++) {
+          const k = `pin${String(g).padStart(2, '0')}`;
+          if (k in obj) out[k] = Number(obj[k]) || 0;
+        }
+        return out;
+      }
+
+      function applyImportedJson(parsed) {
+        const profObj = parsed.profileOptions || parsed.getProfileOptions || parsed;
+        const pinObj = parsed.pinMappings || parsed.getPinMappings || null;
+        if (pinObj && 'pin00' in pinObj) {
+          state.rawPinMappings = structuredClone(pinObj);
+          state.profiles[0].pins = extractPinMap(pinObj);
+        } else if (profObj && 'pin00' in profObj && !profObj.alternativePinMappings) {
+          state.rawPinMappings = structuredClone(profObj);
+          state.profiles[0].pins = extractPinMap(profObj);
+        }
+        const alts = profObj?.alternativePinMappings;
+        if (Array.isArray(alts)) {
+          state.rawProfileOptions = structuredClone(profObj);
+          for (let i = 0; i < Math.min(3, alts.length); i++) {
+            const a = alts[i] || {};
+            state.profiles[i + 1].pins = extractPinMap(a);
+            if (typeof a.profileLabel === 'string') state.profiles[i + 1].label = a.profileLabel;
+            if (typeof a.enabled === 'boolean') state.profiles[i + 1].enabled = a.enabled;
+          }
+        }
+        if (Array.isArray(parsed.profiles) && parsed.profiles.length === 4) {
+          state.profiles = parsed.profiles;
+        }
+        save();
+        render();
+      }
+
+      async function apiReq(path, opts = {}) {
+        const r = await fetch(`${bridgeBase}/api/${path}`, { cache: 'no-store', ...opts });
+        if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+        const txt = await r.text();
+        await new Promise(res => setTimeout(res, 70));
+        return txt ? JSON.parse(txt) : {};
+      }
+
+      async function livePull() {
+        const btn = $('btnLivePull');
+        btn.disabled = true; btn.textContent = 'Lese…';
+        try {
+          const pins = await apiReq('getPinMappings');
+          let prof = null;
+          try { prof = await apiReq('getProfileOptions'); } catch {}
+          applyImportedJson({ getPinMappings: pins, getProfileOptions: prof });
+          toast('Profile 1–4 erfolgreich vom Controller geladen');
+        } catch (err) {
+          toast(`Fehler beim Laden: ${err.message}`);
+        } finally {
+          btn.disabled = false; btn.textContent = '↓ Live lesen';
+        }
+      }
+
+      function buildProfilePayload() {
+        const base = state.rawProfileOptions ? structuredClone(state.rawProfileOptions) : {};
+        const existing = Array.isArray(base.alternativePinMappings) ? base.alternativePinMappings : [];
+        base.alternativePinMappings = [0, 1, 2].map(i => {
+          const prev = existing[i] && typeof existing[i] === 'object' ? structuredClone(existing[i]) : {};
+          const p = state.profiles[i + 1];
+          return { ...prev, ...p.pins, profileLabel: p.label || `Profil ${i + 2}`, enabled: Boolean(p.enabled) };
+        });
+        return base;
+      }
+
+      function buildPin1Payload() {
+        const base = state.rawPinMappings ? structuredClone(state.rawPinMappings) : {};
+        return { ...base, ...state.profiles[0].pins };
+      }
+
+      function openPushModal() {
+        const payload = buildProfilePayload();
+        $('chkPushP1').checked = false;
+        $('pushSummary').textContent = `Ziel: ${bridgeBase}/api/setProfileOptions (Profile 2–4). Unbekannte Firmware-Felder bleiben erhalten.`;
+        $('pushPreview').textContent = JSON.stringify(payload, null, 2);
+        $('pushModal').showModal();
+      }
+
+      async function confirmPush() {
+        const btn = $('btnConfirmPush');
+        btn.disabled = true; btn.textContent = 'Sende…';
+        try {
+          if ($('chkPushP1').checked) {
+            await apiReq('setPinMappings', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(buildPin1Payload())
+            });
+          }
+          await apiReq('setProfileOptions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(buildProfilePayload())
+          });
+          $('pushModal').close();
+          toast('Profile erfolgreich auf den Controller geschrieben');
+        } catch (err) {
+          toast(`Senden fehlgeschlagen: ${err.message}`);
+        } finally {
+          btn.disabled = false; btn.textContent = 'Jetzt senden';
+        }
+      }
+
+      // Events
+      $('chkOnlyUsed').addEventListener('change', render);
+      $('chkOnlyDiff').addEventListener('change', render);
+      $('btnCopyFromP1').addEventListener('click', () => {
+        const ti = Number($('targetProf').value);
+        state.profiles[ti].pins = { ...state.profiles[0].pins };
+        save(); render(); toast(`Profil 1 → Profil ${ti + 1} kopiert`);
+      });
+      $('btnFpsNoR3').addEventListener('click', () => {
+        const ti = Number($('targetProf').value);
+        let cleared = 0;
+        const pins = state.profiles[ti].pins;
+        for (const k of Object.keys(pins)) {
+          if (Number(pins[k]) === 16) { pins[k] = 0; cleared++; }
+        }
+        save(); render(); toast(cleared ? `R3 auf ${cleared} Pin(s) in Profil ${ti + 1} deaktiviert` : 'Kein R3 in diesem Profil gefunden');
+      });
+      $('btnSwapLR').addEventListener('click', () => {
+        const ti = Number($('targetProf').value);
+        const pins = state.profiles[ti].pins;
+        for (const k of Object.keys(pins)) {
+          if (Number(pins[k]) === 3) pins[k] = 4;
+          else if (Number(pins[k]) === 4) pins[k] = 3;
+        }
+        save(); render(); toast(`Left ↔ Right in Profil ${ti + 1} getauscht`);
+      });
+      $('btnClearTarget').addEventListener('click', () => {
+        const ti = Number($('targetProf').value);
+        if (!confirm(`Profil ${ti + 1} wirklich komplett leeren?`)) return;
+        state.profiles[ti].pins = emptyPins();
+        save(); render(); toast(`Profil ${ti + 1} geleert`);
+      });
+      $('btnResetDemo').addEventListener('click', () => { state = makeDemoState(); save(); render(); toast('Beispiel-Belegung geladen'); });
+      $('btnImportJson').addEventListener('click', () => { $('jsonFile').value = ''; $('jsonFile').click(); });
+      $('jsonFile').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          applyImportedJson(JSON.parse(await f.text()));
+          toast(`"${f.name}" importiert`);
+        } catch (err) { toast(`Ungültiges JSON: ${err.message}`); }
+      });
+      $('btnExportJson').addEventListener('click', () => {
+        const out = { exportedAt: new Date().toISOString(), pinMappings: buildPin1Payload(), profileOptions: buildProfilePayload(), profiles: state.profiles };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+        a.download = 'gp2040-profiles.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $('btnLivePull').addEventListener('click', livePull);
+      $('btnLivePush').addEventListener('click', openPushModal);
+      $('btnClosePush').addEventListener('click', () => $('pushModal').close());
+      $('btnCancelPush').addEventListener('click', () => $('pushModal').close());
+      $('btnConfirmPush').addEventListener('click', confirmPush);
+      $('btnTheme').addEventListener('click', () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+      window.addEventListener('message', (ev) => {
+        const m = ev.data;
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'gp2040:bridge-config' && m.baseUrl) bridgeBase = String(m.baseUrl).replace(/\/+$/, '');
+        if (m.type === 'gp2040:theme-change' && m.theme) document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+      });
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('in-iframe');
+      render();
+    })();
+  </script>
+</body>
+</html>
