@@ -1,0 +1,161 @@
+name: Cleanup Runs, Artifacts & Caches
+
+on:
+  schedule:
+    # Läuft jeden Sonntag um 03:00 Uhr UTC
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Testlauf (zeigt nur an, löscht nichts)'
+        type: boolean
+        default: true
+      run_retention_days:
+        description: 'Workflow-Runs älter als X Tage löschen'
+        type: string
+        default: '30'
+      keep_minimum_runs:
+        description: 'Mindestens X Runs pro Workflow behalten'
+        type: string
+        default: '5'
+      artifact_retention_days:
+        description: 'Artefakte älter als X Tage löschen'
+        type: string
+        default: '7'
+      cache_retention_days:
+        description: 'Caches ohne Zugriff seit X Tagen löschen'
+        type: string
+        default: '7'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Alte Artefakte, Caches und Workflow-Runs bereinigen
+        uses: actions/github-script@v7
+        env:
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          RUN_RETENTION_DAYS: ${{ inputs.run_retention_days || '30' }}
+          KEEP_MIN_RUNS: ${{ inputs.keep_minimum_runs || '5' }}
+          ARTIFACT_RETENTION_DAYS: ${{ inputs.artifact_retention_days || '7' }}
+          CACHE_RETENTION_DAYS: ${{ inputs.cache_retention_days || '7' }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const dryRun = process.env.DRY_RUN === 'true';
+            const runDays = parseInt(process.env.RUN_RETENTION_DAYS, 10);
+            const keepMin = parseInt(process.env.KEEP_MIN_RUNS, 10);
+            const artifactDays = parseInt(process.env.ARTIFACT_RETENTION_DAYS, 10);
+            const cacheDays = parseInt(process.env.CACHE_RETENTION_DAYS, 10);
+
+            const now = Date.now();
+            const msPerDay = 24 * 60 * 60 * 1000;
+            const runCutoff = now - runDays * msPerDay;
+            const artifactCutoff = now - artifactDays * msPerDay;
+            const cacheCutoff = now - cacheDays * msPerDay;
+
+            console.log(`Modus: ${dryRun ? 'DRY RUN (keine Löschung)' : 'LIVE'}`);
+            console.log(
+              `Regeln: Runs > ${runDays} Tage (min. ${keepMin}/Workflow) | ` +
+              `Artefakte > ${artifactDays} Tage | ` +
+              `Caches ungenutzt > ${cacheDays} Tage`
+            );
+
+            // 1. Alte Artefakte löschen
+            const artifacts = await github.paginate(
+              github.rest.actions.listArtifactsForRepo,
+              { owner, repo, per_page: 100 }
+            );
+
+            let deletedArtifacts = 0;
+            for (const artifact of artifacts) {
+              if (artifact.expired) continue;
+              const createdAt = new Date(artifact.created_at).getTime();
+              if (createdAt < artifactCutoff) {
+                console.log(`${dryRun ? '[DRY] ' : ''}Lösche Artefakt: ${artifact.name} (ID: ${artifact.id})`);
+                if (!dryRun) {
+                  await github.rest.actions.deleteArtifact({
+                    owner,
+                    repo,
+                    artifact_id: artifact.id,
+                  });
+                }
+                deletedArtifacts++;
+              }
+            }
+
+            // 2. Ungenutzte Caches löschen (nach last_accessed_at)
+            const caches = await github.paginate(
+              github.rest.actions.getActionsCacheList,
+              { owner, repo, per_page: 100 }
+            );
+
+            let deletedCaches = 0;
+            let freedCacheBytes = 0;
+            for (const cache of caches) {
+              const lastAccessed = new Date(cache.last_accessed_at || cache.created_at).getTime();
+              if (lastAccessed < cacheCutoff) {
+                const sizeMB = ((cache.size_in_bytes || 0) / (1024 * 1024)).toFixed(1);
+                console.log(`${dryRun ? '[DRY] ' : ''}Lösche Cache: ${cache.key} (${sizeMB} MB, ID: ${cache.id})`);
+                if (!dryRun) {
+                  await github.rest.actions.deleteActionsCacheById({
+                    owner,
+                    repo,
+                    cache_id: cache.id,
+                  });
+                }
+                deletedCaches++;
+                freedCacheBytes += cache.size_in_bytes || 0;
+              }
+            }
+
+            // 3. Alte, abgeschlossene Workflow-Runs löschen
+            const runs = await github.paginate(
+              github.rest.actions.listWorkflowRunsForRepo,
+              { owner, repo, status: 'completed', per_page: 100 }
+            );
+
+            const runsByWorkflow = new Map();
+            for (const run of runs) {
+              if (!runsByWorkflow.has(run.workflow_id)) {
+                runsByWorkflow.set(run.workflow_id, []);
+              }
+              runsByWorkflow.get(run.workflow_id).push(run);
+            }
+
+            let deletedRuns = 0;
+            for (const [workflowId, wfRuns] of runsByWorkflow.entries()) {
+              wfRuns.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+              const candidates = wfRuns.slice(keepMin);
+              for (const run of candidates) {
+                if (run.id === context.runId) continue;
+                const createdAt = new Date(run.created_at).getTime();
+                if (createdAt < runCutoff) {
+                  console.log(`${dryRun ? '[DRY] ' : ''}Lösche Run: ${run.name} #${run.run_number} (ID: ${run.id})`);
+                  if (!dryRun) {
+                    await github.rest.actions.deleteWorkflowRun({
+                      owner,
+                      repo,
+                      run_id: run.id,
+                    });
+                  }
+                  deletedRuns++;
+                }
+              }
+            }
+
+            const freedMB = (freedCacheBytes / (1024 * 1024)).toFixed(1);
+            console.log(
+              `Fertig! ${deletedArtifacts} Artefakte, ${deletedCaches} Caches (${freedMB} MB) ` +
+              `und ${deletedRuns} Runs ${dryRun ? 'würden gelöscht werden' : 'gelöscht'}.`
+            );
