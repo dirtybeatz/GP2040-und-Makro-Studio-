@@ -1,0 +1,86 @@
+name: Deploy GP2040-CE Hub to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare static site from tools/
+        shell: bash
+        run: |
+          if [ ! -d tools ]; then
+            echo "::error::Ordner 'tools/' wurde im Repository nicht gefunden."
+            exit 1
+          fi
+
+          rm -rf _site
+          cp -a tools _site
+
+          # Lokale Ordner und Skripte nicht ueber GitHub Pages ausliefern
+          rm -rf _site/backups _site/downloads _site/__pycache__
+          find _site -type f \( \
+            -name '*.py' -o -name '*.pyc' -o -name '*.cmd' -o -name '*.bat' \
+            -o -name '*.ps1' -o -name '*.sh' -o -name '*.uf2' -o -name '*.zip' \
+            -o -name '*.bundle' -o -name '*.log' -o -name '.DS_Store' \
+            -o -name '.gitignore' -o -name '.gitkeep' \
+          \) -delete
+          find _site -type d -empty -delete
+
+          if [ ! -f _site/gp2040-hub.html ]; then
+            echo "::error::tools/gp2040-hub.html fehlt."
+            exit 1
+          fi
+
+          touch _site/.nojekyll
+
+          if [ ! -f _site/index.html ]; then
+            cat <<'EOF' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="de">
+          <head>
+            <meta charset="UTF-8">
+            <meta http-equiv="refresh" content="0; url=./gp2040-hub.html">
+            <title>GP2040-CE Tools Hub</title>
+          </head>
+          <body>
+            <script>location.replace('./gp2040-hub.html' + location.search + location.hash);</script>
+            <p>Weiterleitung zum <a href="./gp2040-hub.html">GP2040-CE Tools Hub</a>…</p>
+          </body>
+          </html>
+          EOF
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
