@@ -4,9 +4,8 @@ Eine **eigenständige Offline-Webanwendung** (`gp2040-ce-macros-offline.html`, S
 
 Funktioniert **100 % offline** per Doppelklick, lässt sich aber optional per **USB Live-Sync** (über die lokale `gp2040-bridge.py` oder direkt per lokalem HTTP) an einen GP2040-CE-Controller anbinden und als Modul im **GP2040-CE Tools Hub** (`GP2040-MultiTool-Studio`) nutzen.
 
-🔗 **Live-Demo (GitHub Pages):** [https://dirtybeatz.github.io/GP2040-MultiTool-Studio/gp2040-ce-macros-offline.html](https://dirtybeatz.github.io/GP2040-MultiTool-Studio/gp2040-ce-macros-offline.html)
+🔗 **Live-Demo (GitHub Pages):** [https://dirtybeatz.github.io/GP2040-MultiTool-Studio/gp2040-ce-macros-offline.html]
 
-(https://dirtybeatz.github.io/GP2040-MultiTool-Studio/gp2040-hub.html)
 ---
 
 ## Features
